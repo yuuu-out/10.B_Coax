@@ -11,7 +11,7 @@ module top (
 
   
 
-
+  
 
 /*                 PLL倍频时钟                 */
 wire clk_125M, rst_d, lock;
