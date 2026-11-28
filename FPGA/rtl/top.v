@@ -2,9 +2,14 @@ module top (
     input clk,
     input rst_n,
 
-	input [11:0] adc_data_i
+	input [11:0] adc_data_i,
+	
+	output [11:0] dac_data_o
+
 );
 
+
+  
 
 
 
