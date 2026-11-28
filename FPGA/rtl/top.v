@@ -1,6 +1,8 @@
 module top (
     input clk,
-    input rst_n
+    input rst_n,
+
+	input [11:0] adc_data_i
 );
 
 
