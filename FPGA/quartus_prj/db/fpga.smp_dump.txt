@@ -1,0 +1,9 @@
+
+State Machine - |top|ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi|spi_state
+Name spi_state.101 spi_state.100 spi_state.011 spi_state.010 spi_state.001 spi_state.000 
+spi_state.000 0 0 0 0 0 0 
+spi_state.001 0 0 0 0 1 1 
+spi_state.010 0 0 0 1 0 1 
+spi_state.011 0 0 1 0 0 1 
+spi_state.100 0 1 0 0 0 1 
+spi_state.101 1 0 0 0 0 1 

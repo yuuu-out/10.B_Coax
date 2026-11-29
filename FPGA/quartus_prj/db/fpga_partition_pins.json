@@ -1,0 +1,129 @@
+{
+	"partitions" : [
+		{
+			"name" : "Top",
+			"pins" : [
+				{
+					"name" : "spi_cs_o",
+					"strict" : false
+				},
+				{
+					"name" : "spi_sclk_o",
+					"strict" : false
+				},
+				{
+					"name" : "spi_mosi_o",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[0]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[1]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[2]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[3]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[4]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[5]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[6]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[7]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[8]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[9]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[10]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_o[11]",
+					"strict" : false
+				},
+				{
+					"name" : "clk",
+					"strict" : false
+				},
+				{
+					"name" : "rst_n",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[0]",
+					"strict" : false
+				},
+				{
+					"name" : "dco_i",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[1]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[2]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[3]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[4]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[5]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[6]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[7]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[8]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[9]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[10]",
+					"strict" : false
+				},
+				{
+					"name" : "ad_data_i[11]",
+					"strict" : false
+				}
+			]
+		}
+	]
+}
