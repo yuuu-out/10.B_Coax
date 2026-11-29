@@ -22,15 +22,20 @@
 /*******************************************************************************************************/
 /* 引脚 和 串口 定义 */
 
-#define USART_TX_GPIO_PORT              GPIOA
-#define USART_TX_GPIO_PIN               GPIO_PIN_9
-#define USART_TX_GPIO_AF                GPIO_AF7_USART1
-#define USART_TX_GPIO_CLK_ENABLE()      do{ __HAL_RCC_GPIOA_CLK_ENABLE(); }while(0)   /* PA口时钟使能 */
 
-#define USART_RX_GPIO_PORT              GPIOA
-#define USART_RX_GPIO_PIN               GPIO_PIN_10
-#define USART_RX_GPIO_AF                GPIO_AF7_USART1
-#define USART_RX_GPIO_CLK_ENABLE()      do{ __HAL_RCC_GPIOA_CLK_ENABLE(); }while(0)   /* PA口时钟使能 */
+/* USART1 TX:PB6 */
+#define USART_TX_GPIO_PORT         GPIOB
+#define USART_TX_GPIO_PIN          GPIO_PIN_6
+#define USART_TX_GPIO_AF           GPIO_AF7_USART1
+#define USART_TX_GPIO_CLK_ENABLE() \
+    do { __HAL_RCC_GPIOB_CLK_ENABLE(); } while(0)
+
+/* USART1 RX:PB7 */
+#define USART_RX_GPIO_PORT         GPIOB
+#define USART_RX_GPIO_PIN          GPIO_PIN_7
+#define USART_RX_GPIO_AF           GPIO_AF7_USART1
+#define USART_RX_GPIO_CLK_ENABLE() \
+    do { __HAL_RCC_GPIOB_CLK_ENABLE(); } while(0)
 
 #define USART_UX                        USART1
 #define USART_UX_IRQn                   USART1_IRQn
