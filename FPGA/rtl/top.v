@@ -32,7 +32,7 @@ pll	pll_inst (
 
 assign rst_d = rst_n & lock;
 
-wire [11:0] adc_data_o;
+wire [11:0] adc_data_o /*synthesis keep*/;
 
 
 ad9233_top adc_inst (
