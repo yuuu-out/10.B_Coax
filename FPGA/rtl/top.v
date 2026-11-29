@@ -23,7 +23,7 @@ pll	pll_inst (
 	.locked ( lock )
 	);
 
-// assign rst_d = rst_n & lock;
+assign rst_d = rst_n & lock;
 
 
 
