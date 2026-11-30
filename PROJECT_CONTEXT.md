@@ -1,0 +1,151 @@
+# 项目背景与技术上下文
+
+更新日期：2026-11-29，用户时区 America/Los_Angeles。本文件记录当前背景和架构；进度见 [PROGRESS.md](PROGRESS.md)，选择依据见 [DECISIONS.md](DECISIONS.md)，接手操作见 [HANDOFF.md](HANDOFF.md)。
+
+## 一、项目与人员
+
+项目名：同轴电缆长度与终端负载检测装置。项目根目录 `E:\task\10.B_Coax`，原有 `readme` 标注“2023年B题同轴电缆测量仪”。用户提供的是包含附加要求的题目 PDF，不能用网络上其他版本替代本机题目。
+
+目标是从同轴电缆始端接入，测量长度、电缆开路电容，以及终端电阻/电容，串口触摸屏提供操作与结果。用户负责 STM32 与串口屏；队友分别负责 FPGA、测量硬件。整机算法和采集边界尚需共同确定。
+
+用户明确选择：STM32H743IIT6、TJC1060X570_011C_I、EP4CE115，使用 Keil 和 ST-Link。用户要求本项目每次讨论的新结论加入 Obsidian，并要求 Codex、Antigravity、Claude Code 交替开发时共用此套记忆。
+
+## 二、题目目标与验收边界
+
+以下来自已读取的题目和项目笔记；这是目标，不是已实现性能。
+
+| 项目 | 要求 |
+| --- | --- |
+| 测长原理 | 必须采用反射法，可通过入射/反射时间差、相位等信息求长度 |
+| 基本长度 | 末端开路，10～20 m，误差绝对值 ≤5%，单次检测 ≤5 s |
+| 提高长度精度 | 10～20 m，误差绝对值 ≤1%，单次检测 ≤5 s |
+| 负载类型 | 开路、电阻、电容；先开路测长，再保持电缆长度不变检测负载 |
+| 终端电阻 | 10～30 Ω，参数测量误差绝对值 ≤10% |
+| 终端电容 | 100～300 pF，参数测量误差绝对值 ≤10% |
+| 短电缆发挥指标 | 最小可测长度 ≤1 m，仍满足 ≤1% 和 ≤5 s |
+| 文件前部附加目标 | 从 50 cm 起测，上限尽量提高；没有单独明确 50 cm 点的精度 |
+| 其他测量 | 电缆开路时的自身电容，需与终端负载电容区分 |
+| 校准 | 适应不同材质电缆，正式测评前安排 |
+| 操作和显示 | 长度检测、负载检测一键启动；显示工作状态、长度、负载类型/值、校准信息 |
+| 供电 | 不大于 6 V 的单电源 |
+| 正式测评 | 仅通过长度/负载启动，不进行其他调整；不得使用测距传感器及摄像头 |
+
+长度不能仅由电容线性换算替代反射测量。正式电阻/电容参考值按题目用 LCR 测试仪测定。当前双电源调试准备不代表整机单电源约束已满足。
+
+## 三、硬件与资料
+
+| 硬件 | 已知情况 | 状态 |
+| --- | --- | --- |
+| MCU | 慧勤智远 STM32H743IIT6 CB V1.5，Cortex-M7 | 用户确认型号，当前工程器件 STM32H743IITx |
+| 屏幕 | TJC1060X570_011C_I，X5，1024×600，横屏 0° | 当前 HMI 编辑器目标显示 TJC1060X570_011 |
+| FPGA | EP4CE115F23C8，Cyclone IV E，AC4115L 资料 | 用户确认 EP4CE115，当前 qsf 也指定此完整型号 |
+| FPGA 参考时钟 | 板级资料为 50 MHz | 细分计时方案未确认；不能认为整数计数即可达标 |
+| EEPROM | 板卡资料记载 BL24C16F | 只是校准存储候选，当前没有保存实现 |
+| 下载器 | ST-Link，SWD | 用户确认，尚无本项目烧录结果 |
+| 屏幕供电/转接 | 用户确认 5V，提供蓝色“串口屏转接”板照片 | 额定电流、内部连通、是否带电平转换未确认 |
+
+资料位置：
+
+- 原题：`D:\Users\Administrator\Desktop\B题_同轴电缆长度与终端负载检测装置.pdf`。
+- Obsidian 题目副本：下述笔记项目目录内同名 PDF，原题曾核对为 4 页。
+- MCU 资料：`D:\jieyawenjian\慧勤智远 STM32H743IIT6 CB V1.5小系统板\慧勤智远 STM32H743IIT6 CB V1.5小系统板`。
+- FPGA 资料：`E:\FPGA lianxi2\115FPGA Project`，含 `ac4115l_sch.pdf`。
+- 转接板原图：`D:\Users\Administrator\Downloads\IMG_3059.JPG`；Obsidian 附件有副本。
+- 笔记项目目录：`E:\ObsidianNote\StudyVault\04 - 科研与竞赛\电子设计竞赛\模拟竞赛\同轴电缆长度与终端负载检测装置`。
+
+这些是本机绝对路径，其他电脑需要映射，不能假设均存在。
+
+## 四、当前接口与接线准备
+
+| 链路 | 配置 |
+| --- | --- |
+| H743→屏幕 | USART2_TX PA2 → 屏 RX |
+| 屏幕→H743 | 屏 TX → USART2_RX PA3 |
+| 屏幕串口 | 115200、8 数据位、1 停止位、无校验、无流控，TTL 模式 |
+| 公共地 | 屏 GND、H743 GND、屏幕 5V 电源负极共地 |
+| 屏幕供电 | 用户电源板稳压 5V；电流能力待核对 |
+| 电脑日志 | USART1 PA9/PA10，板载 CH340X，115200 8N1 |
+| ST-Link | SWDIO→PA13、SWCLK→PA14、GND→GND；VTref/电源按手头探针定义核对 |
+| MCU↔FPGA | 尚未约定引脚、物理链路和帧格式；独立 UART 是建议，SPI 是大量波形传输候选 |
+
+PA2/PA3 配置 GPIO_NOPULL。历史记录依据 ST DS12110 Rev 10 第 63、69、138 页核对 PA3 的 FT_ha 条件；具体电气连接仍须依据实际屏幕设置和芯片条件验证，不能使用 RS232 电平。
+
+早期串口例程的 PB6/PB7 已被当前 PA9/PA10 电脑口配置替代。用户最近一次明确接线反馈是“未接线”，此后没有可读取的实物验收反馈。
+
+## 五、软件环境与入口
+
+| 内容 | 当前值 |
+| --- | --- |
+| 操作环境 | Windows、PowerShell，本地路径含中文与空格 |
+| Keil | `D:\Keil5\UV4\UV4.exe`，历史文件版本 5.24.2.0 |
+| MCU 编译器 | ARMCC V5.06 update 5，build 528 |
+| 设备包 | Keil.STM32H7xx_DFP.2.7.0，见 uvprojx |
+| Keil 工程 | `STM32/Projects/MDK-ARM/STM32H743.uvprojx` |
+| 编译目标/输出名 | CoaxCable_HMI_Link |
+| MCU 产物 | `STM32/Output/CoaxCable_HMI_Link.hex` |
+| 屏幕编辑器 | `E:\USART HMI\USART HMI.exe`，1.68.1.3037 |
+| 屏幕源/产物 | `screen/CoaxCable_Sim.HMI`、`screen/CoaxCable_Sim.tft` |
+| CubeMX | `E:\STM32CubeMX\STM32CubeMX.exe`，已发现工具但未作为当前工程生成流程 |
+| 主机测试 | GCC C99，`-Wall -Wextra -Werror`，HAL 由 Tests/stubs 模拟 |
+| GCC 本机优先路径 | `D:\baiduziyuan\鹏哥VScode安装包w64devkit\w64devkit\bin\gcc.exe`，不存在时测试脚本使用 PATH 的 gcc |
+| 页面生成 | Python + Pillow + Windows 微软雅黑；Python 解释器路径并未写入工程构建脚本，运行前需自行核实 |
+| FPGA 工程记录 | qsf 记载 Quartus Prime 18.1 Standard，未在本轮确认工具安装或重新编译 |
+
+当前 main 先启用 Cache、HAL，调用 `sys_stm32_clock_init(192,5,2,4)`，再初始化 LED、电脑串口、屏幕，主循环执行 `hmi_app_task()`。当前配置目标 CPU 480 MHz；这不是示波器实测频率。
+
+## 六、当前架构：仅模拟后端
+
+```text
+屏幕触摸（坐标帧）
+    → USART2 中断逐字节接收 → 256 字节环形队列
+    → hmi_app_task 解析帧、匹配按下/抬起
+    → demo_start / demo_set_scenario / demo_set_load
+    → demo_tick 按 HAL 毫秒时基推进
+    → 根据状态与有效性选择图片
+    → ASCII pic 指令 + FF FF FF → 屏幕
+    → USART1 输出 SIM 日志
+```
+
+| 文件 | 实际职责 |
+| --- | --- |
+| STM32/User/main.c | 初始化、主循环、明确模拟的启动日志 |
+| STM32/User/hmi_app.c/.h | USART2、队列、0x67 解析、按键映射、渲染、串口异常恢复 |
+| STM32/User/measure_demo.h/.c | 无 HAL 依赖的模拟模型，状态、时序、固定结果、参考有效性 |
+| STM32/User/ui_assets.h | 39 个图片编号常量，生成文件 |
+| screen/tools/build_assets.py | 生成 PNG、清单、头文件及页面预览 |
+| screen/sim_assets_manifest.json | 编号、文件名、位置、尺寸 |
+| screen/page0_sim_postinitialize.txt | baud=115200、bkcmd=0、sendxy=1 及初始图片 |
+| STM32/Tests/test_measure_demo.c | 75 项模型行为检查 |
+| STM32/Tests/test_hmi_app.c | 46 项实际 HMI 解析→模型→发送命令检查 |
+
+模型状态为 IDLE、DETECTING、HOLD、FAILED、TIMED_OUT；操作为 LENGTH、LOAD、CAL。成功延时 1200 ms，失败 900 ms，超时 4000 ms。默认场景成功、模拟负载电阻。
+
+字段使用：`length_cm`、`cable_cap_pf`、`resistance_tenth_ohm`、`load_cap_pf`、`length_valid`、`load_valid`、`calibration`、`error`、`started_ms` 等。成功测长写入 1500 cm、1500 pF，类型开路；负载按选择写入 20.0 Ω、200 pF 或开路。校准只设置模拟状态，显示固定速度和偏移，既不计算真实长度也不保存系数。
+
+新测长/校准清除旧长度参考，负载检测须先成功测长。新负载操作清除旧负载结果；失败/超时可保留同一电缆先前有效长度。忙状态拒绝重复操作和调试切换。
+
+## 七、屏幕协议、布局与维护要点
+
+屏幕→MCU：`67 XH XL YH YL EVENT FF FF FF`，坐标高字节在前，EVENT=1 按下、0 抬起。相同有效区域在 10 秒内按下后抬起才执行；半帧接收间隔超过 100 ms 清空。MCU→屏幕：ASCII `pic x,y,id` 后跟三个 0xFF。当前不解析普通控件的 0x65 事件。
+
+当前整页背景图，不依赖原生文本控件。显示区包含状态、负载类型、校准状态、长度、负载值、开路电容、校准参数和底部提示。顶部与底部永久标注模拟。主按钮在 Y=[395,455)，调试选项在 Y=[478,522)；完整坐标表见 screen/README。
+
+图片编号：0 背景；1～5 状态；6～9 类型；10～11 长度；12～15 负载值；16～17 开路电容；18～21 校准状态；22～23 参数；24～26 场景；27～29 负载选项；30～38 消息。必须按 00～38 导入图片并同步 ui_assets.h。
+
+固件最小刷新间隔 50 ms、空闲约每秒重发字段、每两秒重发 bkcmd/sendxy。50 ms 是最小间隔限制，并非严格最坏响应上界；阻塞发送和实际主循环负载也影响刷新。当前“非阻塞模拟等待”不表示串口发送无阻塞，发送使用 HAL_UART_Transmit。
+
+修改 PNG 脚本不会自动重写 HMI 二进制，必须在编辑器重新导入、编译、导出 TFT。当前 HEX/TFT 必须成对更新。真实任意数值显示尚未实现。
+
+## 八、真实测量候选架构与原理
+
+建议目标流程为屏幕操作→STM32 调度→FPGA/前端采集→返回有效原始值和状态→STM32 统计、校准换算→屏幕显示。真实协议、采集归属、电阻/电容电路和算法边界仍未定。
+
+TDR 测长：`L = vp × (t_meas − t0) / 2`。已知两个同类型电缆长度可拟合 `vp = 2(L2−L1)/(t2−t1)`，`t0 = t1−2L1/vp`，或 `L=a·t+b`。例如 10 m/106 ns 与 20 m/206 ns 推得 2×10⁸ m/s、6 ns，仅为历史教学示例，当前屏幕沿用为模拟参数。
+
+50 MHz 整数计数步长 20 ns，在该示例速度下对应 2 m；50 cm 往返约 5 ns。若 50 cm 追求 1%，误差量级约 50 ps，这是难度分析而非额外承诺。FPGA 精细计时、外置 TDC 等为候选，尚未团队定稿；串口命令往返时间不可用于纳秒级测长。
+
+## 九、FPGA 文件的只读观察
+
+本轮仅为背景核对，未审查或改动 FPGA：`FPGA/rtl/top.v` 含 PLL 实例和未在该模块中驱动的 ADC/DAC 数据端口；`ad9233_top.v` 含 AD9233 SPI 配置实例与 DCO 采样；`ad9233_spi.v` 含配置时序。qsf 顶层名为 `fpga`，所读模块名为 `top`，当前 qsf 中未看到明确 Verilog 文件列表。
+
+这说明仓库有队友的 ADC 相关代码，不能写成“FPGA 完全空白”，也不能据此认定已选定完整采集方案、综合通过或与 STM32 对接成功。顶层关系与集成状态留给 FPGA 队友确认。

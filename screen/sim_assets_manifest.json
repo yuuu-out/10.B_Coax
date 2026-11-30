@@ -1,0 +1,353 @@
+[
+  {
+    "id": 0,
+    "name": "BACKGROUND",
+    "file": "00_background.png",
+    "x": 0,
+    "y": 0,
+    "w": 1024,
+    "h": 600
+  },
+  {
+    "id": 1,
+    "name": "STATE_IDLE",
+    "file": "01_state_idle.png",
+    "x": 48,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 2,
+    "name": "STATE_BUSY",
+    "file": "02_state_busy.png",
+    "x": 48,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 3,
+    "name": "STATE_HOLD",
+    "file": "03_state_hold.png",
+    "x": 48,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 4,
+    "name": "STATE_FAIL",
+    "file": "04_state_fail.png",
+    "x": 48,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 5,
+    "name": "STATE_TIMEOUT",
+    "file": "05_state_timeout.png",
+    "x": 48,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 6,
+    "name": "TYPE_EMPTY",
+    "file": "06_type_empty.png",
+    "x": 376,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 7,
+    "name": "TYPE_OPEN",
+    "file": "07_type_open.png",
+    "x": 376,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 8,
+    "name": "TYPE_R",
+    "file": "08_type_r.png",
+    "x": 376,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 9,
+    "name": "TYPE_C",
+    "file": "09_type_c.png",
+    "x": 376,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 10,
+    "name": "LENGTH_EMPTY",
+    "file": "10_length_empty.png",
+    "x": 48,
+    "y": 274,
+    "w": 272,
+    "h": 50
+  },
+  {
+    "id": 11,
+    "name": "LENGTH_1500",
+    "file": "11_length_1500.png",
+    "x": 48,
+    "y": 274,
+    "w": 272,
+    "h": 50
+  },
+  {
+    "id": 12,
+    "name": "VALUE_EMPTY",
+    "file": "12_value_empty.png",
+    "x": 376,
+    "y": 274,
+    "w": 272,
+    "h": 50
+  },
+  {
+    "id": 13,
+    "name": "VALUE_R",
+    "file": "13_value_r.png",
+    "x": 376,
+    "y": 274,
+    "w": 272,
+    "h": 50
+  },
+  {
+    "id": 14,
+    "name": "VALUE_C",
+    "file": "14_value_c.png",
+    "x": 376,
+    "y": 274,
+    "w": 272,
+    "h": 50
+  },
+  {
+    "id": 15,
+    "name": "VALUE_OPEN",
+    "file": "15_value_open.png",
+    "x": 376,
+    "y": 274,
+    "w": 272,
+    "h": 50
+  },
+  {
+    "id": 16,
+    "name": "C0_EMPTY",
+    "file": "16_c0_empty.png",
+    "x": 704,
+    "y": 274,
+    "w": 272,
+    "h": 50
+  },
+  {
+    "id": 17,
+    "name": "C0_1500",
+    "file": "17_c0_1500.png",
+    "x": 704,
+    "y": 274,
+    "w": 272,
+    "h": 50
+  },
+  {
+    "id": 18,
+    "name": "CAL_NONE",
+    "file": "18_cal_none.png",
+    "x": 704,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 19,
+    "name": "CAL_RUNNING",
+    "file": "19_cal_running.png",
+    "x": 704,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 20,
+    "name": "CAL_READY",
+    "file": "20_cal_ready.png",
+    "x": 704,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 21,
+    "name": "CAL_FAILED",
+    "file": "21_cal_failed.png",
+    "x": 704,
+    "y": 164,
+    "w": 272,
+    "h": 44
+  },
+  {
+    "id": 22,
+    "name": "PARAM_DEFAULT",
+    "file": "22_param_default.png",
+    "x": 152,
+    "y": 350,
+    "w": 824,
+    "h": 28
+  },
+  {
+    "id": 23,
+    "name": "PARAM_CAL",
+    "file": "23_param_cal.png",
+    "x": 152,
+    "y": 350,
+    "w": 824,
+    "h": 28
+  },
+  {
+    "id": 24,
+    "name": "SCENARIO_OK",
+    "file": "24_scenario_ok.png",
+    "x": 128,
+    "y": 478,
+    "w": 328,
+    "h": 44
+  },
+  {
+    "id": 25,
+    "name": "SCENARIO_FAIL",
+    "file": "25_scenario_fail.png",
+    "x": 128,
+    "y": 478,
+    "w": 328,
+    "h": 44
+  },
+  {
+    "id": 26,
+    "name": "SCENARIO_TIMEOUT",
+    "file": "26_scenario_timeout.png",
+    "x": 128,
+    "y": 478,
+    "w": 328,
+    "h": 44
+  },
+  {
+    "id": 27,
+    "name": "LOAD_R",
+    "file": "27_load_r.png",
+    "x": 592,
+    "y": 478,
+    "w": 400,
+    "h": 44
+  },
+  {
+    "id": 28,
+    "name": "LOAD_C",
+    "file": "28_load_c.png",
+    "x": 592,
+    "y": 478,
+    "w": 400,
+    "h": 44
+  },
+  {
+    "id": 29,
+    "name": "LOAD_OPEN",
+    "file": "29_load_open.png",
+    "x": 592,
+    "y": 478,
+    "w": 400,
+    "h": 44
+  },
+  {
+    "id": 30,
+    "name": "MSG_READY",
+    "file": "30_msg_ready.png",
+    "x": 32,
+    "y": 556,
+    "w": 960,
+    "h": 32
+  },
+  {
+    "id": 31,
+    "name": "MSG_BUSY",
+    "file": "31_msg_busy.png",
+    "x": 32,
+    "y": 556,
+    "w": 960,
+    "h": 32
+  },
+  {
+    "id": 32,
+    "name": "MSG_LENGTH_OK",
+    "file": "32_msg_length_ok.png",
+    "x": 32,
+    "y": 556,
+    "w": 960,
+    "h": 32
+  },
+  {
+    "id": 33,
+    "name": "MSG_LOAD_OK",
+    "file": "33_msg_load_ok.png",
+    "x": 32,
+    "y": 556,
+    "w": 960,
+    "h": 32
+  },
+  {
+    "id": 34,
+    "name": "MSG_CAL_OK",
+    "file": "34_msg_cal_ok.png",
+    "x": 32,
+    "y": 556,
+    "w": 960,
+    "h": 32
+  },
+  {
+    "id": 35,
+    "name": "MSG_FAILED",
+    "file": "35_msg_failed.png",
+    "x": 32,
+    "y": 556,
+    "w": 960,
+    "h": 32
+  },
+  {
+    "id": 36,
+    "name": "MSG_TIMEOUT",
+    "file": "36_msg_timeout.png",
+    "x": 32,
+    "y": 556,
+    "w": 960,
+    "h": 32
+  },
+  {
+    "id": 37,
+    "name": "MSG_NEED_LENGTH",
+    "file": "37_msg_need_length.png",
+    "x": 32,
+    "y": 556,
+    "w": 960,
+    "h": 32
+  },
+  {
+    "id": 38,
+    "name": "MSG_UART",
+    "file": "38_msg_uart.png",
+    "x": 32,
+    "y": 556,
+    "w": 960,
+    "h": 32
+  }
+]

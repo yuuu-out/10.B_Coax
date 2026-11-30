@@ -102,3 +102,4 @@
 ..\..\output\usart.o: ..\..\Drivers\CMSIS\Include\core_cm7.h
 ..\..\output\usart.o: ..\..\Drivers\./SYSTEM/usart/usart.h
 ..\..\output\usart.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
+..\..\output\usart.o: ..\..\User\hmi_app.h

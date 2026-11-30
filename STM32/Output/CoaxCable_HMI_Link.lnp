@@ -3,6 +3,8 @@
 "..\..\output\main.o"
 "..\..\output\stm32h7xx_it.o"
 "..\..\output\system_stm32h7xx.o"
+"..\..\output\hmi_app.o"
+"..\..\output\measure_demo.o"
 "..\..\output\delay.o"
 "..\..\output\sys.o"
 "..\..\output\usart.o"
@@ -20,7 +22,7 @@
 "..\..\output\stm32h7xx_hal_usart.o"
 "..\..\output\stm32h7xx_hal_usart_ex.o"
 "..\..\output\led.o"
---strict --scatter "..\..\Output\STM32H743.sct"
+--strict --scatter "..\..\Output\CoaxCable_HMI_Link.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers
---list "..\..\Output\STM32H743.map" -o ..\..\Output\STM32H743.axf
+--list "..\..\Output\CoaxCable_HMI_Link.map" -o ..\..\Output\CoaxCable_HMI_Link.axf

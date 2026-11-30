@@ -1,0 +1,11 @@
+2026-11-29 USART HMI 1.68.1.3037
+Source: CoaxCable_Sim.HMI
+Target: X5 TJC1060X570_011, 1024x600, 0 degrees
+Resources: 39 pictures
+Observed compile result: 0 errors, 0 warnings
+Picture bytes: 369732
+Global RAM: 16 bytes
+Page RAM: 16+76=92 bytes
+Export: CoaxCable_Sim.tft
+Export bytes: 1181220
+This record transcribes observed editor results; it is not a physical hardware test.

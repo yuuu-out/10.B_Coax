@@ -102,5 +102,5 @@
 ..\..\output\main.o: ..\..\Drivers\CMSIS\Include\core_cm7.h
 ..\..\output\main.o: ..\..\Drivers\./SYSTEM/usart/usart.h
 ..\..\output\main.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
-..\..\output\main.o: ..\..\Drivers\./SYSTEM/delay/delay.h
 ..\..\output\main.o: ..\..\Drivers\./BSP/LED/led.h
+..\..\output\main.o: ..\..\User\hmi_app.h
