@@ -1,14 +1,14 @@
-Analysis & Synthesis Status : Successful - Sun Nov 29 16:14:55 2026
+Analysis & Synthesis Status : Successful - Mon Nov 30 22:05:54 2026
 Quartus Prime Version : 18.1.0 Build 625 09/12/2018 SJ Standard Edition
 Revision Name : fpga
 Top-level Entity Name : top
 Family : Cyclone IV E
-Total logic elements : 98
-    Total combinational functions : 84
-    Dedicated logic registers : 74
-Total registers : 74
-Total pins : 33
+Total logic elements : 1,335
+    Total combinational functions : 851
+    Dedicated logic registers : 971
+Total registers : 971
+Total pins : 50
 Total virtual pins : 0
-Total memory bits : 0
+Total memory bits : 917,504
 Embedded Multiplier 9-bit elements : 0
 Total PLLs : 1

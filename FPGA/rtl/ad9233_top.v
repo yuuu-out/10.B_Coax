@@ -1,6 +1,6 @@
 module ad9233_top(
     input   wire          sys_clk    ,
-    input   wire          clk_125Mhz    ,
+    input   wire          clk_125Mhz ,
     input   wire          sys_rst    ,
     output  wire          spi_cs_o   ,
     output  wire          spi_sclk_o ,
@@ -38,7 +38,7 @@ begin
     end
 end
 
-assign adc_clk = clk_125Mhz;
+assign adc_clk = ~clk_125Mhz;
 assign pwd_o   = 1'b0; 
 assign oeb_o   = 1'b0;
 

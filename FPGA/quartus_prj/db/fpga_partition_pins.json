@@ -64,7 +64,11 @@
 					"strict" : false
 				},
 				{
-					"name" : "clk",
+					"name" : "pulse_o",
+					"strict" : false
+				},
+				{
+					"name" : "key_n",
 					"strict" : false
 				},
 				{
@@ -121,6 +125,22 @@
 				},
 				{
 					"name" : "ad_data_i[11]",
+					"strict" : false
+				},
+				{
+					"name" : "altera_reserved_tms",
+					"strict" : false
+				},
+				{
+					"name" : "altera_reserved_tck",
+					"strict" : false
+				},
+				{
+					"name" : "altera_reserved_tdi",
+					"strict" : false
+				},
+				{
+					"name" : "altera_reserved_tdo",
 					"strict" : false
 				}
 			]

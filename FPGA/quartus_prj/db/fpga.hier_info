@@ -1,5 +1,5 @@
 |top
-clk => clk.IN2
+clk => clk.IN1
 rst_n => rst_d.IN1
 rst_n => _.IN1
 spi_cs_o <= ad9233_top:adc_inst.spi_cs_o
@@ -33,6 +33,23 @@ ad_data_o[8] <= ad9233_top:adc_inst.ad_data_o
 ad_data_o[9] <= ad9233_top:adc_inst.ad_data_o
 ad_data_o[10] <= ad9233_top:adc_inst.ad_data_o
 ad_data_o[11] <= ad9233_top:adc_inst.ad_data_o
+dac_clk <= <GND>
+dac_data[0] <= <GND>
+dac_data[1] <= <GND>
+dac_data[2] <= <GND>
+dac_data[3] <= <GND>
+dac_data[4] <= <GND>
+dac_data[5] <= <GND>
+dac_data[6] <= <GND>
+dac_data[7] <= <GND>
+dac_data[8] <= <GND>
+dac_data[9] <= <GND>
+dac_data[10] <= <GND>
+dac_data[11] <= <GND>
+dac_data[12] <= <GND>
+dac_data[13] <= <GND>
+key_n => key_n.IN1
+pulse_o <= pulse_gen:pulse_inst.pulse_o
 
 
 |top|pll:pll_inst
@@ -279,5 +296,105 @@ sys_rst => spi_state~3.DATAIN
 spi_cs_n <= cs_reg.DB_MAX_OUTPUT_PORT_TYPE
 spi_sclk <= sclk_reg.DB_MAX_OUTPUT_PORT_TYPE
 spi_mosi <= mosi.DB_MAX_OUTPUT_PORT_TYPE
+
+
+|top|key_debounce:key_debounce_inst
+sys_clk => key_state_d.CLK
+sys_clk => key_state_o~reg0.CLK
+sys_clk => debounce_cnt[0].CLK
+sys_clk => debounce_cnt[1].CLK
+sys_clk => debounce_cnt[2].CLK
+sys_clk => debounce_cnt[3].CLK
+sys_clk => debounce_cnt[4].CLK
+sys_clk => debounce_cnt[5].CLK
+sys_clk => debounce_cnt[6].CLK
+sys_clk => debounce_cnt[7].CLK
+sys_clk => debounce_cnt[8].CLK
+sys_clk => debounce_cnt[9].CLK
+sys_clk => debounce_cnt[10].CLK
+sys_clk => debounce_cnt[11].CLK
+sys_clk => debounce_cnt[12].CLK
+sys_clk => debounce_cnt[13].CLK
+sys_clk => debounce_cnt[14].CLK
+sys_clk => debounce_cnt[15].CLK
+sys_clk => debounce_cnt[16].CLK
+sys_clk => debounce_cnt[17].CLK
+sys_clk => debounce_cnt[18].CLK
+sys_clk => debounce_cnt[19].CLK
+sys_clk => debounce_cnt[20].CLK
+sys_clk => debounce_cnt[21].CLK
+sys_clk => key_sync1.CLK
+sys_clk => key_sync0.CLK
+sys_rst_n => key_state_o~reg0.ACLR
+sys_rst_n => debounce_cnt[0].ACLR
+sys_rst_n => debounce_cnt[1].ACLR
+sys_rst_n => debounce_cnt[2].ACLR
+sys_rst_n => debounce_cnt[3].ACLR
+sys_rst_n => debounce_cnt[4].ACLR
+sys_rst_n => debounce_cnt[5].ACLR
+sys_rst_n => debounce_cnt[6].ACLR
+sys_rst_n => debounce_cnt[7].ACLR
+sys_rst_n => debounce_cnt[8].ACLR
+sys_rst_n => debounce_cnt[9].ACLR
+sys_rst_n => debounce_cnt[10].ACLR
+sys_rst_n => debounce_cnt[11].ACLR
+sys_rst_n => debounce_cnt[12].ACLR
+sys_rst_n => debounce_cnt[13].ACLR
+sys_rst_n => debounce_cnt[14].ACLR
+sys_rst_n => debounce_cnt[15].ACLR
+sys_rst_n => debounce_cnt[16].ACLR
+sys_rst_n => debounce_cnt[17].ACLR
+sys_rst_n => debounce_cnt[18].ACLR
+sys_rst_n => debounce_cnt[19].ACLR
+sys_rst_n => debounce_cnt[20].ACLR
+sys_rst_n => debounce_cnt[21].ACLR
+sys_rst_n => key_state_d.ACLR
+sys_rst_n => key_sync1.PRESET
+sys_rst_n => key_sync0.PRESET
+key_i => key_sync0.DATAIN
+key_state_o <= key_state_o~reg0.DB_MAX_OUTPUT_PORT_TYPE
+key_press_o <= key_press_o.DB_MAX_OUTPUT_PORT_TYPE
+
+
+|top|pulse_gen:pulse_inst
+clk_125m => pulse_o~reg0.CLK
+clk_125m => period_cnt[0].CLK
+clk_125m => period_cnt[1].CLK
+clk_125m => period_cnt[2].CLK
+clk_125m => period_cnt[3].CLK
+clk_125m => period_cnt[4].CLK
+clk_125m => period_cnt[5].CLK
+clk_125m => period_cnt[6].CLK
+clk_125m => period_cnt[7].CLK
+clk_125m => period_cnt[8].CLK
+clk_125m => period_cnt[9].CLK
+clk_125m => period_cnt[10].CLK
+clk_125m => period_cnt[11].CLK
+clk_125m => period_cnt[12].CLK
+clk_125m => period_cnt[13].CLK
+clk_125m => period_cnt[14].CLK
+clk_125m => period_cnt[15].CLK
+clk_125m => period_cnt[16].CLK
+rst_n => pulse_o~reg0.ACLR
+rst_n => period_cnt[0].ACLR
+rst_n => period_cnt[1].ACLR
+rst_n => period_cnt[2].ACLR
+rst_n => period_cnt[3].ACLR
+rst_n => period_cnt[4].ACLR
+rst_n => period_cnt[5].ACLR
+rst_n => period_cnt[6].ACLR
+rst_n => period_cnt[7].ACLR
+rst_n => period_cnt[8].ACLR
+rst_n => period_cnt[9].ACLR
+rst_n => period_cnt[10].ACLR
+rst_n => period_cnt[11].ACLR
+rst_n => period_cnt[12].ACLR
+rst_n => period_cnt[13].ACLR
+rst_n => period_cnt[14].ACLR
+rst_n => period_cnt[15].ACLR
+rst_n => period_cnt[16].ACLR
+key_en => always0.IN1
+key_en => always0.IN1
+pulse_o <= pulse_o~reg0.DB_MAX_OUTPUT_PORT_TYPE
 
 
