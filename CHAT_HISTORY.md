@@ -1083,3 +1083,16 @@ STM32 固件已编译通过，状态机和触摸收发链路的 **121 项检查�
   - 核对实拍照片：确认 `CJMCU-22` 无板载 LDO（必须仅接 3.3 V）、左侧蓝排针丝印 `VCC/GND/FIN/DIS/INT/SSN/SCK/SI/SO/RTN` 与右侧黑排针 `SP1/SP2` 上 `331`（330 Ω）+ `10 nF` 超声波外围件；给出 H743 `P1-1/2` + `P1-34..40` 一对一 9 线直连表（自检阶段不动烙铁）。
   - 修改 `STM32/User/main.c`：上电 `hmi_app_init()` 与就绪日志之后非阻塞调用 `tdc_gp22_port_init(&g_tdc, NULL)` 并打印 `TDC-GP22 SPI2 self-test PASS/FAIL` 及 `reg1_hi`、`stat`；无论成败均继续进入 `while (1) { hmi_app_task(); }` 模拟主循环。
 - **验证结果**：GCC 主机测试 **199 项全部通过**（75 模型 + 46 HMI + 78 TDC-GP22）；Keil ARMCC V5.06 全量编译 **0 Error(s), 0 Warning(s)**（`Code=27942 RO=1090 RW=76 ZI=3660`）；新 `CoaxCable_HMI_Link.hex` 校验和/EOF 通过；`SHA256SUMS.txt`、共享记忆与 Obsidian 已同步；**尚未上板烧录运行实物 SPI2 自检**。
+
+### 续-13｜2026/12/05 14:50｜Google Antigravity（生成外发给队友的 v3 Word 文档）
+
+- **用户要求**：写一份给队友看的最新 Word 文档放在老位置（`与队友对接md/`）。
+- **产出与验证**：新增 `与队友对接md/2026-12-05_1450_同轴电缆检测装置_TDC-GP22进展_引脚接口与联调方案_v3.docx`（19032 字节，保留 v1/v2），包含 STM32/串口屏/TDC-GP22 最新分层进展、H743 CB V1.5 完整引脚表（含预留给 FPGA/硬件的 `USART3`/ADC/控制 IO）、`CJMCU-22` 3.3 V 供电红线与 `SP1/SP2` 阻容改板须知、50 cm 短电缆两种盲区接法对比、四项指标测量公式速查、9 项队友勾选确认清单及四步联调计划。已通过 OOXML 结构、未解析符号与脱敏自动校验（0 错误 / 0 泄漏）；纯文档任务，未修改源码、HEX 或 `FPGA/`，已同步 `HANDOFF.md` 与 Obsidian `讨论记录.md`。
+
+### 续-14｜2026/12/05 15:00～15:58｜Google Antigravity（AC4115L & FPGA 分支分析 + STM32 侧 `SPI4` 双板通信与脉冲协同实现）
+
+- **用户要求**：只读分析 FPGA 队友板卡（`AC4115L`）及 `FPGA` 分支（`5410160 FPGA单脉冲`）；随后明确要求绝不动 `FPGA` 分支，只切回 `STM32` 分支按已确认的 5 项参数（STM32 主 / FPGA 从、Mode 0 1.875 MHz、`SPI4` `P2-12～P2-16`、6 字节固定寄存器帧、开机自检+1 Hz 心跳）与队友要求（串口屏按下控制 STM32 通过 SPI 发开脉冲指令并与 TDC 协同、结束自动关脉冲）编写 STM32 固件。
+- **实现与验证**：
+  - 安全暂存 2026-12-05 文档后切回 `STM32` 分支并恢复文档，`FPGA/` 零修改。
+  - 新增 `fpga_spi_link.h/.c`、`fpga_spi_port.h/.c`、`test_fpga_spi_link.c`；更新 `hmi_app.h/.c`（新增 `hmi_app_is_pulse_active()`）、`main.c`（TDC `SPI2` + FPGA `SPI4` 上电非阻塞自检、1 Hz 只读心跳、长度/校准按键先 Arm TDC 再写 FPGA `PULSE_EN=1`、检测中非阻塞读 TDC `INTN`、结束自动写 `PULSE_EN=0` 并关 `EN_START`）、`STM32H743.uvprojx` 与 `run_tests.ps1`。
+  - 验证：GCC 主机单测 **249 项全部通过**（75 模型 + 46 HMI + 78 TDC-GP22 + 50 FPGA SPI4）；Keil ARMCC V5.06 **0 Error(s), 0 Warning(s)**（`Code=30682 RO=1462 RW=76 ZI=3820`）；新 HEX 2017 行 / 32220 数据字节校验通过；已登记 D15 并同步 `SHA256SUMS.txt`、共享记忆与 Obsidian。尚未实物烧录联调。

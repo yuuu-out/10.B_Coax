@@ -122,6 +122,19 @@
 - 被替代候选：方案 B（GP22 SPI 接 FPGA 再经 UART 转发给 STM32）；以及存在 JTAG 复用（`JTDO/NJTRST`）的 `SPI1 PB3/PB4/PB5`。
 - 影响：已新增 `STM32/User/tdc_gp22.c/.h`、`tdc_gp22_port.c/.h` 与 `Tests/test_tdc_gp22.c`（78 项单测通过），Keil 引入 `stm32h7xx_hal_spi.c/_ex.c` 并全量编译 0 Error/0 Warning；未改变现有 `main.c`/`hmi_app.c` 模拟演示行为。
 
+## D15：STM32H743 ↔ AC4115L FPGA 双板通信锁定 SPI4（主从 Mode 0）并与串口屏/TDC 脉冲协同
+
+- 日期：2026-12-05。
+- 来源：FPGA 队友要求采用 SPI 开展双板通信并由串口屏按下触发 STM32 通知 FPGA 发脉冲、与测量模块使能协同；用户明确确认 5 项参数并要求仅改 `STM32` 分支、严禁改动 `FPGA` 分支。
+- 状态：STM32 侧已锁定并完成驱动编码、50 项主机单测与 Keil 零警告编译（待实物双板联调验证）；FPGA 侧从机由队友自行实现。
+- 决策内容：
+  - **外设与引脚**：锁定 **`SPI4`（Header P2-12～P2-16 连续 5 针）**，彻底独立于 TDC-GP22 的 `SPI2`（P1-34～P1-40）——`PE2(P2-16)` SCK、`PE3(P2-15)` 预留 `FPGA_RDY`、`PE4(P2-14)` 软件 `CS_N`、`PE5(P2-13)` MISO、`PE6(P2-12)` MOSI，配 `P2-1/3 GND` 共地（两板电源正极严禁直连）。
+  - **主从与时序**：STM32 Master / FPGA Slave，**Mode 0（`CPOL=0, CPHA=0`）**，8-bit，MSB 在前，起步速率 **1.875 MHz**（`APB2 120 MHz / 64`）；FPGA `.qsf` 须设 `3.3-V LVTTL` 并采用系统时钟同步过采样。
+  - **6 字节固定寄存器帧**：`[CMD(1B)] [DUMMY(0x00)] [DATA3..DATA0(4B 大端 32 位)]`（`CMD[7]=0` 读/`1` 写，`0x00=WHO_AM_I(0x46504741)`、`0x01=TEST_REG`、`0x02=STATUS`、`0x03=CTRL(bit0=PULSE_EN)`、`0x04..0x07=DATA0..3`）。
+  - **脉冲协同顺序**：串口屏按下「长度检测」或「开始校准」进入 `BUSY` 时，先使能并武装 TDC-GP22（`EN_START=1` + `0x70 Init`），延时 1 ms 后通过 `SPI4` 写 `REG_CTRL=0x00000001` 通知 FPGA 开脉冲；检测期间非阻塞轮询 TDC `INTN` 打印真实 `tof_ps`；检测结束/中止立刻写 `REG_CTRL=0x00000000` 停脉冲并拉低 `EN_START`；「负载检测」严禁发脉冲；空闲每 1 秒只读心跳查询 `WHO_AM_I`/`STATUS`。
+- 依据：相比 `SPI1(PB3/PB4/PB5)` 避免 JTAG 复用，且 `P2-12..16` 连续 5 针布线最整洁；6 字节带 1 字节换向缓冲的寄存器协议便于 FPGA 同步从机实现且直接兼容后续业务数据扩展；先武装 TDC 再触发脉冲避免漏抓首沿。
+- 影响：新增 `STM32/User/fpga_spi_link.h/.c`、`fpga_spi_port.h/.c`、`STM32/Tests/test_fpga_spi_link.c`；`hmi_app.c` 仅增只读查询 `hmi_app_is_pulse_active()`，`main.c` 接入双 SPI 自检、1 Hz 心跳与脉冲协同；全套主机单测 249 项通过，Keil 0 错误/0 警告；`FPGA/` 保持零修改。
+
 ## 待团队共同决定
 
 | 事项 | 当前候选或问题 | 决定所需信息 |

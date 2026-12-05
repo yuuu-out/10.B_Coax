@@ -12,3 +12,7 @@ foreach ($test in @('test_measure_demo','test_hmi_app')) {
 if ($LASTEXITCODE -ne 0) { throw "Compilation failed: test_tdc_gp22" }
 & "$testDir\test_tdc_gp22.exe"
 if ($LASTEXITCODE -ne 0) { throw "Test failed: test_tdc_gp22" }
+& $gcc '-std=c99' '-Wall' '-Wextra' '-Werror' "$testDir\test_fpga_spi_link.c" "$testDir\..\User\fpga_spi_link.c" '-o' "$testDir\test_fpga_spi_link.exe"
+if ($LASTEXITCODE -ne 0) { throw "Compilation failed: test_fpga_spi_link" }
+& "$testDir\test_fpga_spi_link.exe"
+if ($LASTEXITCODE -ne 0) { throw "Test failed: test_fpga_spi_link" }

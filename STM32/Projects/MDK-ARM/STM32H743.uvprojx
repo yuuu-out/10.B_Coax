@@ -425,6 +425,16 @@
               <FileType>1</FileType>
               <FilePath>..\..\User\tdc_gp22_port.c</FilePath>
             </File>
+            <File>
+              <FileName>fpga_spi_link.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\fpga_spi_link.c</FilePath>
+            </File>
+            <File>
+              <FileName>fpga_spi_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\fpga_spi_port.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

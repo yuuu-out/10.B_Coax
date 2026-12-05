@@ -1,6 +1,6 @@
 # 开发进度与验证证据
 
-更新日期：2026-12-03。当前阶段：**第二阶段模拟软件已完成；交接已登记上一版烧录反馈、台架接线和真屏点亮（按钮全分支仍待验收）。TDC-GP22 驱动、SPI2 端口、78 项单测及 `main.c` 上电非阻塞自检日志均已实现并通过 Keil 0 警告编译产出新 HEX；CJMCU-22 模块已到货，正待实物接线烧录验证 SPI2 自检。**
+更新日期：2026-12-05。当前阶段：**第二阶段模拟软件已完成；交接已登记上一版烧录反馈、台架接线和真屏点亮（按钮全分支仍待验收）。TDC-GP22 驱动（`SPI2`）与 AC4115L FPGA 双板通信驱动（`SPI4` Mode 0 6 字节寄存器协议 + 串口屏长度/校准按键脉冲使能协同 + 1 Hz 只读心跳）均已在 `STM32` 分支实现并通过 249 项主机单测与 Keil 0 警告编译产出新 HEX；待实物接线烧录分别验收 TDC 自检与双板 SPI4 联调。**
 
 ## 一、完成状态定义
 
@@ -23,7 +23,8 @@
 | P11 | 软件验证 | Keil 0 错误/警告，75 项模型和 46 项 HMI 检查通过 | 原始记录见下表，本轮未复跑 |
 | P12 | 屏幕模拟器 | 初始化、忙、保持、失败、超时及触摸回传检查 | 手动 pic 与主机测试分别验证 |
 | P13 | 归档与交接 | 六份共享记忆、统一规范、Claude 入口、历史原文及 Obsidian 同步 | 自动读取仍需各客户端实际确认 |
-| P14 | TDC-GP22 原理图引脚锁定、软件驱动与上电自检接入 | 按 CB V1.5 原理图锁定 `SPI2`（P1-34～P1-40）；实现 `tdc_gp22.c/.h` + `tdc_gp22_port.c/.h` 并在 `main.c` 接入非阻塞上电自检日志；Keil 0 错误/0 警告产出新 HEX；累计 199 项主机单测通过（含 78 项 GP22 单测） | 仅软件编译、HEX 完整性检查与虚拟芯片单测；CJMCU-22 已到货，尚未实物通电跑出 PASS 日志或采集真电缆 |
+| P14 | TDC-GP22 原理图引脚锁定、软件驱动与上电自检接入 | 按 CB V1.5 原理图锁定 `SPI2`（P1-34～P1-40）；实现 `tdc_gp22.c/.h` + `tdc_gp22_port.c/.h` 并在 `main.c` 接入非阻塞上电自检与测长期间非阻塞 `INTN` 轮询 | 仅软件编译与虚拟芯片单测；CJMCU-22 已到货，尚未实物通电跑出 PASS 日志 |
+| P15 | STM32 ↔ FPGA 双板 SPI4 驱动与串口屏/TDC 脉冲协同（D15） | 锁定 `SPI4`（P2-12～P2-16 连续 5 针，Master Mode 0，1.875 MHz）；实现 `fpga_spi_link.c/.h` + `fpga_spi_port.c/.h` + 50 项单测（累计 249 项通过）；串口屏「长度检测/开始校准」联动先 Arm TDC 再发 FPGA `PULSE_EN=1`，结束自动关，空闲 1 Hz 只读心跳；Keil 0 错误/0 警告 | 仅 STM32 侧软件验证通过；FPGA 侧从机由队友实现，双板物理联调待测；未改动 `FPGA/` |
 
 ## 三、当前行为已实现到什么程度
 
@@ -41,26 +42,27 @@
 
 ## 四、已有验证基线
 
-| 验证 | 最新结果（2026-12-03 复测） | 可读取的证据 |
+| 验证 | 最新结果（2026-12-05 复测） | 可读取的证据 |
 | --- | --- | --- |
 | Keil 全量构建 | ARMCC 5.06 update 5 build 528，0 Error(s), 0 Warning(s) | STM32/build.log |
-| 代码大小 | Code 27942、RO 1090、RW 76、ZI 3660 字节（已链接 `tdc_gp22` 与 HAL SPI2） | 同上 |
+| 代码大小 | Code 30682、RO 1462、RW 76、ZI 3820 字节（已链接 `tdc_gp22` SPI2 与 `fpga_spi` SPI4） | 同上 |
 | 模型检查 | 75 项，通过 | STM32/Tests/test_measure_demo.c、test_results.txt |
 | HMI 检查 | 46 项，通过 | STM32/Tests/test_hmi_app.c、test_results.txt |
-| TDC-GP22 检查 | 78 项，通过（累计 199 项） | STM32/Tests/test_tdc_gp22.c、test_results.txt |
-| HEX | 1823 条、29108 数据字节，起始 0x08000000，校验和 0 错误、EOF 正常 | STM32/Output/CoaxCable_HMI_Link.hex |
-| 工程引用 | 含新增 `tdc_gp22*.c` 与 `hal_spi*.c`，Keil 全量编译通过 | uvprojx、STM32/build.log |
+| TDC-GP22 检查 | 78 项，通过 | STM32/Tests/test_tdc_gp22.c、test_results.txt |
+| FPGA SPI4 检查 | 50 项，通过（累计 **249 项**） | STM32/Tests/test_fpga_spi_link.c、test_results.txt |
+| HEX | 2017 条、32220 数据字节，起始 0x08000000，校验和 0 错误、EOF 正常 | STM32/Output/CoaxCable_HMI_Link.hex |
+| 工程引用 | 含 `tdc_gp22*.c`、`fpga_spi_*.c` 与 `hal_spi*.c`，Keil 全量编译通过 | uvprojx、STM32/build.log |
 | 屏幕编译 | 39 图片、0 错误/警告；图 369732 字节，页面 RAM 92 字节（2026-11-29 既有记录，本轮未改屏） | screen/build_validation.txt、HMI/TFT |
 | 模拟器坐标 | 长度按钮 (184,425)，按下/抬起 0x67 帧（既有记录） | VALIDATION.md、CHAT_HISTORY |
-| 交付文件一致性 | SHA256SUMS.txt 已同步更新 `main.c` 与新 `CoaxCable_HMI_Link.hex`，其余 7 项保持不变 | SHA256SUMS.txt |
+| 交付文件一致性 | SHA256SUMS.txt 已同步更新 `main.c`、`hmi_app.c` 与新 `CoaxCable_HMI_Link.hex`，其余 6 项保持不变 | SHA256SUMS.txt |
 
 模型测试覆盖成功/失败/超时、依赖、清空、校准、重试和毫秒回绕；HMI 测试覆盖边界、帧解析、截断恢复、忙状态、串口错误/溢出、接收重挂、发送失败重试。屏幕模拟器使用手动指令检查资源显示，未连接真实 MCU。
 
 ## 五、正在进行或当前停留点
 
-当前处于 **TDC-GP22 硬件首测准备点**：CJMCU-22 模块已到货并完成引脚/外围核对，`STM32/User/main.c` 已接入非阻塞上电 SPI2 自检日志并通过 199 项主机测试与 Keil 零警告编译产出新 HEX（现有第二阶段模拟屏幕流程未被破坏）。等待用户按接线表连线、烧录新 HEX 并在 USART1 回传 `TDC-GP22 SPI2 self-test ...` 结果。
-
-其余并行前置项仍保持：（1）补齐真屏模拟按钮全分支和串口日志验收；（2）回收 FPGA/硬件队友对 v2 对接文档及引脚/采集边界的确认。不把等待硬件实测或队友反馈写成软件失败。
+当前处于 **双板 SPI4 + TDC-GP22 SPI2 实物上板联调准备点**（位于 `STM32` 分支，`FPGA/` 零修改）：
+1. STM32 侧已完成 **TDC-GP22 `SPI2`（P1-34～P1-40）** 与 **AC4115L FPGA `SPI4`（P2-12～P2-16）** 两套独立驱动、249 项主机单测和 Keil 0 警告新 HEX；串口屏按下「长度检测」或「开始校准」将自动先武装 TDC-GP22 再通过 `SPI4` 写 `REG_CTRL=0x00000001` 通知 FPGA 开脉冲，结束自动写 `0x00000000` 关脉冲，空闲每 1 秒输出只读心跳（不破坏现有第二阶段模拟屏幕交互）。
+2. 等待实机两项联调验证：① 接通 CJMCU-22 跑出 `TDC-GP22 SPI2 self-test PASS`；② 队友按 D15 的 6 字节 SPI4 Mode 0 协议完成 AC4115L 从机后，双板共地连线跑出 `FPGA SPI4 [ONLINE]` 与串口屏按键脉冲协同实测。
 
 ## 六、尚未完成及完成条件
 

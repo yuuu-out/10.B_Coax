@@ -231,3 +231,8 @@ void hmi_app_task(void)
         last_refresh = HAL_GetTick();
     }
 }
+uint8_t hmi_app_is_pulse_active(void)
+{
+    return (model.state == DEMO_DETECTING &&
+            (model.operation == DEMO_OP_LENGTH || model.operation == DEMO_OP_CAL)) ? 1U : 0U;
+}

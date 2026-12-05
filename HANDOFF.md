@@ -1,12 +1,16 @@
 # 当前状态与接手操作
 
-更新日期：2026-12-03。最近交接者：Google Antigravity（已完成 CJMCU-22 实物照片核对，并在 `main.c` 接入上电非阻塞 TDC-GP22 SPI2 自检日志，199 项主机单测通过、Keil 全量编译 0 错误/0 警告并产出新 HEX，待用户烧录实测）。项目路径 `E:\task\10.B_Coax`。
+更新日期：2026-12-05。最近交接者：Google Antigravity（已切回 `STM32` 分支，实现 STM32↔FPGA `SPI4` Master Mode 0 驱动与串口屏长度/校准按键脉冲协同，249 项主机单测通过、Keil 0 错误/0 警告产出新 HEX，待实机联调；`FPGA/` 零改动）。项目路径 `E:\task\10.B_Coax`。
 
 ## 一、先记住当前停在哪里
 
-第二阶段的模拟检测软件和新屏幕已完成。配套 HEX、HMI、TFT 均在磁盘。2026-12-03 已在 `STM32/User/main.c` 中加入**上电非阻塞 TDC-GP22 SPI2 自检与 USART1 诊断打印**（自检成败均不阻塞 `while (1) { hmi_app_task(); }` 模拟主循环，串口屏模拟界面与交互保持完全兼容）。最新构建结果：主机测试 **199 项全部通过**（75 模型 + 46 HMI + 78 TDC-GP22），Keil ARMCC V5.06 全量编译 **0 Error(s), 0 Warning(s)**（`Code=27942 RO=1090 RW=76 ZI=3660`），新 `CoaxCable_HMI_Link.hex` 校验和与 EOF 检查通过。
+当前处于 **`STM32` 分支**。第二阶段模拟检测软件和新屏幕已完成并保持完整兼容；在此基础上已集成两套独立 SPI 硬件驱动与协同逻辑：
+1. **TDC-GP22（`SPI2`，Header `P1-34～P1-40`，Mode 1，1.875 MHz）**：开机非阻塞 `0x81/0xB5` 自检，测长/校准期间非阻塞轮询 `INTN` 打印真实 `tof_ps`。
+2. **AC4115L FPGA 双板通信（`SPI4`，Header `P2-12～P2-16`，Master Mode 0，1.875 MHz，D15）**：固定 6 字节寄存器协议（`[CMD][0x00][DATA3..0]`）；开机非阻塞 `WHO_AM_I (0x46504741)` + `TEST_REG` 双码型自检；空闲每 1 秒只读心跳查询 `WHO_AM_I` / `STATUS`（不误发脉冲）；串口屏按下「长度检测」或「开始校准」进入 `BUSY` 时自动按 **先 Arm TDC-GP22 → 再写 FPGA `REG_CTRL=0x00000001` 开脉冲** 顺序协同，结束/中止自动写 `0x00000000` 关脉冲并拉低 `EN_START`；「负载检测」绝不发脉冲。
 
-硬件状态分层：据 11-30 交接记录，用户已反馈上一版模拟固件烧录成功、真屏 `TJC1060X570_011C_I` 已点亮初始页并完成台架接线（按钮全分支及串口日志仍待验收）；**2026-12-03 用户的 CJMCU-22（TDC-GP22）模块已到货**，已根据正反面实拍确认左侧蓝排针丝印、无板载 LDO（严禁 5 V，只接 3.3 V）及右侧超声波 `331`（330 Ω）+ `10 nF` 外围件；**当前正待用户按 SPI2 接线表连线、烧录本次新 HEX 并在 USART1（115200 8N1）回传自检结果**。所有屏幕结果仍为预设模拟值，真实测长/R/C 业务采集、校准和动态数值显示尚未接入。接口草案和 v2 Word 已生成，队友确认仍待回收。
+最新软件验证结果：GCC 主机测试 **249 项全通过**（75 模型 + 46 HMI + 78 TDC-GP22 + 50 FPGA SPI4）；Keil ARMCC V5.06 全量编译 **0 Error(s), 0 Warning(s)**（`Code=30682 RO=1462 RW=76 ZI=3820`）；新 `CoaxCable_HMI_Link.hex`（2017 行 / 32220 数据字节）格式与校验和 0 错误；`SHA256SUMS.txt` 已更新；`FPGA/` 工作树零修改。
+
+硬件状态分层：真屏 `TJC1060X570_011C_I` 已点亮旧版模拟界面，CJMCU-22 已到货，队友 `FPGA` 分支（`5410160`）已有 `pulse_gen.v` 与 `ad9233_top`（尚无 SPI 从机，由队友自行完成）。**当前新 HEX 尚未上板烧录实测，TDC-GP22 `SPI2` 自检、双板 `SPI4` 联调与串口屏全分支交互均待实物验证**；屏幕显示仍为预设模拟值。
 
 接手后先读 AGENTS 和全部共享记忆，核对实际文件与用户最新要求再工作。
 
@@ -192,3 +196,24 @@ Set-Location -LiteralPath 'E:\task\10.B_Coax\STM32'
   3. Intel HEX 校验：1823 行、29108 数据字节、起始 `0x08000000`、0 校验错误、EOF `:00000001FF` 正常；`git status --porcelain -- FPGA` 为空；已同步更新 `SHA256SUMS.txt` 中 `main.c`（`6ac9bfe9...`）与 `CoaxCable_HMI_Link.hex`（`511d61f4...`）。
 - 未完成与下一步：**尚未在真实硬件上执行烧录与通电 SPI2 自检**。下一步由用户按 H743 `P1-1/2`（3.3V/GND）+ `P1-34..40`（PB12..PB15, PD11..PD13）接好 CJMCU-22 左侧 9 线，ST-Link 烧入新 `CoaxCable_HMI_Link.hex`，在 USART1（115200 8N1）复位观察自检日志并回传。
 - Obsidian 同步情况：已同步更新 `代码编写.md` 与 `讨论记录.md`。
+
+### 2026-12-05｜Google Antigravity｜生成最新版三方对接 Word 文档（v3）
+
+- 用户任务：给硬件与 FPGA 队友同步当前最新进展，要求生成一份 Word 文档放在老位置（`E:\task\10.B_Coax\与队友对接md\`）。
+- 改动文件：新增 `与队友对接md/2026-12-05_1450_同轴电缆检测装置_TDC-GP22进展_引脚接口与联调方案_v3.docx`（保留原 v1、v2 不覆盖）；同步更新 `HANDOFF.md`、`CHAT_HISTORY.md` 及 Obsidian `讨论记录.md`。纯文档任务，未修改任何源代码、工程配置、HMI/TFT、HEX 或 `FPGA/`，未重跑编译或 C 单测。
+- 内容与验证：汇总 STM32/串口屏/TDC-GP22 最新分层进度（严格区分软件验证与待实物自检）、H743 原理图完整引脚表（含已锁定的 `SPI2` P1-34～P1-40 与预留给 FPGA 的 `USART3` PB10/PB11、ADC、控制 IO）、`CJMCU-22` 3.3 V LDO 供电红线与右侧 `331`/`10 nF` 改板提醒、Mode 1 单通道 45 ps vs 双 STOP 0 ns 零盲区对比、四项指标公式/校准速查、9 项可直接勾选的队友确认清单（F1～F4、H1～H5）与四步联调路线图。已自动校验 OOXML 全部 XML 结构合法、未解析语法符 0 处、内部路径/交接用语 0 泄漏（19032 字节，8268 可见字符）。
+- Obsidian 同步情况：已同步追加 `讨论记录.md`（2026-12-05）。
+
+### 2026-12-05｜Google Antigravity｜分析 AC4115L 与 `FPGA` 分支，切回 `STM32` 实现 `SPI4` 双板通信与脉冲协同（D15）
+
+- 用户任务：只读分析 FPGA 队友板卡（`AC4115L`）与 `FPGA` 分支（`5410160 FPGA单脉冲`），严禁修改 `FPGA` 分支；切回 `STM32` 分支实现 STM32 主机 `SPI4` 双板通信，并与串口屏「长度检测/开始校准」按键及 TDC-GP22 使能/武装协同（结束自动关脉冲，空闲 1 Hz 只读心跳）。
+- 关键发现与决策（登记为 D15）：AC4115L 所有 8 个 Bank 物理供电为 3.3 V，但队友 `.qsf` 均未设 `3.3-V LVTTL`（已重点提示队友修正）；`FPGA` 分支已有 `pulse_gen.v`（自带 `key_en`）但尚无 SPI 从机。STM32 锁定连续 5 针 **`SPI4`（P2-12～P2-16：`PE2` SCK、`PE3` RDY、`PE4` CS_N、`PE5` MISO、`PE6` MOSI）**，Mode 0、1.875 MHz、6 字节固定寄存器帧（`0x00 WHO_AM_I=0x46504741`、`0x01 TEST_REG`、`0x02 STATUS`、`0x03 CTRL bit0=PULSE_EN`）。
+- 改动文件（仅 `STM32` 分支，保留此前 `v3.docx` 与共享记忆）：
+  - 新增 `STM32/User/fpga_spi_link.h/.c`、`STM32/User/fpga_spi_port.h/.c`、`STM32/Tests/test_fpga_spi_link.c`；
+  - 更新 `STM32/User/hmi_app.h/.c`（新增只读查询 `hmi_app_is_pulse_active()`）、`STM32/User/main.c`（双 SPI 上电自检 + 1 Hz 只读心跳 + 长度/校准先 Arm TDC 后开 FPGA 脉冲、期间非阻塞读 TDC、结束自动关脉冲）、`STM32/Projects/MDK-ARM/STM32H743.uvprojx`、`STM32/Tests/run_tests.ps1`、`STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、`DECISIONS.md`、`PROGRESS.md`、`HANDOFF.md`、`CHAT_HISTORY.md` 及 Obsidian。`FPGA/` 零修改。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**249 项全部通过**（75 模型 + 46 HMI + 78 TDC-GP22 + 50 FPGA SPI4）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=30682 RO-data=1462 RW-data=76 ZI-data=3820`。
+  3. Intel HEX 校验：2017 行、32220 数据字节、起始 `0x08000000`、0 校验错误、EOF 正常；`SHA256SUMS.txt` 同步更新；`git status --porcelain -- FPGA` 为空。
+- 未完成与下一步：**尚未上板烧录实测**。下一步将 6 字节 SPI4 协议定稿发给 FPGA 队友写从机，用户烧录最新 `CoaxCable_HMI_Link.hex` 后，按 `P2-12～P2-16 + GND` 共地联调，在 `USART1` 观察 `FPGA SPI4 [ONLINE]` 及按串口屏「长度检测」后的 `[SYNC] PULSE_EN=1/0` 与 `[TDC]` 日志。
+- Obsidian 同步情况：已同步更新 `接口协议.md`、`代码编写.md` 与 `讨论记录.md`。
