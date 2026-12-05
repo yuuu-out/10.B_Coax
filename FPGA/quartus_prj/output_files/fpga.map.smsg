@@ -1,0 +1,3 @@
+Info (10281): Verilog HDL Declaration information at mcu_spi_slave.v(40): object "REG_TEST" differs only in case from object "reg_test" in the same scope File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/mcu_spi_slave.v Line: 40
+Info (10281): Verilog HDL Declaration information at mcu_spi_slave.v(42): object "REG_CTRL" differs only in case from object "reg_ctrl" in the same scope File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/mcu_spi_slave.v Line: 42
+Info (10281): Verilog HDL Declaration information at mcu_spi_slave.v(41): object "REG_STATUS" differs only in case from object "reg_status" in the same scope File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/mcu_spi_slave.v Line: 41

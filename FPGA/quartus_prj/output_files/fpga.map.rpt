@@ -1,5 +1,5 @@
 Analysis & Synthesis report for fpga
-Sat Dec 05 14:53:16 2026
+Sat Dec 05 16:30:17 2026
 Quartus Prime Version 18.1.0 Build 625 09/12/2018 SJ Standard Edition
 
 
@@ -25,12 +25,13 @@ Quartus Prime Version 18.1.0 Build 625 09/12/2018 SJ Standard Edition
  17. Parameter Settings for User Entity Instance: pulse_gen:pulse_inst
  18. Parameter Settings for Inferred Entity Instance: sld_signaltap:auto_signaltap_0
  19. altpll Parameter Settings by Entity Instance
- 20. Port Connectivity Checks: "pulse_gen:pulse_inst"
+ 20. Port Connectivity Checks: "mcu_spi_slave:mcu_spi_inst"
  21. Signal Tap Logic Analyzer Settings
  22. Post-Synthesis Netlist Statistics for Top Partition
  23. Elapsed Time Per Partition
  24. Connections to In-System Debugging Instance "auto_signaltap_0"
  25. Analysis & Synthesis Messages
+ 26. Analysis & Synthesis Suppressed Messages
 
 
 
@@ -56,16 +57,16 @@ refer to the applicable agreement for further details.
 +--------------------------------------------------------------------------------------+
 ; Analysis & Synthesis Summary                                                         ;
 +------------------------------------+-------------------------------------------------+
-; Analysis & Synthesis Status        ; Successful - Sat Dec 05 14:53:16 2026           ;
+; Analysis & Synthesis Status        ; Successful - Sat Dec 05 16:30:17 2026           ;
 ; Quartus Prime Version              ; 18.1.0 Build 625 09/12/2018 SJ Standard Edition ;
 ; Revision Name                      ; fpga                                            ;
 ; Top-level Entity Name              ; top                                             ;
 ; Family                             ; Cyclone IV E                                    ;
-; Total logic elements               ; 1,273                                           ;
-;     Total combinational functions  ; 791                                             ;
-;     Dedicated logic registers      ; 946                                             ;
-; Total registers                    ; 946                                             ;
-; Total pins                         ; 49                                              ;
+; Total logic elements               ; 1,536                                           ;
+;     Total combinational functions  ; 943                                             ;
+;     Dedicated logic registers      ; 1,114                                           ;
+; Total registers                    ; 1114                                            ;
+; Total pins                         ; 53                                              ;
 ; Total virtual pins                 ; 0                                               ;
 ; Total memory bits                  ; 917,504                                         ;
 ; Embedded Multiplier 9-bit elements ; 0                                               ;
@@ -192,6 +193,7 @@ refer to the applicable agreement for further details.
 ; ../rtl/ad9233_top.v                                                ; yes             ; User Verilog HDL File                        ; C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/ad9233_top.v                                                               ;             ;
 ; ../rtl/ad9233_spi.v                                                ; yes             ; User Verilog HDL File                        ; C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/ad9233_spi.v                                                               ;             ;
 ; ../rtl/pulse_gen.v                                                 ; yes             ; User Verilog HDL File                        ; C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/pulse_gen.v                                                                ;             ;
+; ../rtl/mcu_spi_slave.v                                             ; yes             ; User Verilog HDL File                        ; C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/mcu_spi_slave.v                                                            ;             ;
 ; ip_core/PLL/pll.v                                                  ; yes             ; User Wizard-Generated File                   ; C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/ip_core/PLL/pll.v                                                  ;             ;
 ; altpll.tdf                                                         ; yes             ; Megafunction                                 ; d:/fpga_soft/quartus18.1/quartus/libraries/megafunctions/altpll.tdf                                                      ;             ;
 ; aglobal181.inc                                                     ; yes             ; Megafunction                                 ; d:/fpga_soft/quartus18.1/quartus/libraries/megafunctions/aglobal181.inc                                                  ;             ;
@@ -264,23 +266,23 @@ refer to the applicable agreement for further details.
 +---------------------------------------------+--------------------------+
 ; Resource                                    ; Usage                    ;
 +---------------------------------------------+--------------------------+
-; Estimated Total logic elements              ; 1,273                    ;
+; Estimated Total logic elements              ; 1,536                    ;
 ;                                             ;                          ;
-; Total combinational functions               ; 791                      ;
+; Total combinational functions               ; 943                      ;
 ; Logic element usage by number of LUT inputs ;                          ;
-;     -- 4 input functions                    ; 350                      ;
-;     -- 3 input functions                    ; 224                      ;
-;     -- <=2 input functions                  ; 217                      ;
+;     -- 4 input functions                    ; 466                      ;
+;     -- 3 input functions                    ; 234                      ;
+;     -- <=2 input functions                  ; 243                      ;
 ;                                             ;                          ;
 ; Logic elements by mode                      ;                          ;
-;     -- normal mode                          ; 645                      ;
-;     -- arithmetic mode                      ; 146                      ;
+;     -- normal mode                          ; 777                      ;
+;     -- arithmetic mode                      ; 166                      ;
 ;                                             ;                          ;
-; Total registers                             ; 946                      ;
-;     -- Dedicated logic registers            ; 946                      ;
+; Total registers                             ; 1114                     ;
+;     -- Dedicated logic registers            ; 1114                     ;
 ;     -- I/O registers                        ; 0                        ;
 ;                                             ;                          ;
-; I/O pins                                    ; 49                       ;
+; I/O pins                                    ; 53                       ;
 ; Total memory bits                           ; 917504                   ;
 ;                                             ;                          ;
 ; Embedded Multiplier 9-bit elements          ; 0                        ;
@@ -290,8 +292,8 @@ refer to the applicable agreement for further details.
 ;                                             ;                          ;
 ; Maximum fan-out node                        ; altera_internal_jtag~TDO ;
 ; Maximum fan-out                             ; 578                      ;
-; Total fan-out                               ; 9029                     ;
-; Average fan-out                             ; 4.61                     ;
+; Total fan-out                               ; 10228                    ;
+; Average fan-out                             ; 4.48                     ;
 +---------------------------------------------+--------------------------+
 
 
@@ -300,13 +302,14 @@ refer to the applicable agreement for further details.
 +-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------+--------------+---------+-----------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
 ; Compilation Hierarchy Node                                                                                                              ; Combinational ALUTs ; Dedicated Logic Registers ; Memory Bits ; DSP Elements ; DSP 9x9 ; DSP 18x18 ; Pins ; Virtual Pins ; Full Hierarchy Name                                                                                                                                                                                                                                                                                                                             ; Entity Name                       ; Library Name ;
 +-----------------------------------------------------------------------------------------------------------------------------------------+---------------------+---------------------------+-------------+--------------+---------+-----------+------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+-----------------------------------+--------------+
-; |top                                                                                                                                    ; 791 (3)             ; 946 (0)                   ; 917504      ; 0            ; 0       ; 0         ; 49   ; 0            ; |top                                                                                                                                                                                                                                                                                                                                            ; top                               ; work         ;
-;    |ad9233_top:adc_inst|                                                                                                                ; 83 (0)              ; 73 (12)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|ad9233_top:adc_inst                                                                                                                                                                                                                                                                                                                        ; ad9233_top                        ; work         ;
-;       |ad9233_spi:u_ad9233_spi|                                                                                                         ; 83 (83)             ; 61 (61)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi                                                                                                                                                                                                                                                                                                ; ad9233_spi                        ; work         ;
+; |top                                                                                                                                    ; 943 (3)             ; 1114 (0)                  ; 917504      ; 0            ; 0       ; 0         ; 53   ; 0            ; |top                                                                                                                                                                                                                                                                                                                                            ; top                               ; work         ;
+;    |ad9233_top:adc_inst|                                                                                                                ; 81 (0)              ; 73 (12)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|ad9233_top:adc_inst                                                                                                                                                                                                                                                                                                                        ; ad9233_top                        ; work         ;
+;       |ad9233_spi:u_ad9233_spi|                                                                                                         ; 81 (81)             ; 61 (61)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi                                                                                                                                                                                                                                                                                                ; ad9233_spi                        ; work         ;
+;    |mcu_spi_slave:mcu_spi_inst|                                                                                                         ; 125 (125)           ; 168 (168)                 ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|mcu_spi_slave:mcu_spi_inst                                                                                                                                                                                                                                                                                                                 ; mcu_spi_slave                     ; work         ;
 ;    |pll:pll_inst|                                                                                                                       ; 1 (0)               ; 1 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|pll:pll_inst                                                                                                                                                                                                                                                                                                                               ; pll                               ; work         ;
 ;       |altpll:altpll_component|                                                                                                         ; 1 (0)               ; 1 (0)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|pll:pll_inst|altpll:altpll_component                                                                                                                                                                                                                                                                                                       ; altpll                            ; work         ;
 ;          |pll_altpll:auto_generated|                                                                                                    ; 1 (1)               ; 1 (1)                     ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|pll:pll_inst|altpll:altpll_component|pll_altpll:auto_generated                                                                                                                                                                                                                                                                             ; pll_altpll                        ; work         ;
-;    |pulse_gen:pulse_inst|                                                                                                               ; 27 (27)             ; 18 (18)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|pulse_gen:pulse_inst                                                                                                                                                                                                                                                                                                                       ; pulse_gen                         ; work         ;
+;    |pulse_gen:pulse_inst|                                                                                                               ; 56 (56)             ; 18 (18)                   ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|pulse_gen:pulse_inst                                                                                                                                                                                                                                                                                                                       ; pulse_gen                         ; work         ;
 ;    |sld_hub:auto_hub|                                                                                                                   ; 125 (1)             ; 91 (0)                    ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|sld_hub:auto_hub                                                                                                                                                                                                                                                                                                                           ; sld_hub                           ; altera_sld   ;
 ;       |alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric| ; 124 (0)             ; 91 (0)                    ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric                                                                                                                                                                                           ; alt_sld_fab_with_jtag_input       ; altera_sld   ;
 ;          |alt_sld_fab:instrumentation_fabric|                                                                                           ; 124 (0)             ; 91 (0)                    ; 0           ; 0            ; 0       ; 0         ; 0    ; 0            ; |top|sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric                                                                                                                                                        ; alt_sld_fab                       ; alt_sld_fab  ;
@@ -438,12 +441,12 @@ Encoding Type:  One-Hot
 +----------------------------------------------+-------+
 ; Statistic                                    ; Value ;
 +----------------------------------------------+-------+
-; Total registers                              ; 946   ;
-; Number of registers using Synchronous Clear  ; 89    ;
+; Total registers                              ; 1114  ;
+; Number of registers using Synchronous Clear  ; 80    ;
 ; Number of registers using Synchronous Load   ; 72    ;
-; Number of registers using Asynchronous Clear ; 405   ;
+; Number of registers using Asynchronous Clear ; 573   ;
 ; Number of registers using Asynchronous Load  ; 0     ;
-; Number of registers using Clock Enable       ; 506   ;
+; Number of registers using Clock Enable       ; 663   ;
 ; Number of registers using Preset             ; 0     ;
 +----------------------------------------------+-------+
 
@@ -455,6 +458,9 @@ Encoding Type:  One-Hot
 +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+
 ; ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi|cs_n                                                                                                                                                                                                                                                                                ; 24      ;
 ; ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi|sclk                                                                                                                                                                                                                                                                                ; 4       ;
+; mcu_spi_slave:mcu_spi_inst|cs_sync[1]                                                                                                                                                                                                                                                                                           ; 14      ;
+; mcu_spi_slave:mcu_spi_inst|cs_sync[2]                                                                                                                                                                                                                                                                                           ; 1       ;
+; mcu_spi_slave:mcu_spi_inst|cs_sync[0]                                                                                                                                                                                                                                                                                           ; 1       ;
 ; sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|jtag_ir_reg[2] ; 2       ;
 ; sld_hub:auto_hub|alt_sld_fab_with_jtag_input:\instrumentation_fabric_with_node_gen:fabric_gen_new_way:with_jtag_input_gen:instrumentation_fabric|alt_sld_fab:instrumentation_fabric|alt_sld_fab_alt_sld_fab:alt_sld_fab|alt_sld_fab_alt_sld_fab_sldfabric:sldfabric|sld_jtag_hub:\jtag_hub_gen:real_sld_jtag_hub|jtag_ir_reg[1] ; 3       ;
 ; sld_signaltap:auto_signaltap_0|sld_signaltap_impl:sld_signaltap_body|sld_signaltap_implb:sld_signaltap_body|sld_buffer_manager:sld_buffer_manager_inst|modified_post_count[1]                                                                                                                                                   ; 1       ;
@@ -473,7 +479,7 @@ Encoding Type:  One-Hot
 ; sld_signaltap:auto_signaltap_0|sld_signaltap_impl:sld_signaltap_body|sld_signaltap_implb:sld_signaltap_body|sld_buffer_manager:sld_buffer_manager_inst|modified_post_count[15]                                                                                                                                                  ; 1       ;
 ; sld_signaltap:auto_signaltap_0|sld_signaltap_impl:sld_signaltap_body|sld_signaltap_implb:sld_signaltap_body|sld_buffer_manager:sld_buffer_manager_inst|modified_post_count[14]                                                                                                                                                  ; 1       ;
 ; sld_signaltap:auto_signaltap_0|sld_signaltap_impl:sld_signaltap_body|sld_signaltap_implb:sld_signaltap_body|sld_buffer_manager:sld_buffer_manager_inst|modified_post_count[0]                                                                                                                                                   ; 1       ;
-; Total number of inverted registers = 20                                                                                                                                                                                                                                                                                         ;         ;
+; Total number of inverted registers = 23                                                                                                                                                                                                                                                                                         ;         ;
 +---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------+
 
 
@@ -482,9 +488,13 @@ Encoding Type:  One-Hot
 +--------------------+-----------+---------------+----------------------+------------------------+------------+----------------------------------------------------------------+
 ; Multiplexer Inputs ; Bus Width ; Baseline Area ; Area if Restructured ; Saving if Restructured ; Registered ; Example Multiplexer Output                                     ;
 +--------------------+-----------+---------------+----------------------+------------------------+------------+----------------------------------------------------------------+
-; 3:1                ; 17 bits   ; 34 LEs        ; 17 LEs               ; 17 LEs                 ; Yes        ; |top|ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi|spi_data[1]   ;
-; 3:1                ; 7 bits    ; 14 LEs        ; 7 LEs                ; 7 LEs                  ; Yes        ; |top|ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi|spi_data[9]   ;
-; 5:1                ; 24 bits   ; 72 LEs        ; 24 LEs               ; 48 LEs                 ; Yes        ; |top|ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi|delay_cnt[18] ;
+; 3:1                ; 17 bits   ; 34 LEs        ; 17 LEs               ; 17 LEs                 ; Yes        ; |top|ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi|spi_data[19]  ;
+; 3:1                ; 7 bits    ; 14 LEs        ; 7 LEs                ; 7 LEs                  ; Yes        ; |top|ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi|spi_data[8]   ;
+; 3:1                ; 6 bits    ; 12 LEs        ; 6 LEs                ; 6 LEs                  ; Yes        ; |top|mcu_spi_slave:mcu_spi_inst|bit_cnt[1]                     ;
+; 4:1                ; 17 bits   ; 34 LEs        ; 17 LEs               ; 17 LEs                 ; Yes        ; |top|pulse_gen:pulse_inst|period_cnt[9]                        ;
+; 5:1                ; 24 bits   ; 72 LEs        ; 24 LEs               ; 48 LEs                 ; Yes        ; |top|ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi|delay_cnt[14] ;
+; 130:1              ; 14 bits   ; 1204 LEs      ; 42 LEs               ; 1162 LEs               ; Yes        ; |top|mcu_spi_slave:mcu_spi_inst|tx_shift[8]                    ;
+; 130:1              ; 16 bits   ; 1376 LEs      ; 96 LEs               ; 1280 LEs               ; Yes        ; |top|mcu_spi_slave:mcu_spi_inst|tx_shift[23]                   ;
 +--------------------+-----------+---------------+----------------------+------------------------+------------+----------------------------------------------------------------+
 
 
@@ -965,13 +975,13 @@ Note: In order to hide this table in the UI and the text report file, please set
 +-------------------------------+--------------------------------------+
 
 
-+--------------------------------------------------+
-; Port Connectivity Checks: "pulse_gen:pulse_inst" ;
-+--------+-------+----------+----------------------+
-; Port   ; Type  ; Severity ; Details              ;
-+--------+-------+----------+----------------------+
-; key_en ; Input ; Info     ; Stuck at VCC         ;
-+--------+-------+----------+----------------------+
++--------------------------------------------------------+
+; Port Connectivity Checks: "mcu_spi_slave:mcu_spi_inst" ;
++--------+--------+----------+---------------------------+
+; Port   ; Type   ; Severity ; Details                   ;
++--------+--------+----------+---------------------------+
+; ctrl_o ; Output ; Info     ; Explicitly unconnected    ;
++--------+--------+----------+---------------------------+
 
 
 +-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -988,25 +998,26 @@ Note: In order to hide this table in the UI and the text report file, please set
 +-----------------------+-----------------------------+
 ; Type                  ; Count                       ;
 +-----------------------+-----------------------------+
-; boundary_port         ; 49                          ;
-; cycloneiii_ff         ; 92                          ;
-;     CLR               ; 27                          ;
-;     CLR SCLR          ; 17                          ;
-;     ENA CLR           ; 24                          ;
-;     ENA CLR SCLR      ; 24                          ;
-; cycloneiii_lcell_comb ; 113                         ;
-;     arith             ; 39                          ;
-;         2 data inputs ; 39                          ;
-;     normal            ; 74                          ;
-;         0 data inputs ; 1                           ;
-;         1 data inputs ; 5                           ;
-;         2 data inputs ; 5                           ;
-;         3 data inputs ; 26                          ;
-;         4 data inputs ; 37                          ;
+; boundary_port         ; 53                          ;
+; cycloneiii_ff         ; 260                         ;
+;     CLR               ; 53                          ;
+;     CLR SCLR          ; 2                           ;
+;     ENA CLR           ; 175                         ;
+;     ENA CLR SCLR      ; 30                          ;
+; cycloneiii_lcell_comb ; 265                         ;
+;     arith             ; 59                          ;
+;         2 data inputs ; 58                          ;
+;         3 data inputs ; 1                           ;
+;     normal            ; 206                         ;
+;         0 data inputs ; 2                           ;
+;         1 data inputs ; 7                           ;
+;         2 data inputs ; 9                           ;
+;         3 data inputs ; 35                          ;
+;         4 data inputs ; 153                         ;
 ; cycloneiii_pll        ; 1                           ;
 ;                       ;                             ;
-; Max LUT depth         ; 4.00                        ;
-; Average LUT depth     ; 2.11                        ;
+; Max LUT depth         ; 8.30                        ;
+; Average LUT depth     ; 2.89                        ;
 +-----------------------+-----------------------------+
 
 
@@ -1122,7 +1133,7 @@ Note: In order to hide this table in the UI and the text report file, please set
 Info: *******************************************************************
 Info: Running Quartus Prime Analysis & Synthesis
     Info: Version 18.1.0 Build 625 09/12/2018 SJ Standard Edition
-    Info: Processing started: Sat Dec 05 14:52:55 2026
+    Info: Processing started: Sat Dec 05 16:29:50 2026
 Info: Command: quartus_map --read_settings_files=on --write_settings_files=off fpga -c fpga
 Info: Using INI file d:/fpga_soft/quartus18.1/quartus/bin64/quartus.ini
 Warning (18236): Number of processors has not been specified which may cause overloading on shared machines.  Set the global assignment NUM_PARALLEL_PROCESSORS in your QSF to an appropriate value for best performance.
@@ -1135,10 +1146,12 @@ Info (12021): Found 1 design units, including 1 entities, in source file /users/
     Info (12023): Found entity 1: ad9233_spi File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/ad9233_spi.v Line: 1
 Info (12021): Found 1 design units, including 1 entities, in source file /users/yuuu/desktop/task/10.b_coax/fpga/rtl/pulse_gen.v
     Info (12023): Found entity 1: pulse_gen File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/pulse_gen.v Line: 1
+Info (12021): Found 1 design units, including 1 entities, in source file /users/yuuu/desktop/task/10.b_coax/fpga/rtl/mcu_spi_slave.v
+    Info (12023): Found entity 1: mcu_spi_slave File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/mcu_spi_slave.v Line: 21
 Info (12021): Found 1 design units, including 1 entities, in source file ip_core/pll/pll.v
     Info (12023): Found entity 1: pll File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/ip_core/PLL/pll.v Line: 39
 Info (12127): Elaborating entity "top" for the top level hierarchy
-Info (12128): Elaborating entity "pll" for hierarchy "pll:pll_inst" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/top.v Line: 38
+Info (12128): Elaborating entity "pll" for hierarchy "pll:pll_inst" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/top.v Line: 44
 Info (12128): Elaborating entity "altpll" for hierarchy "pll:pll_inst|altpll:altpll_component" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/ip_core/PLL/pll.v Line: 103
 Info (12130): Elaborated megafunction instantiation "pll:pll_inst|altpll:altpll_component" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/ip_core/PLL/pll.v Line: 103
 Info (12133): Instantiated megafunction "pll:pll_inst|altpll:altpll_component" with the following parameter: File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/ip_core/PLL/pll.v Line: 103
@@ -1200,9 +1213,12 @@ Info (12133): Instantiated megafunction "pll:pll_inst|altpll:altpll_component" w
 Info (12021): Found 1 design units, including 1 entities, in source file db/pll_altpll.v
     Info (12023): Found entity 1: pll_altpll File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/db/pll_altpll.v Line: 30
 Info (12128): Elaborating entity "pll_altpll" for hierarchy "pll:pll_inst|altpll:altpll_component|pll_altpll:auto_generated" File: d:/fpga_soft/quartus18.1/quartus/libraries/megafunctions/altpll.tdf Line: 897
-Info (12128): Elaborating entity "ad9233_top" for hierarchy "ad9233_top:adc_inst" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/top.v Line: 59
+Info (12128): Elaborating entity "ad9233_top" for hierarchy "ad9233_top:adc_inst" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/top.v Line: 65
 Info (12128): Elaborating entity "ad9233_spi" for hierarchy "ad9233_top:adc_inst|ad9233_spi:u_ad9233_spi" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/ad9233_top.v Line: 28
-Info (12128): Elaborating entity "pulse_gen" for hierarchy "pulse_gen:pulse_inst" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/top.v Line: 70
+Info (12128): Elaborating entity "mcu_spi_slave" for hierarchy "mcu_spi_slave:mcu_spi_inst" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/top.v Line: 81
+Warning (10036): Verilog HDL or VHDL warning at mcu_spi_slave.v(69): object "reg_test" assigned a value but never read File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/mcu_spi_slave.v Line: 69
+Warning (10036): Verilog HDL or VHDL warning at mcu_spi_slave.v(73): object "reg_status" assigned a value but never read File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/mcu_spi_slave.v Line: 73
+Info (12128): Elaborating entity "pulse_gen" for hierarchy "pulse_gen:pulse_inst" File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/top.v Line: 92
 Info (12021): Found 1 design units, including 1 entities, in source file db/altsyncram_6f24.tdf
     Info (12023): Found entity 1: altsyncram_6f24 File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/db/altsyncram_6f24.tdf Line: 31
 Info (12021): Found 1 design units, including 1 entities, in source file db/decode_msa.tdf
@@ -1227,7 +1243,7 @@ Info (12021): Found 1 design units, including 1 entities, in source file db/cmpr
     Info (12023): Found entity 1: cmpr_ngc File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/db/cmpr_ngc.tdf Line: 22
 Info (12033): Analysis and Synthesis generated Signal Tap or debug node instance "auto_signaltap_0"
 Info (11170): Starting IP generation for the debug fabric: alt_sld_fab.
-Info (11172): 2026.12.05.14:53:08 Progress: Loading sld5976d85a/alt_sld_fab_wrapper_hw.tcl
+Info (11172): 2026.12.05.16:30:07 Progress: Loading sld5976d85a/alt_sld_fab_wrapper_hw.tcl
 Info (11172): Alt_sld_fab.alt_sld_fab: SLD fabric agents which did not specify prefer_host were connected to JTAG
 Info (11172): Alt_sld_fab: Generating alt_sld_fab "alt_sld_fab" for QUARTUS_SYNTH
 Info (11172): Alt_sld_fab: "alt_sld_fab" instantiated alt_sld_fab "alt_sld_fab"
@@ -1272,19 +1288,26 @@ Warning (13024): Output pins are stuck at VCC or GND
     Warning (13410): Pin "dac_data[13]" is stuck at GND File: C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/rtl/top.v Line: 19
 Info (286031): Timing-Driven Synthesis is running on partition "Top"
 Info (17049): 3 registers lost all their fanouts during netlist optimizations.
+Info (144001): Generated suppressed messages file C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/output_files/fpga.map.smsg
 Critical Warning (35025): Partially connected in-system debug instance "auto_signaltap_0" to 87 of its 89 required data inputs, trigger inputs, acquisition clocks, and dynamic pins.  There were 0 illegal, 0 inaccessible, and 2 missing sources or connections.
 Info (16010): Generating hard_block partition "hard_block:auto_generated_inst"
     Info (16011): Adding 1 node(s), including 0 DDIO, 1 PLL, 0 transceiver and 0 LCELL
-Info (21057): Implemented 1463 device resources after synthesis - the final resource count might be different
-    Info (21058): Implemented 18 input pins
-    Info (21059): Implemented 35 output pins
-    Info (21061): Implemented 1296 logic cells
+Info (21057): Implemented 1730 device resources after synthesis - the final resource count might be different
+    Info (21058): Implemented 21 input pins
+    Info (21059): Implemented 36 output pins
+    Info (21061): Implemented 1559 logic cells
     Info (21064): Implemented 112 RAM segments
     Info (21065): Implemented 1 PLLs
-Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 20 warnings
-    Info: Peak virtual memory: 4909 megabytes
-    Info: Processing ended: Sat Dec 05 14:53:16 2026
-    Info: Elapsed time: 00:00:21
-    Info: Total CPU time (on all processors): 00:00:46
+Info: Quartus Prime Analysis & Synthesis was successful. 0 errors, 22 warnings
+    Info: Peak virtual memory: 4918 megabytes
+    Info: Processing ended: Sat Dec 05 16:30:17 2026
+    Info: Elapsed time: 00:00:27
+    Info: Total CPU time (on all processors): 00:00:48
+
+
++------------------------------------------+
+; Analysis & Synthesis Suppressed Messages ;
++------------------------------------------+
+The suppressed messages can be found in C:/Users/yuuu/Desktop/task/10.B_Coax/FPGA/quartus_prj/output_files/fpga.map.smsg.
 
 

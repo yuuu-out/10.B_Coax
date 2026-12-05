@@ -68,6 +68,10 @@
 					"strict" : false
 				},
 				{
+					"name" : "mcu_spi_miso",
+					"strict" : false
+				},
+				{
 					"name" : "rst_n",
 					"strict" : false
 				},
@@ -121,6 +125,18 @@
 				},
 				{
 					"name" : "ad_data_i[11]",
+					"strict" : false
+				},
+				{
+					"name" : "mcu_spi_sck",
+					"strict" : false
+				},
+				{
+					"name" : "mcu_spi_cs_n",
+					"strict" : false
+				},
+				{
+					"name" : "mcu_spi_mosi",
 					"strict" : false
 				},
 				{
