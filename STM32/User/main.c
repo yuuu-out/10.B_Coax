@@ -5,9 +5,16 @@
 #include "./SYSTEM/usart/usart.h"
 #include "./BSP/LED/led.h"
 #include "hmi_app.h"
+#include "tdc_gp22_port.h"
+
+static TdcGp22 g_tdc;
 
 int main(void)
 {
+    int tdc_rc;
+    uint8_t reg1_hi = 0;
+    uint16_t tdc_stat = 0;
+
     sys_cache_enable();
     HAL_Init();
     if (sys_stm32_clock_init(192, 5, 2, 4) != 0) {
@@ -19,6 +26,19 @@ int main(void)
     usart_init(115200); /* Board COM: optional debug, independent of screen. */
     hmi_app_init();
     printf("\r\nCoaxCable SIMULATION ready. NO REAL MEASUREMENTS. USART2 PA2/PA3 115200 8N1\r\n");
+
+    /* Non-blocking boot diagnostic for TDC-GP22 on SPI2 (P1-34..P1-40, 3.3V). */
+    tdc_rc = tdc_gp22_port_init(&g_tdc, NULL);
+    (void)tdc_gp22_read_reg1_hi(&g_tdc, &reg1_hi);
+    if (tdc_rc == TDC_GP22_OK) {
+        (void)tdc_gp22_read_stat(&g_tdc, &tdc_stat);
+        printf("TDC-GP22 SPI2 self-test PASS (0x81/0xB5 OK, reg1_hi=0x%02X, stat=0x%04X, Mode1 DOUBLE_RES=1 armed)\r\n",
+               (unsigned)reg1_hi, (unsigned)tdc_stat);
+    } else {
+        printf("TDC-GP22 SPI2 init FAIL rc=%d reg1_hi=0x%02X (check 3.3V/GND/SI/SO/SCK/SSN/RTN)\r\n",
+               tdc_rc, (unsigned)reg1_hi);
+    }
+
     while (1) {
         hmi_app_task();
     }

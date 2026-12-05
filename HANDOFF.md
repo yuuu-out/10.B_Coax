@@ -1,12 +1,14 @@
 # 当前状态与接手操作
 
-更新日期：2026-11-29。最近交接者：Google Antigravity。项目路径 `E:\task\10.B_Coax`。
+更新日期：2026-12-03。最近交接者：Google Antigravity（已完成 CJMCU-22 实物照片核对，并在 `main.c` 接入上电非阻塞 TDC-GP22 SPI2 自检日志，199 项主机单测通过、Keil 全量编译 0 错误/0 警告并产出新 HEX，待用户烧录实测）。项目路径 `E:\task\10.B_Coax`。
 
 ## 一、先记住当前停在哪里
 
-第二阶段的模拟检测软件和新屏幕已完成。配套 HEX、HMI、TFT 均在磁盘，固件与屏幕既有编译记录均 0 错误/警告，主机 121 项检查通过。没有本项目实物烧录、串口联调或任何真实测量数据。所有结果均为预设，真实 FPGA/前端、校准和连续数值显示尚未接入。
+第二阶段的模拟检测软件和新屏幕已完成。配套 HEX、HMI、TFT 均在磁盘。2026-12-03 已在 `STM32/User/main.c` 中加入**上电非阻塞 TDC-GP22 SPI2 自检与 USART1 诊断打印**（自检成败均不阻塞 `while (1) { hmi_app_task(); }` 模拟主循环，串口屏模拟界面与交互保持完全兼容）。最新构建结果：主机测试 **199 项全部通过**（75 模型 + 46 HMI + 78 TDC-GP22），Keil ARMCC V5.06 全量编译 **0 Error(s), 0 Warning(s)**（`Code=27942 RO=1090 RW=76 ZI=3660`），新 `CoaxCable_HMI_Link.hex` 校验和与 EOF 检查通过。
 
-本轮（Google Antigravity 首次接手）已完成全部共享记忆读取与 9 项核心交付物哈希一致性核实，并按用户要求草拟了给 FPGA／硬件队友的最小接口协议清单（草案 v0.1，待队友确认），已同步写入 Obsidian `接口协议.md` 与 `讨论记录.md`。本轮严格未修改任何源代码、工程配置、HMI/TFT 或 HEX，没有待恢复的中途代码编辑，也没有后台构建。接手后先读 AGENTS 和全部共享记忆，核对实际文件与用户最新要求再工作。
+硬件状态分层：据 11-30 交接记录，用户已反馈上一版模拟固件烧录成功、真屏 `TJC1060X570_011C_I` 已点亮初始页并完成台架接线（按钮全分支及串口日志仍待验收）；**2026-12-03 用户的 CJMCU-22（TDC-GP22）模块已到货**，已根据正反面实拍确认左侧蓝排针丝印、无板载 LDO（严禁 5 V，只接 3.3 V）及右侧超声波 `331`（330 Ω）+ `10 nF` 外围件；**当前正待用户按 SPI2 接线表连线、烧录本次新 HEX 并在 USART1（115200 8N1）回传自检结果**。所有屏幕结果仍为预设模拟值，真实测长/R/C 业务采集、校准和动态数值显示尚未接入。接口草案和 v2 Word 已生成，队友确认仍待回收。
+
+接手后先读 AGENTS 和全部共享记忆，核对实际文件与用户最新要求再工作。
 
 ## 二、当前正确文件
 
@@ -74,7 +76,7 @@ Set-Location -LiteralPath 'E:\task\10.B_Coax\STM32'
 
 | 问题 | 当前情况 | 下一步 |
 | --- | --- | --- |
-| 无实物验收 | 用户最后明确“未接线”，后续未收到成功反馈 | 按上节逐项验证并记录 |
+| 实物全流程验收未完成 | 交接已有接线、烧录反馈和真屏点亮记录；未取得全分支及串口日志 | 按上节验收清单补齐，不重复登记为从未烧录 |
 | 固定数值图片 | 结果由 fixture 与图片选项决定，不支持任意真实值 | 扩展渲染，不能仅替换数值字段 |
 | 真实校准未做 | 速度/偏移是演示值，未参与测长运算，未掉电保存 | 确定参考采集和存储方案 |
 | FPGA 接口未定 | UART/SPI 只是候选，未约定帧和引脚 | 与队友确认数据量、格式、有效性和时序 |
@@ -130,6 +132,63 @@ Set-Location -LiteralPath 'E:\task\10.B_Coax\STM32'
 - 下一步动作：将草案清单发给队友确认 4 项核心边界与关键参数（尤其确认 `ad9233_top.v` 是否进入正式方案、UART 还是 SPI、R/C 采集归属）；同步推进实物模拟流程验收（N01/N02），定稿后再启动串口屏动态数值显示（N04）与真实协议联调编码。
 - Obsidian 同步情况：已同步更新 `接口协议.md`（追加草案 v0.1）与 `讨论记录.md`（追加 2026-11-29 接手与草案记录）。
 
+### 2026-11-30｜Google Antigravity｜校准方法与其余指标测量原理/公式研究
+
+- 用户任务：研究校准如何进行、除测长外其余指标（电缆开路电容、负载类型、终端电阻/电容）如何测量及核心公式。
+- 已读材料：复核 Obsidian 中的原题 PDF（4 页）、`测试与校准.md`、`方案设计.md`、`同轴电缆长度与终端负载检测装置.md`。
+- 改动文件：仅文档更新——新增可直接发给队友的 `与队友对接md/测量原理_公式与校准方案_给队友讨论版.md`、v1 Word `与队友对接md/同轴电缆检测装置_三方对接确认与测量校准方案.docx` 与按方案 A（D14）更新的带时间戳 v2 Word `与队友对接md/2026-11-30_0526_同轴电缆检测装置_三方对接确认与测量校准方案_v2.docx`；更新 Obsidian `方案设计.md`、`测试与校准.md`、`接口协议.md`、`讨论记录.md`；更新根目录 `DECISIONS.md`（D14）、`HANDOFF.md`、`CHAT_HISTORY.md`。未改动任何源代码、工程配置、HMI/TFT、HEX 或 `FPGA/`。
+- 补充进展：用户提供了硬件队友现有的 LM393 LC 振荡测容模块原理图（$L_1=100\ \mu\mathrm{H}$、$C_{12}=C_{13}=1000\ \mathrm{pF}$，输出 P35 约 150～360 kHz 方波），已完成可用性评估、免电感误差自校准公式推导与 5 项硬件/软件风险提示（3.3 V 上拉电平、接电阻停振超时、C0G/NP0 温漂与 LM393 延时、继电器隔离、STM32/FPGA 测频归属），已同步 Obsidian 并按用户要求补充进 `与队友对接md/测量原理_公式与校准方案_给队友讨论版.md`，待实测验证。随后用户明确确定 **D14（方案 A）**：外置 TDC-GP22 的 3.3 V SPI 直接接 STM32H743（已登记 `DECISIONS.md` 及 Obsidian；尚未选定具体 SPIx 引脚，也未编写驱动代码）。2026-11-30 晚间用户上传实物通电照片：电池+双层电源板驱动真屏 `TJC1060X570_011C_I` 已正常点亮并显示 `CoaxCable_Sim.tft` 初始页面，H743 已固定并经三线接入转接板，用户反馈上一版固件已成功烧入无问题（全分支交互点击结果待用户补充确认）。
+- 验证与边界：纯理论与公式梳理，无代码改动，未重跑编译或测试；所述 R/C 电路与校准流程为候选分析，待硬件/FPGA 队友回复接口确认清单后定稿。
+- 下一步动作：等待队友确认 `接口协议确认清单_给FPGA与硬件队友.md` 并并行开展实物模拟流程验收（N01/N02）。
+
+### 2026-12-01｜Google Antigravity｜输出阶段进度总结至 `交互文档AI/`
+
+- 用户任务：将当前整体进度总结为一个 Markdown 文件，存放于 `E:\task\10.B_Coax\交互文档AI`。
+- 改动文件：新增 `交互文档AI/2026-12-01_0259_当前开发进度总结.md`；同步更新 `HANDOFF.md`、`CHAT_HISTORY.md` 及 Obsidian `讨论记录.md`。未改动任何源代码、工程配置、HMI/TFT、HEX 或 `FPGA/`。
+- 核对证据：现场复核 `SHA256SUMS.txt` 全部 9 项哈希匹配、`git status --porcelain -- FPGA` 为空。
+- 下一步动作：待用户确认真屏 6 项交互分支通过（关闭 N01/N02），并指定从 H743 引脚规划/`tdc_gp22` 驱动、纯 C 算法校准模块、串口屏动态数值显示（N04）或 BL24C16F EEPROM 中的哪一项启动正式编码。
+
 ### 后续交接追加格式
 
 每次追加日期/智能体/任务、已读材料、改动文件、验证命令和真实结果、未完成与原因、下一步动作、Obsidian 同步情况。结束后把上方“当前状态”更新为唯一最新版本，保留本节历史，不删除旧决策依据。
+
+### 2026-12-01｜OpenAI Codex｜读取 Antigravity 进度总结并校正当前状态
+
+- 用户输入：提供 `交互文档AI/2026-12-01_0259_当前开发进度总结.md`，未附新的文字开发指令；本轮限于接手核对，不执行文档内建议的编码、采购、发消息或实物操作。
+- 已读：所附总结、根共享记忆相关历史和 D14、README，以及 Obsidian 项目规范、首页、README、共享记忆与讨论记录；核对九项交付哈希和 FPGA 工作树。
+- 继承进展：据既有 Antigravity 记录，11-30 已有烧录成功反馈、台架接线、真屏显示模拟初始页；仍缺按钮全分支及日志验收。用户选择 GP22 SPI 接 STM32 已记录为 D14，实际 SPIx/引脚和驱动未落实。
+- 修正：PROJECT_CONTEXT、PROGRESS、HANDOFF、README 中仍把“未烧录/未接线”当最新状态的文字，改为上述分层状态；保留既有历史。对接文档存在不证明已发送或队友已同意。
+- 验证：本轮 SHA256SUMS 九项全部匹配，FPGA 工作树无改动；未改源码、HMI/TFT、HEX、工程配置，未重新构建或运行 C 测试；未重新查验原始实拍或实物。
+- 下一步：由用户指定具体开发项；保留总结列出的引脚/GP22 驱动、纯 C 校准、动态数值显示、EEPROM 待办，不擅自开工。
+- Obsidian：同步共享记忆与交接笔记、首页状态及讨论记录。
+
+### 2026-12-02｜Google Antigravity｜研读 TDC-GP22 官方数据手册（DB_GP22_en V0.9）
+
+- 用户任务：审阅上传的 93 页 `TDC-GP22 Data Sheet (DB_GP22_en V0.9)`，提取与本项目 TDR 测长、CJMCU-22 接线/改板及 STM32 SPI 驱动直接相关的硬性规范。
+- 关键核实结论：确认 Fig. 6.1 即 CJMCU-22 外围（无 LDO、严禁开关电源噪声、`STOP1/2` 串 10 nF + 330 Ω 至 `FIRE`、需拉高 `EN_START`）；确认 Mode 1（`MESSB2=0`, `EN_ANALOG=0`, `DELVAL1/2/3=0`, `DOUBLE_RES=1` 得 45 ps / 35 ps RMS，或 `STOP2-STOP1` 实现 0 ns 零盲区）；确认 `DIV_CLKHS=1/2` 防 ALU `0xFFFFFFFF` 溢出、`0x81/0xB5` SPI 自检、Q16.16 换算公式与官方 Bug Report 避坑要点。
+- 改动文件：仅文档更新——Obsidian `接口协议.md`、`讨论记录.md` 与根目录 `HANDOFF.md`、`CHAT_HISTORY.md`；未改动任何源代码。
+
+### 2026-12-02｜Google Antigravity｜锁定 H743 SPI2 引脚并实现 `tdc_gp22` 驱动与主机单测
+
+- 用户任务：查 H743 CB V1.5 原理图定死空闲 SPIx 引脚，按 `DB_GP22_en V0.9` 写出 `tdc_gp22.c/.h` 驱动 + 主机单测（含 `0x81/0xB5` 自检、Mode 1 `DOUBLE_RES=1` 配置、Q16.16 转 `tof_ps` 与超时处理）。
+- 原理图核对结果（`STM32H743IIT6 CB V1.5_SCH.pdf`）：锁定 Header P1-34～P1-40 连续 7 脚（零板载 IC 占用、零 JTAG 冲突）——`PB12` SSN、`PB13` SPI2_SCK(AF5)、`PB14` SPI2_MISO(SO)、`PB15` SPI2_MOSI(SI)、`PD11` INTN（上拉低有效）、`PD12` RSTN（低有效）、`PD13` EN_START（高有效）；同时确认板载 BL24C16F 接 `PH4/PH5`（I2C2），预留 `PB10/PB11`（USART3）给 FPGA、`PA5/PA7/PC2/PC3` 给 ADC。
+- 改动文件：新增 `STM32/User/tdc_gp22.h`、`tdc_gp22.c`（纯 C 无 HAL 依赖）、`tdc_gp22_port.h`、`tdc_gp22_port.c`（H743 HAL SPI2 Mode 1，~1.875 MHz）、`STM32/Tests/test_tdc_gp22.c`；更新 `STM32/Projects/MDK-ARM/STM32H743.uvprojx`（加入 `tdc_gp22.c`、`tdc_gp22_port.c`、`stm32h7xx_hal_spi.c`、`stm32h7xx_hal_spi_ex.c`）和 `STM32/Tests/run_tests.ps1`；同步更新共享记忆与 Obsidian。未改动 `main.c`、`hmi_app.c`、`measure_demo.c`、`screen/` 或 `FPGA/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**75 模型 + 46 HMI + 78 TDC-GP22 = 199 项全部通过**，已写入 `STM32/Tests/test_results.txt`。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：全量编译包含新增 4 个源文件 **0 Error(s), 0 Warning(s)**，已写入 `STM32/build.log`；`SHA256SUMS.txt` 既有 9 项交付物哈希完全不变（现有模拟 HEX 行为零破坏）。
+- 未完成与下一步：尚未在真实 TDC-GP22 硬件上执行实物 SPI 自检与脉冲测量；下一步可继续做（1）纯 C 滤波与两层校准核心算法模块 + 单测，（2）串口屏动态连续数值显示（N04），或（3）板载 BL24C16F（I2C2 PH4/PH5）EEPROM 掉电存取。
+- Obsidian 同步情况：已同步更新 `接口协议.md`、`代码编写.md` 与 `讨论记录.md`。
+
+### 2026-12-03｜Google Antigravity｜CJMCU-22 实物核对并接入 `main.c` 上电 SPI2 非阻塞自检
+
+- 用户任务：反馈 TDC 模块已到货并上传 CJMCU-22 正反面实拍照片询问接线步骤；随后明确指示“开始加进去吧”，要求在 `main.c` 加入上电非阻塞 TDC-GP22 SPI2 自检日志并编译新 HEX。
+- 实物核对结果（用户实拍）：确认该模块为 `CJMCU-22`（4.000 MHz 主晶振 + 32.768 kHz 副晶振、无板载 LDO、仅支持 3.3 V 供电）；左侧蓝色 10P 排针自上而下为 `VCC, GND, FIN(空), DIS(EN_START), INT, SSN, SCK, SI, SO, RTN(RSTN)`；右侧黑色排针 `SP1/SP2` 旁可见两颗 `331`（330 Ω）与两颗棕色 `10 nF` 电容（对应官方 Fig. 6.1，SPI 自检阶段无需动烙铁，待后续接高速比较器时再拆/短接）。
+- 改动文件：
+  - `STM32/User/main.c`：引入 `tdc_gp22_port.h`，开机 `hmi_app_init()` 与模拟就绪日志之后非阻塞调用 `tdc_gp22_port_init(&g_tdc, NULL)` 并回读 `reg1_hi`（成功时同时读 `STAT`），在 USART1 打印 `TDC-GP22 SPI2 self-test PASS (...)` 或 `FAIL rc=... reg1_hi=...`，无论成败均正常进入 `while (1) { hmi_app_task(); }`。
+  - `STM32/Output/CoaxCable_HMI_Link.hex`（及 Keil 构建产出）、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、`PROGRESS.md`、`HANDOFF.md`、`CHAT_HISTORY.md` 及 Obsidian `代码编写.md`、`讨论记录.md`。未改动 `hmi_app.c`、`measure_demo.c`、`screen/` 或 `FPGA/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**199 项主机测试全部通过**（75 模型 + 46 HMI + 78 TDC-GP22）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=27942 RO-data=1090 RW-data=76 ZI-data=3660`（首次将 `tdc_gp22.o`、`tdc_gp22_port.o`、`stm32h7xx_hal_spi.o` 链接进正式 HEX）。
+  3. Intel HEX 校验：1823 行、29108 数据字节、起始 `0x08000000`、0 校验错误、EOF `:00000001FF` 正常；`git status --porcelain -- FPGA` 为空；已同步更新 `SHA256SUMS.txt` 中 `main.c`（`6ac9bfe9...`）与 `CoaxCable_HMI_Link.hex`（`511d61f4...`）。
+- 未完成与下一步：**尚未在真实硬件上执行烧录与通电 SPI2 自检**。下一步由用户按 H743 `P1-1/2`（3.3V/GND）+ `P1-34..40`（PB12..PB15, PD11..PD13）接好 CJMCU-22 左侧 9 线，ST-Link 烧入新 `CoaxCable_HMI_Link.hex`，在 USART1（115200 8N1）复位观察自检日志并回传。
+- Obsidian 同步情况：已同步更新 `代码编写.md` 与 `讨论记录.md`。

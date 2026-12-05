@@ -8,3 +8,7 @@ foreach ($test in @('test_measure_demo','test_hmi_app')) {
     & "$testDir\$test.exe"
     if ($LASTEXITCODE -ne 0) { throw "Test failed: $test" }
 }
+& $gcc '-std=c99' '-Wall' '-Wextra' '-Werror' "$testDir\test_tdc_gp22.c" "$testDir\..\User\tdc_gp22.c" '-o' "$testDir\test_tdc_gp22.exe"
+if ($LASTEXITCODE -ne 0) { throw "Compilation failed: test_tdc_gp22" }
+& "$testDir\test_tdc_gp22.exe"
+if ($LASTEXITCODE -ne 0) { throw "Test failed: test_tdc_gp22" }

@@ -112,6 +112,16 @@
 - 不采用：每个 AI 独自维护一套冲突的最新事实；仅依靠模型私有记忆；虚构看不到的对话；复制凭据、隐藏推理或无关个人聊天。
 - 因客户端版本/设置影响加载，建立入口不意味着已实测三个客户端自动读写。通用启动提示与验收方法见 AGENTS/HANDOFF。
 
+## D14：外置 TDC-GP22 的 SPI 接口直连 STM32H743（方案 A）
+
+- 日期：2026-11-30。
+- 来源：用户明确选择“方案 A，接在我的 32 上面”。
+- 状态：用户确定（STM32 侧接口归属），**2026-12-02 已按 H743 CB V1.5 原理图锁定 `SPI2` 连续 7 脚并完成驱动编码与软件验证**（实物尚未上电联调）；FPGA 侧配合职责待与队友最终确认。
+- 决策内容：采用外置 TDC-GP22 测长时，将 GP22 的 3.3 V SPI（`SSN/SCK/SI/SO`）及 `INTN/RSTN/EN_START` 直接接至 STM32H743 的 **Header P1-34～P1-40（`SPI2`：`PB12` SSN、`PB13` SCK、`PB14` MISO/SO、`PB15` MOSI/SI、`PD11` INTN、`PD12` RSTN、`PD13` EN_START）**，由 STM32 负责寄存器配置、校准读取、多次采样截尾平均与长度换算；高速比较器输出的 `START/STOP1` 直连 GP22 引脚。
+- 依据：皮秒级计时在 GP22 内部完成，SPI 接 MCU 或 FPGA 精度一致；STM32 用 C/HAL 调试 GP22 寄存器、读取校准因子和联调排错远快于在 FPGA 用 Verilog 写状态机并二次转发；且经核对 `STM32H743IIT6 CB V1.5_SCH.pdf`，`PB12..PB15`、`PD11..PD13` 无任何板载芯片占用、无 JTAG 复用冲突，并保留 `PB10/PB11`（USART3，P1-25/26）给 FPGA、`PH4/PH5`（I2C2）给板载 BL24C16F EEPROM、`PA5/PA7/PC2/PC3` 给 ADC。
+- 被替代候选：方案 B（GP22 SPI 接 FPGA 再经 UART 转发给 STM32）；以及存在 JTAG 复用（`JTDO/NJTRST`）的 `SPI1 PB3/PB4/PB5`。
+- 影响：已新增 `STM32/User/tdc_gp22.c/.h`、`tdc_gp22_port.c/.h` 与 `Tests/test_tdc_gp22.c`（78 项单测通过），Keil 引入 `stm32h7xx_hal_spi.c/_ex.c` 并全量编译 0 Error/0 Warning；未改变现有 `main.c`/`hmi_app.c` 模拟演示行为。
+
 ## 待团队共同决定
 
 | 事项 | 当前候选或问题 | 决定所需信息 |
