@@ -68,10 +68,6 @@
 					"strict" : false
 				},
 				{
-					"name" : "key_n",
-					"strict" : false
-				},
-				{
 					"name" : "rst_n",
 					"strict" : false
 				},

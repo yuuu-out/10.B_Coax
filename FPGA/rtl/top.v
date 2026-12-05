@@ -3,7 +3,7 @@ module top (
     input 			rst_n,
 
 	/*				  adc接口				*/
-	output          spi_cs_o   ,
+	 output          spi_cs_o   ,
     output          spi_sclk_o ,
     output          spi_mosi_o ,
     input           dco_i      ,
@@ -18,11 +18,8 @@ module top (
 	output          dac_clk    ,
 	output  [13:0]  dac_data   ,
 
-	/*				  按键接口				*/
-	input           key_n      ,
-
-    /*				  脉冲接口				*/
-    output          pulse_o
+   /*				  脉冲接口				*/
+   output          pulse_o
 );
 
 
@@ -61,28 +58,14 @@ ad9233_top adc_inst (
     .ad_data_o  (ad_data_o)
 );
 
-/*                 按键消抖与单管脚脉冲发送                 */
-wire key_state;
-
-key_debounce #(
-    .CLK_FREQ_HZ (125_000_000),
-    .DEBOUNCE_MS (20),
-    .ACTIVE_LOW  (1'b1)
-) key_debounce_inst (
-    .sys_clk     (clk_125M ),
-    .sys_rst_n   (rst_d    ),
-    .key_i       (key_n    ),
-    .key_state_o (key_state),
-    .key_press_o (         )
-);
-
+/*                 单管脚脉冲发送（上电即连续发送）                 */
 pulse_gen #(
     .PULSE_WIDTH_CNT  (5),       // 脉宽周期数：1=8ns, 2=16ns, 10=80ns ...
     .PULSE_PERIOD_CNT (125_000)  // 重复周期：125_000=1ms (1kHz)
 ) pulse_inst (
     .clk_125m (clk_125M ),
     .rst_n    (rst_d    ),
-    .key_en   (key_state),
+    .key_en   (1'b1     ),   // 常使能：复位释放后持续周期性发脉冲
     .pulse_o  (pulse_o  )
 );
 
