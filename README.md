@@ -1,5 +1,11 @@
 # 同轴电缆长度与终端负载检测装置
 
+## 2026-12-14 正式实测版
+
+配套文件为 `screen/CoaxCable.HMI`、`screen/CoaxCable.tft` 和 `STM32/Output/CoaxCable_HMI_Link.hex`。取消预设结果和人工场景选择。只有 FPGA SPI4 和 GP22 SPI2 测量链通过检查并取得有效时间，才显示长度。默认波速 2.00×10⁸ m/s，系统延时按零处理，未校准长度仅为估算。负载识别、开路电容、校准尚无正式后端，保留空值与未就绪提示。
+
+以下旧版记录与上述内容冲突时，以本次交接为准。
+
 ## 跨 AI 共享记忆入口
 
 Codex、Antigravity、Claude Code 接手前，先读 [AGENTS.md](AGENTS.md)，再读取以下共享文件和任务涉及目录的说明；完成后按规范更新进度、交接和 Obsidian。

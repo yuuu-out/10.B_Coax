@@ -334,7 +334,7 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define>STM32H743xx,USE_HAL_DRIVER,USE_PWR_EXTERNAL_SOURCE_SUPPLY</Define>
+              <Define>STM32H743xx,USE_HAL_DRIVER,USE_PWR_EXTERNAL_SOURCE_SUPPLY,COAX_TIM5_BENCH=1</Define>
               <Undefine></Undefine>
               <IncludePath>..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include;..\..\Drivers\CMSIS\Include;..\..\Drivers\STM32H7xx_HAL_Driver\Inc;..\..\Drivers;..\..\Middlewares;..\..\User</IncludePath>
             </VariousControls>
@@ -411,9 +411,19 @@
               <FilePath>..\..\User\hmi_app.c</FilePath>
             </File>
             <File>
-              <FileName>measure_demo.c</FileName>
+              <FileName>fpga_spi_link.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\User\measure_demo.c</FilePath>
+              <FilePath>..\..\User\fpga_spi_link.c</FilePath>
+            </File>
+            <File>
+              <FileName>fpga_spi_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\fpga_spi_port.c</FilePath>
+            </File>
+            <File>
+              <FileName>cable_meter.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\cable_meter.c</FilePath>
             </File>
             <File>
               <FileName>tdc_gp22.c</FileName>
@@ -424,6 +434,16 @@
               <FileName>tdc_gp22_port.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\User\tdc_gp22_port.c</FilePath>
+            </File>
+            <File>
+              <FileName>tdc_pulse_test.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\tdc_pulse_test.c</FilePath>
+            </File>
+            <File>
+              <FileName>tdc_pulse_port.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\User\tdc_pulse_port.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -504,6 +524,16 @@
               <FileName>stm32h7xx_hal_spi_ex.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Drivers\STM32H7xx_HAL_Driver\Src\stm32h7xx_hal_spi_ex.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32h7xx_hal_tim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Drivers\STM32H7xx_HAL_Driver\Src\stm32h7xx_hal_tim.c</FilePath>
+            </File>
+            <File>
+              <FileName>stm32h7xx_hal_tim_ex.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Drivers\STM32H7xx_HAL_Driver\Src\stm32h7xx_hal_tim_ex.c</FilePath>
             </File>
             <File>
               <FileName>stm32h7xx_hal_uart.c</FileName>

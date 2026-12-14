@@ -1,42 +1,19 @@
 # 同轴电缆检测串口屏
 
-当前页面为 1024×600，型号 TJC1060X570_011C_I 对应 X5 工程，USART HMI 1.68.1 编译。顶部“模拟调试”和底部预设数据声明始终显示。
+配套文件为 `screen/CoaxCable.HMI`、`screen/CoaxCable.tft` 和 `STM32/Output/CoaxCable_HMI_Link.hex`。取消预设结果和人工场景选择。只有 FPGA SPI4 和 GP22 SPI2 测量链通过检查并取得有效时间，才显示长度。默认波速 2.00×10⁸ m/s，系统延时按零处理，未校准长度仅为估算。负载识别、开路电容、校准尚无正式后端，保留空值与未就绪提示。
 
-## 文件
+屏幕为 TJC1060X570_011C_I，1024×600，GB2312。USART2 PA2/PA3，115200 8N1。页面启用 sendxy=1、bkcmd=0，主机解析 0x67 坐标帧。同一按钮按下和抬起才触发，测量中不接受重复操作。
 
-- CoaxCable_Sim.HMI：当前可编辑源文件。
-- CoaxCable_Sim.tft：本轮重新编译、导出的屏幕下载文件，1,181,220 字节。
-- preview_sim_idle.png / preview_sim_success.png：根据同一资源合成的完整页面预览，非实物截图。
-- sim_assets：39 张图片，编号 00～38，必须按数字顺序导入。
-- sim_assets_manifest.json：资源编号、尺寸与绘制位置，与 ../STM32/User/ui_assets.h 配套。
-- tools/build_assets.py：使用 Pillow、Windows 微软雅黑字体重建资源。运行前须有 Python 与 Pillow；修改图片后需在 USART HMI 重新导入、编译，脚本不会自动修改 HMI 二进制文件。
-- page0_sim_postinitialize.txt：页面后初始化事件的完整内容。
-- legacy_stage1：历史流水灯页面，仅供参考，与当前固件不兼容。
+| 按钮 | X 含端点 | Y 含端点 | 行为 |
+| --- | --- | --- | --- |
+| 长度检测 | 32～335 | 448～523 | 清空旧值，启动实测 |
+| 负载检测 | 360～663 | 448～523 | 未测长先提示测长，已测长提示功能未就绪 |
+| 校准 | 688～991 | 448～523 | 提示功能未就绪，保持未校准 |
 
-MCU 工程：../STM32/Projects/MDK-ARM/STM32H743.uvprojx。更新时同时下载当前 HEX 与本目录 TFT，不能混用旧页面。
+动态文本为 tState、tType、tCal、tLen、tLoad、tCap、tTime、tCount、tMsg。内嵌 hei32、hei24、hei48，状态和读数由 STM32 设置 txt 属性。背景和按钮共用一张底图。
 
-## 页面与协议
+## 维护与导出
 
-上排显示工作状态、负载类型、校准状态；下排显示电缆长度、负载参数、开路电容；另有校准参数栏。主操作为长度检测、负载检测、开始校准。调试区提供成功/失败/超时及电阻/电容/开路选择。
+打开 CoaxCable.HMI，编译后用“文件 → 输出生产文件”生成 CoaxCable.tft。preview_idle.png 为布局预览，实屏动态字形以嵌入黑体为准。legacy_stage1 为历史资料。
 
-页面 sta=图片、pic=0，采用整页坐标回传与 MCU pic 图片命令，不依赖普通控件的 0x65 事件。后初始化设置 baud=115200、bkcmd=0、sendxy=1 并绘制初始字段。
-
-屏幕 → MCU：67 XH XL YH YL EVENT FF FF FF，EVENT=1 按下、0 抬起；同一区域按下后抬起才执行。
-
-MCU → 屏幕：ASCII pic x,y,id，后缀 FF FF FF。资源编号见清单。
-
-| 操作 | X 范围，左闭右开 | Y 范围，左闭右开 |
-| --- | --- | --- |
-| 长度检测 | 32～336 | 395～455 |
-| 负载检测 | 360～664 | 395～455 |
-| 开始校准 | 688～992 | 395～455 |
-| 成功 / 失败 / 超时 | 128～232 / 240～344 / 352～456 | 478～522 |
-| 电阻 / 电容 / 开路 | 592～720 / 728～856 / 864～992 | 478～522 |
-
-## 本轮验证
-
-2026-11-29 实际在 USART HMI 创建、保存并编译当前 HMI，39 张图片，0 错误、0 警告，导出 TFT。模拟器验证初始化页面、正在检测、结果保持、失败、超时以及底部超时说明；真实点击长度按钮回传坐标 (184,425) 的按下/抬起帧。
-
-模拟器通过手动 pic 指令验证资源与显示；主机测试独立验证触摸解析→模拟状态机→pic 指令。未把 PC 模拟器连接到真实 MCU，也没有实物串口验收记录。
-
-图片绘制方案目前只支持预设调试值，后续真实数据需要扩展可变数值显示。模拟选择是调试入口，正式测评模式应按题目操作限制处理。
+如需重建底图，先关闭编辑器并备份 HMI。在工程根目录运行 python screen/tools/build_real.py，需要 Pillow 和微软雅黑。脚本复用当前 HMI 的字库和控件模板，重写整个页面，会替代手工调整。重新导出 TFT 并核对文件摘要后运行 python screen/tools/check_release.py。容器校验参考 [HMI 结构](https://github.com/eseverson/nextion-hmi/blob/main/findings/format-hmi.md) 与 [目录校验](https://github.com/eseverson/nextion-hmi/blob/main/findings/directory-checksum.md)，已用本地文件回验。

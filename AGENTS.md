@@ -31,7 +31,7 @@
 - 项目根目录固定为 `E:\task\10.B_Coax`。即使终端默认位于其他目录，也必须使用正确目录或绝对路径。
 - STM32 工作目录为 `E:\task\10.B_Coax\STM32`，串口屏工作目录为 `E:\task\10.B_Coax\screen`。
 - Keil 入口为 `STM32/Projects/MDK-ARM/STM32H743.uvprojx`，目标和输出名为 `CoaxCable_HMI_Link`。
-- 当前屏幕为 `screen/CoaxCable_Sim.HMI`、`screen/CoaxCable_Sim.tft`，与本次 MCU HEX 配套。不得混用 `legacy_stage1` 中旧流水灯页面。
+- 当前屏幕为 `screen/CoaxCable.HMI`、`screen/CoaxCable.tft`，与本次 MCU HEX 配套。不得混用 `legacy_stage1` 中旧流水灯页面。
 - 用户负责 STM32 和串口屏；FPGA 由队友负责，除用户明确要求外不修改 `FPGA/`。硬件设计与真实采集接口仍需团队确认。
 - `E:\project\H743_TJC_LED` 是原演示参考；`E:\project\CoaxCable_H743\01_HMI_Link` 是已迁移的历史副本。不得在旧副本开展当前开发。
 - 过去“允许覆盖原 STM32 工程”的授权针对当时迁移，不代表以后可以覆盖用户或其他智能体的新改动。
@@ -49,19 +49,17 @@
 ## 五、代码与资源约定
 
 - MCU 采用现有 C、STM32 HAL、Keil ARMCC 5 工程，不擅自迁移 CubeIDE、RTOS、编译器或框架。
-- 沿用现有命名：模块前缀 `hmi_app_`、`demo_`，枚举 `DEMO_`，资源 `UI_`；保持一致缩进和有意义的注释，不重排无关代码。
+- 沿用现有命名：模块前缀 `hmi_app_`、`meter_`，状态枚举 `M_`；保持一致缩进和有意义的注释，不重排无关代码。
 - 状态和单位写清：长度 cm、开路电容 pF、电阻为 0.1 Ω 整数、负载电容 pF，时间 ms。更改单位需同步模型、协议、显示、测试和文档。
-- 中断只做接收队列和必要标记，解析、模拟推进和显示在主循环；避免在中断中发送屏幕指令或处理长任务。
+- 中断只做接收队列和必要标记，解析、实测采集和显示在主循环；避免在中断中发送屏幕指令或处理长任务。
 - 保留忙状态拒绝重复启动、参考有效性、旧结果清除、异常和超时处理。毫秒计时使用无符号差值以处理回绕。
-- `ui_assets.h` 为资源生成结果。修改资源要核对生成脚本、图片导入顺序、清单、坐标区域、HMI 和 TFT，不能只改其中一个。
-- 当前图片切换只能显示固定模拟值。接入真实连续值前需补充可变数值显示，不能把已有 fixture 当作真实后端输出。
+- 界面由 HMI 原生文本与底图组成。修改需同步坐标、控件、字库、TFT 和主机测试。
 - USART2 PA2/PA3、115200 8N1、GPIO_NOPULL 用于屏幕；USART1 PA9/PA10 用于板载电脑调试。不得沿用历史 PB6/PB7 接线。
 
 ## 六、验证与硬件注意事项
 
 - 固件构建入口为 `STM32/build.ps1`，测试入口为 `STM32/Tests/run_tests.ps1`，具体命令与工具路径见 HANDOFF。
-- 当前阶段为模拟检测。软件编译、主机测试和屏幕模拟器分别记录，不等于烧录、物理串口联调或电缆精度验收。
-- 固定值 1500 cm、1500 pF、20.0 Ω、200 pF、速度 2.00×10⁸ m/s、偏移 6 ns 都是调试示例；界面必须保留明确模拟标记，直到真实功能按新的明确要求完成。
+- 正式界面只允许实测输入。未校准的结果标明估算，未接入的功能明确提示未就绪。软件测试与上板实测分别记录。
 - 屏幕为 TTL 串口，5V 供电；信号按 RX/TX 丝印确认、收发交叉、共地。照片不能证明转接板内部连通或电平转换。不得把 5V 供电等同于所有信号脚都可承受 5V。
 - 真实单电源、≤5 秒检测、测量精度和盲区均未验收；不把调试用独立供电方案写成整机供电已经达标。
 
@@ -79,8 +77,8 @@
 
 通用接手提示：
 
-> 请在 E:\task\10.B_Coax 工作，先完整读取 AGENTS.md、PROJECT_CONTEXT.md、PROGRESS.md、DECISIONS.md、HANDOFF.md 和 CHAT_HISTORY.md，以及任务涉及的子目录规范。先核对磁盘状态，再继续我指定的任务；当前数据全为模拟、未完成实物联调，不修改队友 FPGA 或覆盖已有改动。结束时更新共享记忆和 Obsidian。
+> 请在 E:\task\10.B_Coax 工作，先完整读取 AGENTS.md、PROJECT_CONTEXT.md、PROGRESS.md、DECISIONS.md、HANDOFF.md 和 CHAT_HISTORY.md，以及任务涉及的子目录规范。先核对磁盘状态，再继续我指定的任务；当前使用实测链路、待上板验收，不修改队友 FPGA 或覆盖已有改动。结束时更新共享记忆和 Obsidian。
 
 入口设计依据为 2026-11-29 查阅的 [Claude Code 官方记忆文档](https://code.claude.com/docs/en/memory) 和 [Antigravity 官方规则文档](https://antigravity.google/docs/rules/)。本轮未启动这两个客户端验证读取行为。
 
-本文件已整合原 AGENTS 的固定路径、FPGA 边界、Obsidian 同步、模拟状态和验证真实性要求；原文备份位置见 HANDOFF。
+本文件已整合原 AGENTS 的固定路径、FPGA 边界、Obsidian 同步、实测要求和验证真实性要求；原文备份位置见 HANDOFF。

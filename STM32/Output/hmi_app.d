@@ -99,6 +99,6 @@
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_ll_usb.h
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_pcd_ex.h
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
-..\..\output\hmi_app.o: ..\..\User\measure_demo.h
-..\..\output\hmi_app.o: ..\..\User\ui_assets.h
+..\..\output\hmi_app.o: ..\..\User\cable_meter.h
 ..\..\output\hmi_app.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
+..\..\output\hmi_app.o: ..\..\User\hmi_text.h

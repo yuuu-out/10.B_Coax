@@ -1,9 +1,6 @@
-/* USART2 PA2/PA3, 115200 8N1. Screen sends 0x67 coordinate frames.
- * All displayed measurements are software-only fixtures (see measure_demo.c).
- * Interrupt RX queues bytes; parsing, mock timing and rendering run in main. */
+/* USART2 PA2/PA3 at 115200. Process touch frames outside interrupt context. */
 #include "hmi_app.h"
-#include "measure_demo.h"
-#include "ui_assets.h"
+#include "cable_meter.h"
 #include <stdio.h>
 #define RX_SIZE 256U
 #define RX_MASK (RX_SIZE - 1U)
@@ -13,41 +10,23 @@ static volatile uint8_t rx_queue[RX_SIZE];
 static volatile uint16_t rx_head, rx_tail;
 static volatile uint32_t rx_overflows, uart_errors;
 static volatile uint8_t need_rearm, rx_desync;
-static DemoModel model;
+static uint32_t busy_since;
 static uint32_t last_refresh, last_config, last_rx_tick, press_tick;
 static uint8_t dirty, packet[9], packet_used;
 static int pressed_key = -1;
-/* Keys 0..2 are measurement operations; 3..5 scenarios; 6..8 loads. */
 static int key_at(uint16_t x, uint16_t y)
 {
-    if (y >= 395 && y < 455) {
-        if (x >= 32 && x < 336) return 0;
-        if (x >= 360 && x < 664) return 1;
-        if (x >= 688 && x < 992) return 2;
-    }
-    if (y >= 478 && y < 522) {
-        if (x >= 128 && x < 232) return 3;
-        if (x >= 240 && x < 344) return 4;
-        if (x >= 352 && x < 456) return 5;
-        if (x >= 592 && x < 720) return 6;
-        if (x >= 728 && x < 856) return 7;
-        if (x >= 864 && x < 992) return 8;
-    }
+    if (y < 448 || y >= 524) return -1;
+    if (x >= 32 && x < 336) return 0;
+    if (x >= 360 && x < 664) return 1;
+    if (x >= 688 && x < 992) return 2;
     return -1;
 }
 static void apply_key(int key)
 {
-    int changed = 0;
-    uint32_t now = HAL_GetTick();
-    if (key >= 0 && key <= 2) changed = demo_start(&model, (DemoOperation)(key + 1), now);
-    else if (key >= 3 && key <= 5) changed = demo_set_scenario(&model, (DemoScenario)(key - 3));
-    else if (key >= 6 && key <= 8) {
-        static const DemoLoad choices[3] = {DEMO_LOAD_R, DEMO_LOAD_C, DEMO_LOAD_OPEN};
-        changed = demo_set_load(&model, choices[key - 6]);
-    }
-    if (changed) dirty = 1;
-    printf("SIM key=%d accepted=%d state=%u op=%u scenario=%u error=%u\r\n", key, changed,
-           (unsigned)model.state, (unsigned)model.operation, (unsigned)model.scenario, (unsigned)model.error);
+    if (meter.state == M_BUSY) return;
+    meter_key(key);
+    dirty = 1;
 }
 static void parse_byte(uint8_t b, uint32_t now)
 {
@@ -93,61 +72,33 @@ static int screen_cmd(const char *s)
     if (HAL_UART_Transmit(&screen_uart, (uint8_t *)s, n, 20) != HAL_OK) return 0;
     return HAL_UART_Transmit(&screen_uart, (uint8_t *)end, 3, 20) == HAL_OK;
 }
-static int screen_pic(unsigned x, unsigned y, unsigned id)
+#include "hmi_text.h"
+static int set_text(const char *id, const char *value)
 {
-    char s[48];
-    sprintf(s, "pic %u,%u,%u", x, y, id);
-    return screen_cmd(s);
-}
-static unsigned status_picture(void)
-{
-    switch (model.state) {
-    case DEMO_DETECTING: return UI_STATE_BUSY;
-    case DEMO_HOLD: return UI_STATE_HOLD;
-    case DEMO_FAILED: return UI_STATE_FAIL;
-    case DEMO_TIMED_OUT: return UI_STATE_TIMEOUT;
-    default: return UI_STATE_IDLE;
-    }
-}
-static unsigned message_picture(void)
-{
-    if (model.state == DEMO_DETECTING) return UI_MSG_BUSY;
-    if (model.error == DEMO_ERROR_NEED_LENGTH) return UI_MSG_NEED_LENGTH;
-    if (model.error == DEMO_ERROR_TIMEOUT) return UI_MSG_TIMEOUT;
-    if (model.error == DEMO_ERROR_UART) return UI_MSG_UART;
-    if (model.state == DEMO_FAILED) return UI_MSG_FAILED;
-    if (model.state == DEMO_HOLD) {
-        if (model.operation == DEMO_OP_LENGTH) return UI_MSG_LENGTH_OK;
-        if (model.operation == DEMO_OP_LOAD) return UI_MSG_LOAD_OK;
-        if (model.operation == DEMO_OP_CAL) return UI_MSG_CAL_OK;
-    }
-    return UI_MSG_READY;
+    char cmd[128];
+    sprintf(cmd, "%s.txt=\"%s\"", id, value);
+    return screen_cmd(cmd);
 }
 static int render(void)
 {
-    unsigned type = UI_TYPE_EMPTY, value = UI_VALUE_EMPTY;
-    static const unsigned cal_pics[] = {UI_CAL_NONE, UI_CAL_RUNNING, UI_CAL_READY, UI_CAL_FAILED};
-    unsigned load_pic = model.selected_load == DEMO_LOAD_R ? UI_LOAD_R :
-        (model.selected_load == DEMO_LOAD_C ? UI_LOAD_C : UI_LOAD_OPEN);
-    int ok = 1;
-    if (model.result_load == DEMO_LOAD_OPEN) type = UI_TYPE_OPEN;
-    if (model.result_load == DEMO_LOAD_R) type = UI_TYPE_R;
-    if (model.result_load == DEMO_LOAD_C) type = UI_TYPE_C;
-    if (model.load_valid) {
-        if (model.result_load == DEMO_LOAD_R) value = UI_VALUE_R;
-        else if (model.result_load == DEMO_LOAD_C) value = UI_VALUE_C;
-        else value = UI_VALUE_OPEN;
+    char length[24] = "-- cm", time[24] = "-- ns", count[16] = "--";
+    int ok;
+    if (meter.time_ps) {
+        unsigned long ps = (unsigned long)meter.time_ps;
+        unsigned long mm = (unsigned long)meter.length_mm;
+        sprintf(length, "%lu.%lu cm", mm / 10UL, mm % 10UL);
+        sprintf(time, "%lu.%03lu ns", ps / 1000UL, ps % 1000UL);
     }
-    ok &= screen_pic(48,164,status_picture());
-    ok &= screen_pic(376,164,type);
-    ok &= screen_pic(48,274,model.length_valid ? UI_LENGTH_1500 : UI_LENGTH_EMPTY);
-    ok &= screen_pic(376,274,value);
-    ok &= screen_pic(704,274,model.length_valid ? UI_C0_1500 : UI_C0_EMPTY);
-    ok &= screen_pic(704,164,cal_pics[model.calibration]);
-    ok &= screen_pic(152,350,model.calibration == DEMO_CAL_READY ? UI_PARAM_CAL : UI_PARAM_DEFAULT);
-    ok &= screen_pic(128,478,UI_SCENARIO_OK + (unsigned)model.scenario);
-    ok &= screen_pic(592,478,load_pic);
-    ok &= screen_pic(32,556,message_picture());
+    if (meter.state != M_IDLE) sprintf(count, "%u", meter.count);
+    ok = set_text("tLen", length);
+    ok &= set_text("tTime", time);
+    ok &= set_text("tCount", count);
+    ok &= set_text("tType", "--");
+    ok &= set_text("tLoad", "--");
+    ok &= set_text("tCap", "-- pF");
+    ok &= set_text("tCal", CAL_NONE);
+    ok &= set_text("tMsg", captions[meter.state][1]);
+    ok &= set_text("tState", captions[meter.state][0]);
     return ok;
 }
 void hmi_app_init(void)
@@ -172,7 +123,7 @@ void hmi_app_init(void)
     screen_uart.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
     screen_uart.Init.ClockPrescaler = UART_PRESCALER_DIV1;
     if (HAL_UART_Init(&screen_uart) != HAL_OK) { printf("ERROR: screen UART init\r\n"); while (1) {} }
-    demo_init(&model);
+    busy_since = HAL_GetTick() - 500U;
     rx_head = rx_tail = 0;
     packet_used = need_rearm = rx_desync = 0;
     pressed_key = -1;
@@ -211,16 +162,26 @@ void hmi_app_task(void)
         rx_desync = need_rearm = 0;
         if (HAL_UART_Receive_IT(&screen_uart,&rx_byte,1) != HAL_OK) need_rearm = 1;
         HAL_NVIC_EnableIRQ(USART2_IRQn);
-        if (demo_abort(&model,DEMO_ERROR_UART)) dirty = 1;
+        meter_abort();
+        dirty = 1;
     }
     while (rx_tail != rx_head) {
         b = rx_queue[rx_tail]; rx_tail = (rx_tail + 1U) & RX_MASK; parse_byte(b,now);
     }
-    if (demo_tick(&model,now)) {
-        dirty = 1;
-        printf("SIM complete state=%u error=%u length=%u cm load=%u\r\n",(unsigned)model.state,
-               (unsigned)model.error,(unsigned)model.length_cm,(unsigned)model.result_load);
+    if (meter.state == M_BUSY && dirty) {
+        busy_since = now;
+        dirty = !render();
+        if (dirty) meter_abort();
+        last_refresh = now;
     }
+    {
+        MeterState before = meter.state;
+        meter_poll(HAL_GetTick());
+        if (meter.state != before) dirty = 1;
+    }
+    /* No periodic UART redraw while timing. Keep successful busy feedback visible. */
+    if (meter.state == M_BUSY ||
+        (meter.state == M_DONE && (uint32_t)(now - busy_since) < 350U)) return;
     if ((uint32_t)(now-last_config) >= 2000) {
         last_config = now;
         screen_cmd("bkcmd=0"); screen_cmd("sendxy=1");

@@ -1,5 +1,15 @@
 # 项目背景与技术上下文
 
+## 2026-12-14 正式实测版
+
+配套文件为 `screen/CoaxCable.HMI`、`screen/CoaxCable.tft` 和 `STM32/Output/CoaxCable_HMI_Link.hex`。取消预设结果和人工场景选择。只有 FPGA SPI4 和 GP22 SPI2 测量链通过检查并取得有效时间，才显示长度。默认波速 2.00×10⁸ m/s，系统延时按零处理，未校准长度仅为估算。负载识别、开路电容、校准尚无正式后端，保留空值与未就绪提示。
+
+正式固件 COAX_TIM5_BENCH=0。TIM5 与串口指令闭环仅留作独立台架构建，正式路径不初始化 TIM5。SPI4 端口和协议驱动取自本地历史 4934948，核对 origin/FPGA 2f25e9b，未改 FPGA 目录。Mode 0，1.875 MHz，6 字节大端帧。启动前读 WHO、确认停波、TEST 双码型回读，再初始化 GP22，写 CTRL=1，核验 CTRL 和 STATUS。结束或中断时发停波指令、核验回读并关闭 EN_START。失联无法保证物理停波，恢复后重试。STATUS 的使能回显不能替代示波器。
+
+采集窗口 1200 ms，最多 64 个有效样本，最少 8 个。保留 STOP1 有命中、无超时、时间在 (0,1000 ns] 的样本，排序后两端各去 floor(N/4) 再平均。屏幕显示时间 ns、有效样本总数和估算长度 cm。计算为 L = v × (t − t₀) / 2。不足、超时或通信异常时不输出新长度。
+
+以下旧版记录与上述内容冲突时，以本次交接为准。
+
 更新日期：2026-12-01，用户时区 America/Los_Angeles。本文件记录当前背景和架构；进度见 [PROGRESS.md](PROGRESS.md)，选择依据见 [DECISIONS.md](DECISIONS.md)，接手操作见 [HANDOFF.md](HANDOFF.md)。
 
 ## 最新接手状态（2026-12-01）
@@ -75,7 +85,8 @@
 | 屏幕供电 | 用户电源板稳压 5V；电流能力待核对 |
 | 电脑日志 | USART1 PA9/PA10，板载 CH340X，115200 8N1 |
 | ST-Link | SWDIO→PA13、SWCLK→PA14、GND→GND；VTref/电源按手头探针定义核对 |
-| H743↔TDC-GP22（D14 已定引脚） | SPI2（AF5，Mode 1 CPOL=0/CPHA=1，~1.875 MHz），Header P1-34～P1-40：`PB12` SSN、`PB13` SCK、`PB14` MISO(SO)、`PB15` MOSI(SI)、`PD11` INTN、`PD12` RSTN、`PD13` EN_START；严格 3.3 V 共地（驱动已实现，未实物联调） |
+| H743↔TDC-GP22（D14 已定引脚） | SPI2（AF5，Mode 1 CPOL=0/CPHA=1，~1.875 MHz），Header P1-34～P1-40：`PB12` SSN、`PB13` SCK、`PB14` MISO(SO)、`PB15` MOSI(SI)、`PD11` INTN、`PD12` RSTN、`PD13` EN_START；严格 3.3 V 共地（驱动已实现） |
+| H743→TDC-GP22 双管脚脉冲自测（2026-12-14 新增） | `TIM5`（240 MHz，单脉冲 PWM Mode 2，步进 4.17 ns）：Header P1-31 `PH10`（`TIM5_CH1`）→ `STA(START)`、P1-32 `PH11`（`TIM5_CH2`）→ `SP1(STOP1)`；通过 `USART1` 发送间隔时间指令触发并回传 TDC 测时结果 |
 | 板载 EEPROM（BL24C16F） | `PH4`（I2C2_SCL，P1-14）、`PH5`（I2C2_SDA，P1-15），板载 4.7 kΩ 上拉（原理图已核实，尚未编码） |
 | MCU↔FPGA | 尚未与队友约定帧格式；H743 侧预留空闲 `PB10/PB11`（USART3，P1-25/26）作为独立 UART 候选，大量波形再评估 SPI |
 

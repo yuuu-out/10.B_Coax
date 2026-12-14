@@ -15,6 +15,7 @@
 #include "./SYSTEM/sys/sys.h"
 #include "./SYSTEM/usart/usart.h"
 #include "hmi_app.h"
+#include "tdc_pulse_port.h"
 
 
 /* 如果使用os,则包括下面的头文件即可. */
@@ -164,6 +165,9 @@ void HAL_UART_RxCpltCallback(UART_HandleTypeDef *huart)
     if (huart->Instance == USART2) { hmi_app_rx_complete(huart); return; }
     if (huart->Instance == USART_UX)                          /* 如果是串口X */
     {
+#if COAX_TIM5_BENCH
+        tdc_pulse_port_uart_rx_byte(g_rx_buffer[0]);
+#endif
         if ((g_usart_rx_sta & 0x8000) == 0)                   /* 接收未完成 */
         {
             if (g_usart_rx_sta & 0x4000)                      /* 接收到了0x0d? */
