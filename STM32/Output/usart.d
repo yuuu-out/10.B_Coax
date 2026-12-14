@@ -104,3 +104,4 @@
 ..\..\output\usart.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
 ..\..\output\usart.o: ..\..\User\hmi_app.h
 ..\..\output\usart.o: ..\..\User\tdc_pulse_port.h
+..\..\output\usart.o: ..\..\User\tdc_gp22.h

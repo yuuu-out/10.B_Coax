@@ -1,9 +1,9 @@
 ..\..\output\tdc_pulse_port.o: ..\..\User\tdc_pulse_port.c
 ..\..\output\tdc_pulse_port.o: ..\..\User\tdc_pulse_port.h
 ..\..\output\tdc_pulse_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdint.h
+..\..\output\tdc_pulse_port.o: ..\..\User\tdc_gp22.h
 ..\..\output\tdc_pulse_port.o: ..\..\User\tdc_pulse_test.h
 ..\..\output\tdc_pulse_port.o: ..\..\User\tdc_gp22_port.h
-..\..\output\tdc_pulse_port.o: ..\..\User\tdc_gp22.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\./SYSTEM/usart/usart.h
 ..\..\output\tdc_pulse_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\./SYSTEM/sys/sys.h

@@ -1,58 +1,69 @@
-/* Pure-C synchronous dual-pin continuous pulse planner, UART command parser,
- * and state controller (HAL-independent).
+/* Pure-C synchronous dual-pin single-pulse (400 ns) TDR planner, UART command
+ * parser, and TDC-GP22 closed-loop measurement runner (HAL-independent).
  *
- * Mirrors FPGA pulse_gen.v (5410160 / 7bc4cca) behavior on STM32 TIM5:
- *   Pin 1 : TIM5_CH1 on PH10 (Header P1-31)
- *   Pin 2 : TIM5_CH2 on PH11 (Header P1-32)
- *   Both pins rise and fall together (0-tick skew, idle LOW, 400.00 ns HIGH,
- *   default 1.000 ms period / 1 kHz continuous output upon UART command,
- *   and runt-free pulse completion on STOP).
+ * Signal chain:
+ *   Pin 1 : TIM5_CH1 on PH10 (Header P1-31) -> TDC-GP22 STA (START)
+ *   Pin 2 : TIM5_CH2 on PH11 (Header P1-32) -> Cable & Comparator -> TDC-GP22 SP1 (STOP1)
+ *
+ * Upon receiving a PC UART command (e.g. "1" or "MEAS"), both pins emit ONE
+ * synchronous 400.00 ns (96-tick @ 240 MHz, CCR1 == CCR2, 0 skew) positive pulse,
+ * immediately return to LOW (0 V), wait for TDC-GP22 INTN, and report the measured
+ * time interval (SP1 - STA) in ns and ps over USART1.
  */
 #ifndef TDC_PULSE_TEST_H
 #define TDC_PULSE_TEST_H
 
 #include <stdint.h>
+#include "tdc_gp22.h"
 
 #define TDC_PULSE_TIM_HZ                240000000UL
 #define TDC_SYNC_DEFAULT_WIDTH_PS       400000UL    /* 400.00 ns = 96 ticks @ 240 MHz */
-#define TDC_SYNC_DEFAULT_FREQ_HZ        1000UL      /* 1.000 kHz = 1.000 ms (240,000 ticks) */
+#define TDC_SYNC_DEFAULT_FREQ_HZ        1000UL      /* 1.000 kHz for optional CONT scope tune */
 #define TDC_SYNC_MIN_WIDTH_PS           8000UL      /* 8.00 ns (>= 2 ticks) */
 #define TDC_SYNC_MAX_WIDTH_PS           10000000UL  /* 10.00 us */
-#define TDC_SYNC_MIN_FREQ_HZ            10UL        /* 10 Hz (100 ms period) */
-#define TDC_SYNC_MAX_FREQ_HZ            200000UL    /* 200 kHz (5 us period) */
-#define TDC_SYNC_LEAD_TICKS             24UL        /* 100 ns quiet lead-in before 1st pulse */
-#define TDC_SYNC_MIN_LOW_TICKS          48UL        /* >= 200 ns LOW gap per period */
+#define TDC_SYNC_MIN_FREQ_HZ            10UL        /* 10 Hz */
+#define TDC_SYNC_MAX_FREQ_HZ            200000UL    /* 200 kHz */
+#define TDC_SYNC_LEAD_TICKS             24UL        /* 100.00 ns quiet lead-in before rising edge */
+#define TDC_SYNC_MIN_LOW_TICKS          48UL        /* >= 200 ns LOW gap in CONT mode */
+#define TDC_SYNC_MAX_REPEAT             64U
 
 #define TDC_PULSE_CMD_BUF_LEN           64U
 #define TDC_PULSE_CMD_IDLE_MS           35UL        /* Auto-flush command without CR/LF */
 
 typedef enum {
-    TDC_SYNC_OK = 0,
-    TDC_SYNC_ERR_PARAM = -1,
-    TDC_SYNC_ERR_HW = -2
-} TdcSyncStatus;
-
-typedef enum {
     TDC_CMD_NONE = 0,
-    TDC_CMD_START = 1,          /* 1 / START / ON / RUN [optional freq] */
-    TDC_CMD_STOP = 2,           /* 0 / STOP / OFF */
-    TDC_CMD_SINGLE = 3,         /* SINGLE / ONCE / SHOT */
-    TDC_CMD_SET_FREQ = 4,       /* FREQ <Hz|kHz> */
-    TDC_CMD_SET_WIDTH = 5,      /* WIDTH <ns|ps|us> */
-    TDC_CMD_RESET = 6,          /* RESET / DEFAULT (400 ns, 1 kHz) */
-    TDC_CMD_STATUS = 7,         /* STAT / STATUS */
-    TDC_CMD_HELP = 8,           /* HELP / ? */
+    TDC_CMD_MEASURE = 1,        /* 1 / MEAS / START / SINGLE [optional repeat 1..64] */
+    TDC_CMD_SELF_TEST = 2,      /* SELF / SELFTEST / INIT */
+    TDC_CMD_SET_EDGE = 3,       /* EDGE RISE / EDGE FALL (SP1 polarity) */
+    TDC_CMD_SET_RANGE = 4,      /* RANGE 1000 / RANGE 2000 (DIV_CLKHS 1 or 2) */
+    TDC_CMD_SET_WIDTH = 5,      /* WIDTH <8..10000>[ns|ps|us] */
+    TDC_CMD_CONT_ON = 6,        /* CONT / CONT ON / CONT <Hz|kHz> (scope threshold helper) */
+    TDC_CMD_STOP = 7,           /* 0 / STOP / OFF / CONT OFF */
+    TDC_CMD_RESET = 8,          /* RESET / DEFAULT (400 ns, RISE, <1000 ns) */
+    TDC_CMD_STATUS = 9,         /* STAT / STATUS */
+    TDC_CMD_HELP = 10,          /* HELP / ? */
     TDC_CMD_ERR_SYNTAX = -1,
     TDC_CMD_ERR_RANGE = -2
 } TdcCmdType;
 
 typedef struct {
     TdcCmdType type;
+    uint16_t repeat_count;      /* Number of individual single pulses (default 1) */
+    uint8_t neg_stop1;          /* 0 = rising edge on SP1, 1 = falling edge */
+    uint8_t div_clkhs;          /* 1 = <1000 ns (/2), 2 = <2000 ns (/4) */
     uint8_t has_freq;
-    uint8_t has_width;
     uint32_t freq_hz;
     uint32_t width_ps;
 } TdcSyncCmd;
+
+typedef struct {
+    uint32_t req_width_ps;
+    uint32_t actual_width_ps;
+    uint32_t width_ticks;       /* High pulse width ticks (96 @ 400.00 ns) */
+    uint32_t ccr1;              /* CH1 rising edge tick (= 24) */
+    uint32_t ccr2;              /* CH2 rising edge tick (= 24, 0 skew) */
+    uint32_t arr;               /* Common falling edge / OPM stop tick (= 24 + 96 - 1 = 119) */
+} TdcOneShotPlan;
 
 typedef struct {
     uint32_t req_width_ps;
@@ -60,13 +71,13 @@ typedef struct {
     uint32_t actual_width_ps;
     uint32_t actual_period_ns;
     uint32_t actual_freq_hz;
-    uint32_t width_ticks;       /* High pulse width ticks (96 @ 400 ns) */
-    uint32_t period_ticks;      /* Full period ticks (240000 @ 1 kHz) */
-    uint32_t ccr1;              /* CH1 rising edge tick (= period_ticks - width_ticks) */
-    uint32_t ccr2;              /* CH2 rising edge tick (= ccr1, 0 skew) */
-    uint32_t arr;               /* Common falling edge / wrap tick (= period_ticks - 1) */
-    uint32_t start_cnt;         /* Preloaded CNT before enabling CEN (100 ns lead-in) */
-} TdcSyncPlan;
+    uint32_t width_ticks;
+    uint32_t period_ticks;
+    uint32_t ccr1;
+    uint32_t ccr2;
+    uint32_t arr;
+    uint32_t start_cnt;
+} TdcContPlan;
 
 typedef struct {
     char buf[TDC_PULSE_CMD_BUF_LEN];
@@ -78,16 +89,37 @@ typedef struct {
 
 typedef struct {
     void *ctx;
-    int (*start_continuous)(void *ctx, const TdcSyncPlan *plan);
+    int (*fire_single)(void *ctx, const TdcOneShotPlan *plan);
+    int (*start_continuous)(void *ctx, const TdcContPlan *plan);
     int (*stop_continuous)(void *ctx);
-    int (*fire_single)(void *ctx, const TdcSyncPlan *plan);
+    int (*reinit_tdc)(void *ctx, TdcGp22 *dev);
+    void (*delay_us)(void *ctx, uint32_t us);
 } TdcSyncHw;
 
 typedef struct {
-    uint8_t running;
     uint32_t tim_hz;
-    TdcSyncPlan plan;
+    uint8_t cont_running;
+    uint8_t neg_stop1;          /* Desired SP1 edge: 0 = rising, 1 = falling */
+    uint8_t div_clkhs;          /* Desired GP22 DIV_CLKHS: 1 (<1000 ns) or 2 (<2000 ns) */
+    TdcOneShotPlan shot_plan;
+    TdcContPlan cont_plan;
 } TdcSyncCtrl;
+
+typedef struct {
+    int rc;                     /* TDC_GP22_OK or negative TdcGp22Status */
+    TdcOneShotPlan plan;
+    TdcGp22Result tdc;
+} TdcSyncShot;
+
+typedef struct {
+    uint16_t total_count;
+    uint16_t ok_count;
+    int last_err_rc;
+    int64_t avg_tof_ps;
+    int64_t min_tof_ps;
+    int64_t max_tof_ps;
+    int64_t span_ps;
+} TdcSyncBatchStats;
 
 void tdc_cmd_line_init(TdcCmdLine *line);
 int tdc_cmd_line_push_byte(TdcCmdLine *line, uint8_t byte, uint32_t now_ms,
@@ -96,11 +128,20 @@ int tdc_cmd_line_poll_timeout(TdcCmdLine *line, uint32_t now_ms,
                               char *out_str, uint16_t out_cap);
 
 TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd);
-int tdc_sync_calc_plan(uint32_t width_ps, uint32_t freq_hz, uint32_t tim_hz,
-                       TdcSyncPlan *out_plan);
+int tdc_sync_calc_one_shot_plan(uint32_t width_ps, uint32_t tim_hz,
+                                TdcOneShotPlan *out_plan);
+int tdc_sync_calc_cont_plan(uint32_t width_ps, uint32_t freq_hz, uint32_t tim_hz,
+                            TdcContPlan *out_plan);
 
 int tdc_sync_ctrl_init(TdcSyncCtrl *ctrl, uint32_t tim_hz);
-int tdc_sync_ctrl_apply(TdcSyncCtrl *ctrl, const TdcSyncHw *hw,
-                        const TdcSyncCmd *cmd, uint8_t *out_was_already_on);
+int tdc_sync_apply_setting(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
+                           const TdcSyncCmd *cmd);
+
+int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
+                        TdcSyncShot *out_shot);
+int tdc_sync_run_batch(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
+                       uint16_t repeat_count,
+                       TdcSyncShot *shots_buf, uint16_t shots_cap,
+                       TdcSyncBatchStats *out_stats);
 
 #endif

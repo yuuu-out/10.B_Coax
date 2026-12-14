@@ -1130,3 +1130,12 @@ USART HMI 1.68.1 和 Keil ARMCC 5 全量编译均为 0 错误、0 警告。TFT �
   - 在 `STM32/User/tdc_pulse_test.h/.c`、`tdc_pulse_port.h/.c`、`main.c` 实现完全等效的硬件同步连续发波（登记决策 **D19**）：`TIM5`（`240 MHz`，`PSC=0`）配置为 PWM Mode 2，`P1-31 (PH10 / TIM5_CH1)` 与 `P1-32 (PH11 / TIM5_CH2)` 共享 `TIM5->CNT` 且 `CCR1 == CCR2 == 239904`、`ARR == 239999`（精确 `96 ticks = 400.00 ns` 脉宽、`240,000 ticks = 1.000 ms / 1 kHz` 周期、0 相位差）；上电保持 `0 V`，`USART1`（`115200 8N1`）收到 `1`/`START`/`ON` 后连续硬件发波，收到 `0`/`STOP`/`OFF` 后借助硬件 `OPM` 无毛刺完成当前脉冲后停回 `0 V`（另支持 `SINGLE`、`FREQ`、`WIDTH`、`RESET`、`STAT`、`HELP`）；不初始化或轮询 `FPGA SPI4`，`FPGA/` 与 `screen/` 零改动。
 - **验证结果**：GCC C99 `-Wall -Wextra -Werror` **280 项主机测试全部通过**（含 121 项同步 400 ns 双脉冲与 CLI 单测）；Keil ARMCC V5.06 全量编译 **0 Error(s), 0 Warning(s)**（`Code=28154 RO=1850 RW=80 ZI=3880`）；新 `CoaxCable_HMI_Link.hex`（1884 行 / 30084 数据字节，SHA256 `c173502e...`）校验通过并同步更新 `SHA256SUMS.txt`、共享记忆与 Obsidian。
 - **15:02 示波器实测电缆反射通过**：用户烧录并串口发 `1` 启动后上传 Tektronix MDO32 实拍图（`CH2 500 mV/div`，`200 ns/div`，每小格 `40 ns`），画面清晰呈现标准开路 TDR 阶跃反射波形——`t=0` 入射上升至中间台阶，维持约 `2.4～2.5 小格（≈95～100 ns）` 后开路反射返回叠加跳升至第二级高台，`t=400 ns`（`2.0` 大格）脉冲下降沿对称回落；已向用户确认红圈台阶即为脉冲在电缆中的**往返时间 $\Delta t = 2L/v_p$**（单程需除以 2，约对应 ~10 m 电缆），并说明第一级与第二级台阶之间即为比较器 `TLV3501` 阈值窗口。
+
+### 续-17｜2026-12-14 15:06～15:16｜Google Antigravity（改造为串口指令触发双管脚同步单发 1 个 400 ns 脉冲并返回 TDC 时间间隔）
+
+- **用户提问与新指令**：
+  1. 先询问“那两个管脚都发一个脉冲是不是也是这样的波”，已确认单脉冲与 `1 kHz` 连续脉冲在电缆上的台阶波完全一致，且未接电缆脚为干净 `400 ns` 方波（触发 `STA`）、接电缆脚为两级台阶波（经比较器触发 `SP1`）。
+  2. 随后下达指令：“那你现在开始修改，电脑串口发给单片机指令，单片机接收到指令两个管脚都只发一个波，然后返回 TDC 的数据也就是时间间隔”。
+- **实现与验证**：
+  - 修改 `STM32/User/tdc_pulse_test.h/.c`、`tdc_pulse_port.h/.c`、`main.c`（以及 `Tests/test_tdc_pulse_test.c`）：开机完成 `TDC-GP22 SPI2` 自检并将 `P1-31 (PH10)`、`P1-32 (PH11)` 及 `EN_START` 保持低电平；`USART1` 收到 `1`（或 `MEAS`/`START`/`SINGLE`，支持 `1 10` 连做 10 次单脉冲统计）后，拉高 `EN_START` 并 `0x70 Init` 布防 GP22，由 240 MHz `TIM5` One-Pulse + PWM Mode 2（`CCR1 == CCR2 == 24, ARR == 119`）在两脚 0 相位差同时只发出 **1 个 `400.00 ns` 正脉冲**并立即自动归零，静默等待反射与 `INTN` 后经 `SPI2` 读回 `RES_0`/`STAT`，关闭 `EN_START` 并在串口打印 `[TDC-1SHOT] OK | pulse=400.00 ns (sync 1-shot) | dt=... ns (... ps) | raw=... stat=0x0009 hits=1`（另附 `SELF`、`EDGE RISE/FALL`、`RANGE 1000/2000`、`CONT ON/OFF` 调阈值辅助）。
+  - GCC C99 `-Wall -Wextra -Werror` **262 项主机单测全部通过**；Keil ARMCC V5.06 全量编译 **`0 Error(s), 0 Warning(s)`**（`Code=35450 RO=2606 RW=88 ZI=7184`）；新 `CoaxCable_HMI_Link.hex`（2387 行 / 38144 数据字节，SHA256 `2ca9010d...`）校验通过并同步更新 `SHA256SUMS.txt`、共享记忆与 Obsidian。待用户烧录实测真实电缆 TDC 往返时间。

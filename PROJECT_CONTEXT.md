@@ -1,8 +1,8 @@
 # 项目背景与技术上下文
 
-## 2026-12-14 当前构建：STM32 双管脚同步连续 400 ns 发波版（`COAX_TIM5_BENCH=1`，取消发波处 FPGA SPI4）
+## 2026-12-14 当前构建：STM32 双管脚同步单次 400 ns 发波 + TDC 时间间隔串口回传版（`COAX_TIM5_BENCH=1`，取消发波处 FPGA SPI4）
 
-- **用户最新路线（D19）**：后续计划改由 STM32 发脉冲、取消发波处与 FPGA 的 SPI4 通信；当前固件（`STM32/Output/CoaxCable_HMI_Link.hex`，`COAX_TIM5_BENCH=1`）已按用户要求参照 `FPGA单脉冲`（`5410160` / `7bc4cca`）改为：**上电两脚保持低电平 `0 V`，收到电脑串口 `USART1`（`115200 8N1`）指令（`1` / `START` / `ON`）后，`P1-31 (PH10 / TIM5_CH1)` 与 `P1-32 (PH11 / TIM5_CH2)` 0 相位差同时连续向外发送脉宽 `400.00 ns`（`96 ticks`）、默认周期 `1.000 ms`（`1 kHz`）的正脉冲**，收到 `0` / `STOP` / `OFF` 无毛刺停回低电平，供示波器观测脉冲波形受同轴电缆影响后的反射台阶形态。本模式不初始化、不轮询 `FPGA SPI4`，未修改 `FPGA/` 目录。
+- **用户最新路线（D19 第二步）**：15:02 在示波器实测确认连续 `400 ns` 脉冲在同轴电缆上的开路 TDR 反射台阶（约 `95～100 ns`）后，当前固件（`STM32/Output/CoaxCable_HMI_Link.hex`，SHA256 `2ca9010d...`，`COAX_TIM5_BENCH=1`）已升级为：**上电执行 `TDC-GP22 SPI2` 自检并将两输出脚保持 `0 V`；每次收到电脑串口 `USART1`（`115200 8N1`）指令（如 `1` 或 `MEAS`），自动布防 `TDC-GP22`，由 `P1-31 (PH10 -> STA)` 与 `P1-32 (PH11 -> 电缆+比较器 -> SP1)` 0 相位差同时只发出 1 个 `400.00 ns`（`96 ticks`）正脉冲并立即归零，随后经 `SPI2` 读回 TDC 测得的时间间隔 `dt`（`ns` 与 `ps`）直接打印回电脑串口**（亦支持 `1 10` 多次单脉冲统计、`EDGE RISE/FALL`、`RANGE 1000/2000` 及 `CONT ON/OFF` 示波器调阈值辅助）。本模式不初始化、不轮询 `FPGA SPI4`，未修改 `FPGA/` 目录。
 
 ## 2026-12-14 正式实测版基线（`COAX_TIM5_BENCH=0`）
 
@@ -90,7 +90,7 @@
 | 电脑日志 | USART1 PA9/PA10，板载 CH340X，115200 8N1 |
 | ST-Link | SWDIO→PA13、SWCLK→PA14、GND→GND；VTref/电源按手头探针定义核对 |
 | H743↔TDC-GP22（D14 已定引脚） | SPI2（AF5，Mode 1 CPOL=0/CPHA=1，~1.875 MHz），Header P1-34～P1-40：`PB12` SSN、`PB13` SCK、`PB14` MISO(SO)、`PB15` MOSI(SI)、`PD11` INTN、`PD12` RSTN、`PD13` EN_START；严格 3.3 V 共地（驱动已实现） |
-| H743 双管脚同步连续 400 ns 脉冲（2026-12-14 D19 当前激活） | `TIM5`（240 MHz，PWM Mode 2，`CCR1 == CCR2` 零相位差）：Header `P1-31` `PH10`（`TIM5_CH1`）与 `P1-32` `PH11`（`TIM5_CH2`）同步输出 `400.00 ns`（`96 ticks`）、默认 `1 kHz`（`1.000 ms`）连续正脉冲，由 `USART1` 指令 `1/START/ON` 与 `0/STOP/OFF` 启停（空闲低电平，无毛刺停波） |
+| H743 双管脚同步单次 400 ns 脉冲 + TDC 读回（2026-12-14 D19 当前激活） | `TIM5`（240 MHz，One-Pulse + PWM Mode 2，`CCR1 == CCR2 == 24` 零相位差）：`P1-31` `PH10`（`-> STA`）与 `P1-32` `PH11`（`-> 电缆/比较器 -> SP1`）收到 `USART1` 指令 `1`/`MEAS` 后同时只发 **1 个** `400.00 ns`（`96 ticks`）脉冲并经 `SPI2` 读回 TDC 时间间隔回传串口 |
 | 板载 EEPROM（BL24C16F） | `PH4`（I2C2_SCL，P1-14）、`PH5`（I2C2_SDA，P1-15），板载 4.7 kΩ 上拉（原理图已核实，尚未编码） |
 | MCU↔FPGA | 尚未与队友约定帧格式；H743 侧预留空闲 `PB10/PB11`（USART3，P1-25/26）作为独立 UART 候选，大量波形再评估 SPI |
 
