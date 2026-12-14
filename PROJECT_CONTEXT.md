@@ -1,6 +1,10 @@
 # 项目背景与技术上下文
 
-## 2026-12-14 正式实测版
+## 2026-12-14 当前构建：STM32 双管脚同步连续 400 ns 发波版（`COAX_TIM5_BENCH=1`，取消发波处 FPGA SPI4）
+
+- **用户最新路线（D19）**：后续计划改由 STM32 发脉冲、取消发波处与 FPGA 的 SPI4 通信；当前固件（`STM32/Output/CoaxCable_HMI_Link.hex`，`COAX_TIM5_BENCH=1`）已按用户要求参照 `FPGA单脉冲`（`5410160` / `7bc4cca`）改为：**上电两脚保持低电平 `0 V`，收到电脑串口 `USART1`（`115200 8N1`）指令（`1` / `START` / `ON`）后，`P1-31 (PH10 / TIM5_CH1)` 与 `P1-32 (PH11 / TIM5_CH2)` 0 相位差同时连续向外发送脉宽 `400.00 ns`（`96 ticks`）、默认周期 `1.000 ms`（`1 kHz`）的正脉冲**，收到 `0` / `STOP` / `OFF` 无毛刺停回低电平，供示波器观测脉冲波形受同轴电缆影响后的反射台阶形态。本模式不初始化、不轮询 `FPGA SPI4`，未修改 `FPGA/` 目录。
+
+## 2026-12-14 正式实测版基线（`COAX_TIM5_BENCH=0`）
 
 配套文件为 `screen/CoaxCable.HMI`、`screen/CoaxCable.tft` 和 `STM32/Output/CoaxCable_HMI_Link.hex`。取消预设结果和人工场景选择。只有 FPGA SPI4 和 GP22 SPI2 测量链通过检查并取得有效时间，才显示长度。默认波速 2.00×10⁸ m/s，系统延时按零处理，未校准长度仅为估算。负载识别、开路电容、校准尚无正式后端，保留空值与未就绪提示。
 
@@ -86,7 +90,7 @@
 | 电脑日志 | USART1 PA9/PA10，板载 CH340X，115200 8N1 |
 | ST-Link | SWDIO→PA13、SWCLK→PA14、GND→GND；VTref/电源按手头探针定义核对 |
 | H743↔TDC-GP22（D14 已定引脚） | SPI2（AF5，Mode 1 CPOL=0/CPHA=1，~1.875 MHz），Header P1-34～P1-40：`PB12` SSN、`PB13` SCK、`PB14` MISO(SO)、`PB15` MOSI(SI)、`PD11` INTN、`PD12` RSTN、`PD13` EN_START；严格 3.3 V 共地（驱动已实现） |
-| H743→TDC-GP22 双管脚脉冲自测（2026-12-14 新增） | `TIM5`（240 MHz，单脉冲 PWM Mode 2，步进 4.17 ns）：Header P1-31 `PH10`（`TIM5_CH1`）→ `STA(START)`、P1-32 `PH11`（`TIM5_CH2`）→ `SP1(STOP1)`；通过 `USART1` 发送间隔时间指令触发并回传 TDC 测时结果 |
+| H743 双管脚同步连续 400 ns 脉冲（2026-12-14 D19 当前激活） | `TIM5`（240 MHz，PWM Mode 2，`CCR1 == CCR2` 零相位差）：Header `P1-31` `PH10`（`TIM5_CH1`）与 `P1-32` `PH11`（`TIM5_CH2`）同步输出 `400.00 ns`（`96 ticks`）、默认 `1 kHz`（`1.000 ms`）连续正脉冲，由 `USART1` 指令 `1/START/ON` 与 `0/STOP/OFF` 启停（空闲低电平，无毛刺停波） |
 | 板载 EEPROM（BL24C16F） | `PH4`（I2C2_SCL，P1-14）、`PH5`（I2C2_SDA，P1-15），板载 4.7 kΩ 上拉（原理图已核实，尚未编码） |
 | MCU↔FPGA | 尚未与队友约定帧格式；H743 侧预留空闲 `PB10/PB11`（USART3，P1-25/26）作为独立 UART 候选，大量波形再评估 SPI |
 

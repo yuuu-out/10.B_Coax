@@ -5,13 +5,8 @@
 #include "./SYSTEM/usart/usart.h"
 #include "./BSP/LED/led.h"
 #include "hmi_app.h"
-#include "tdc_gp22_port.h"
 #include "tdc_pulse_port.h"
-
 #include "cable_meter.h"
-#if COAX_TIM5_BENCH
-static TdcGp22 g_tdc;
-#endif
 
 int main(void)
 {
@@ -23,28 +18,12 @@ int main(void)
     led_init();
     LED0(1);
     LED1(1);
-    usart_init(115200); /* Board COM: optional debug, independent of screen. */
+    usart_init(115200); /* Board COM: PC command & debug channel (USART1). */
 #if COAX_TIM5_BENCH
-    /* Bench only: disconnect the FPGA outputs and analog front end first. */
-    {
-        int tdc_rc;
-        uint8_t reg1_hi = 0U;
-        uint16_t tdc_stat = 0U;
-
-        printf("\r\nCoaxCable TIM5 BENCH | P1-31(PH10)->STA, P1-32(PH11)->SP1 | USART1 115200\r\n");
-        tdc_rc = tdc_gp22_port_init(&g_tdc, NULL);
-        (void)tdc_gp22_read_reg1_hi(&g_tdc, &reg1_hi);
-        if (tdc_rc == TDC_GP22_OK) {
-            (void)tdc_gp22_read_stat(&g_tdc, &tdc_stat);
-            printf("TDC-GP22 SPI2 self-test PASS (0x81/0xB5 OK, reg1_hi=0x%02X, stat=0x%04X)\r\n",
-                   (unsigned)reg1_hi, (unsigned)tdc_stat);
-        } else {
-            printf("TDC-GP22 SPI2 init FAIL rc=%d reg1_hi=0x%02X (check 3.3V/GND & P1-34..40)\r\n",
-                   tdc_rc, (unsigned)reg1_hi);
-        }
-        (void)tdc_pulse_port_init(&g_tdc);
-        while (1) tdc_pulse_port_task();
-    }
+    /* STM32 synchronous dual-pin continuous 400 ns pulse generator (no FPGA SPI4). */
+    printf("\r\nCoaxCable STM32 SYNC PULSE | P1-31(PH10) & P1-32(PH11) 400ns 1kHz | USART1 115200\r\n");
+    (void)tdc_pulse_port_init();
+    while (1) tdc_pulse_port_task();
 #else
     printf("\r\nCoaxCable REAL | FPGA SPI4 + GP22 SPI2 | USART2 115200\r\n");
     meter_init();
