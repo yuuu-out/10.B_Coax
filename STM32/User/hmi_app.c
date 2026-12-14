@@ -69,8 +69,8 @@ static int screen_cmd(const char *s)
     static const uint8_t end[3] = {0xff, 0xff, 0xff};
     uint16_t n = 0;
     while (s[n]) ++n;
-    if (HAL_UART_Transmit(&screen_uart, (uint8_t *)s, n, 20) != HAL_OK) return 0;
-    return HAL_UART_Transmit(&screen_uart, (uint8_t *)end, 3, 20) == HAL_OK;
+    if (HAL_UART_Transmit(&screen_uart, (uint8_t *)s, n, 50) != HAL_OK) return 0;
+    return HAL_UART_Transmit(&screen_uart, (uint8_t *)end, 3, 50) == HAL_OK;
 }
 #include "hmi_text.h"
 static int set_text(const char *id, const char *value)
@@ -147,6 +147,7 @@ void hmi_app_uart_error(UART_HandleTypeDef *uart)
 {
     if (uart->Instance == USART2) { ++uart_errors; need_rearm = 1; }
 }
+void hmi_app_mark_dirty(void) { dirty = 1; }
 void HAL_UART_ErrorCallback(UART_HandleTypeDef *uart) { hmi_app_uart_error(uart); }
 void hmi_app_task(void)
 {
@@ -156,14 +157,14 @@ void hmi_app_task(void)
         HAL_NVIC_DisableIRQ(USART2_IRQn);
         HAL_UART_AbortReceive(&screen_uart);
         __HAL_UART_CLEAR_OREFLAG(&screen_uart);
-        packet_used = 0;
-        pressed_key = -1;
-        rx_tail = rx_head;
+        if (rx_desync) {
+            packet_used = 0;
+            pressed_key = -1;
+            rx_tail = rx_head;
+        }
         rx_desync = need_rearm = 0;
         if (HAL_UART_Receive_IT(&screen_uart,&rx_byte,1) != HAL_OK) need_rearm = 1;
         HAL_NVIC_EnableIRQ(USART2_IRQn);
-        meter_abort();
-        dirty = 1;
     }
     while (rx_tail != rx_head) {
         b = rx_queue[rx_tail]; rx_tail = (rx_tail + 1U) & RX_MASK; parse_byte(b,now);
@@ -171,7 +172,6 @@ void hmi_app_task(void)
     if (meter.state == M_BUSY && dirty) {
         busy_since = now;
         dirty = !render();
-        if (dirty) meter_abort();
         last_refresh = now;
     }
     {

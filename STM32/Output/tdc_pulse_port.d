@@ -4,9 +4,12 @@
 ..\..\output\tdc_pulse_port.o: ..\..\User\tdc_gp22.h
 ..\..\output\tdc_pulse_port.o: ..\..\User\tdc_pulse_test.h
 ..\..\output\tdc_pulse_port.o: ..\..\User\tdc_gp22_port.h
-..\..\output\tdc_pulse_port.o: ..\..\Drivers\./SYSTEM/usart/usart.h
-..\..\output\tdc_pulse_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
-..\..\output\tdc_pulse_port.o: ..\..\Drivers\./SYSTEM/sys/sys.h
+..\..\output\tdc_pulse_port.o: ..\..\User\cable_meter.h
+..\..\output\tdc_pulse_port.o: ..\..\User\hmi_app.h
+..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h
+..\..\output\tdc_pulse_port.o: ..\..\User\stm32h7xx_hal_conf.h
+..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h
+..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_def.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\stm32h7xx.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\stm32h743xx.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\CMSIS\Include\core_cm7.h
@@ -17,10 +20,6 @@
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\CMSIS\Include\cachel1_armv7.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\system_stm32h7xx.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h
-..\..\output\tdc_pulse_port.o: ..\..\User\stm32h7xx_hal_conf.h
-..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h
-..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_def.h
-..\..\output\tdc_pulse_port.o: ..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\stm32h7xx.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\Legacy/stm32_hal_legacy.h
 ..\..\output\tdc_pulse_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stddef.h
 ..\..\output\tdc_pulse_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\math.h
@@ -105,4 +104,7 @@
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_ll_usb.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_pcd_ex.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
+..\..\output\tdc_pulse_port.o: ..\..\Drivers\./SYSTEM/usart/usart.h
+..\..\output\tdc_pulse_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
+..\..\output\tdc_pulse_port.o: ..\..\Drivers\./SYSTEM/sys/sys.h
 ..\..\output\tdc_pulse_port.o: ..\..\Drivers\CMSIS\Include\core_cm7.h

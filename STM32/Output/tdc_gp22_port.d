@@ -100,3 +100,4 @@
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_ll_usb.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_pcd_ex.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
+..\..\output\tdc_gp22_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\string.h

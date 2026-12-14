@@ -10,6 +10,8 @@
 #include "tdc_pulse_port.h"
 #include "tdc_pulse_test.h"
 #include "tdc_gp22_port.h"
+#include "cable_meter.h"
+#include "hmi_app.h"
 #include "./SYSTEM/usart/usart.h"
 #include "stm32h7xx_hal.h"
 #include <stdio.h>
@@ -18,6 +20,7 @@
 #define CMD_RX_Q_MASK   (CMD_RX_Q_SIZE - 1U)
 
 static TIM_HandleTypeDef g_pulse_tim;
+static uint8_t g_tim5_hw_ready;
 static TdcGp22 *g_tdc_dev;
 static TdcCmdLine g_cmd_line;
 static TdcSyncCtrl g_sync_ctrl;
@@ -49,7 +52,7 @@ static int port_reinit_tdc(void *ctx, TdcGp22 *dev)
 {
     int rc;
     (void)ctx;
-    rc = tdc_gp22_port_init(dev, NULL);
+    rc = tdc_gp22_port_configure(dev, NULL);
     if (dev && dev->bus.set_en_start) {
         dev->bus.set_en_start(dev->bus.ctx, 0U);
     }
@@ -158,6 +161,12 @@ static int port_tim5_init(const TdcOneShotPlan *init_plan)
     if (!init_plan) {
         return -1;
     }
+    if (g_tim5_hw_ready) {
+        TDC_PULSE_TIM_INSTANCE->CR1 &= ~(TIM_CR1_CEN | TIM_CR1_OPM);
+        TDC_PULSE_TIM_INSTANCE->CNT = 0UL;
+        TDC_PULSE_TIM_INSTANCE->SR = 0UL;
+        return 0;
+    }
 
     __HAL_RCC_GPIOH_CLK_ENABLE();
     __HAL_RCC_TIM5_CLK_ENABLE();
@@ -201,7 +210,51 @@ static int port_tim5_init(const TdcOneShotPlan *init_plan)
     gpio.Alternate = GPIO_AF2_TIM5;
     HAL_GPIO_Init(GPIOH, &gpio);
 
+    g_tim5_hw_ready = 1U;
     return 0;
+}
+
+int tdc_pulse_hw_init(void)
+{
+    TdcOneShotPlan plan;
+    if (tdc_sync_calc_one_shot_plan(TDC_SYNC_DEFAULT_WIDTH_PS, TDC_PULSE_TIM_HZ, &plan) != TDC_GP22_OK) {
+        return -1;
+    }
+    return port_tim5_init(&plan);
+}
+
+int tdc_pulse_hw_fire_one(void)
+{
+    TdcOneShotPlan plan;
+    if (g_sync_ctrl.cont_running) {
+        (void)port_stop_continuous(NULL);
+        g_sync_ctrl.cont_running = 0U;
+        port_delay_us(NULL, 1000U);
+    }
+    if (g_sync_ctrl.tim_hz != 0UL && g_sync_ctrl.shot_plan.width_ticks > 0UL) {
+        return port_fire_single(NULL, &g_sync_ctrl.shot_plan);
+    }
+    plan.req_width_ps = TDC_SYNC_DEFAULT_WIDTH_PS;
+    plan.actual_width_ps = TDC_SYNC_DEFAULT_WIDTH_PS;
+    plan.width_ticks = 96UL; /* Exact 400.00 ns @ 240 MHz */
+    plan.ccr1 = TDC_SYNC_LEAD_TICKS;
+    plan.ccr2 = TDC_SYNC_LEAD_TICKS;
+    plan.arr = TDC_SYNC_LEAD_TICKS + 96UL - 1UL;
+    return port_fire_single(NULL, &plan);
+}
+
+void tdc_pulse_hw_stop(void)
+{
+    g_sync_ctrl.cont_running = 0U;
+    TDC_PULSE_TIM_INSTANCE->CR1 &= ~(TIM_CR1_CEN | TIM_CR1_OPM);
+    TDC_PULSE_TIM_INSTANCE->CNT = 0UL;
+    TDC_PULSE_TIM_INSTANCE->SR = 0UL;
+    __DSB();
+}
+
+void tdc_pulse_hw_delay_us(uint32_t us)
+{
+    port_delay_us(NULL, us);
 }
 
 static void format_ps_as_ns(int64_t ps, char *buf)
@@ -251,6 +304,7 @@ static void print_status_line(const char *tag)
 
 static void run_and_print_self_test(void)
 {
+    TdcGp22Config cfg;
     int rc;
     uint8_t reg1_hi = 0U;
     uint16_t stat = 0U;
@@ -262,13 +316,22 @@ static void run_and_print_self_test(void)
         (void)port_stop_continuous(NULL);
         g_sync_ctrl.cont_running = 0U;
     }
-    rc = port_reinit_tdc(NULL, g_tdc_dev);
+    tdc_gp22_config_default(&cfg);
+    cfg.neg_stop1 = g_sync_ctrl.neg_stop1 ? 1U : 0U;
+    cfg.div_clkhs = (g_sync_ctrl.div_clkhs == 2U) ? 2U : 1U;
+
+    rc = tdc_gp22_port_init(g_tdc_dev, &cfg);
     (void)tdc_gp22_read_reg1_hi(g_tdc_dev, &reg1_hi);
     if (rc == TDC_GP22_OK) {
         (void)tdc_gp22_read_stat(g_tdc_dev, &stat);
+        if (g_tdc_dev->bus.set_en_start) {
+            g_tdc_dev->bus.set_en_start(g_tdc_dev->bus.ctx, 0U);
+        }
         printf("[TDC-1SHOT] SELF PASS (0x81/0xB5 OK, reg1_hi=0x%02X, stat=0x%04X)\r\n",
                (unsigned)reg1_hi, (unsigned)stat);
     } else {
+        /* Keep GP22 registers configured so subsequent measurements are not blocked */
+        (void)tdc_gp22_port_configure(g_tdc_dev, &cfg);
         printf("[TDC-1SHOT] SELF FAIL rc=%d reg1_hi=0x%02X (check 3.3V/GND & P1-34..40 SPI2 wiring)\r\n",
                rc, (unsigned)reg1_hi);
     }
@@ -357,6 +420,9 @@ static void handle_command_line(const char *cmd_str)
             printf("[TDC-1SHOT] ERR setting \"%s\" failed (rc=%d)\r\n", cmd_str, rc);
             return;
         }
+        if (type == TDC_CMD_SET_SPEED || type == TDC_CMD_RESET) {
+            meter_set_speed(g_sync_ctrl.speed_m_s);
+        }
         if (type == TDC_CMD_STOP) {
             printf("[TDC-1SHOT] OFF | P1-31(PH10) & P1-32(PH11) parked LOW (0 V)\r\n");
         } else if (type == TDC_CMD_CONT_ON) {
@@ -418,6 +484,16 @@ static void handle_command_line(const char *cmd_str)
                avg_cm, avg_m,
                (long)stats.span_ps, span_cm);
     }
+
+    if (stats.ok_count > 0U && stats.avg_tof_ps > 0) {
+        meter_set_external_result((uint32_t)stats.avg_tof_ps, stats.avg_length_mm,
+                                  (unsigned)stats.ok_count, M_DONE);
+        hmi_app_mark_dirty();
+    } else {
+        meter_set_external_result(0U, 0U, 0U,
+                                  (stats.last_err_rc == TDC_GP22_ERR_TIMEOUT) ? M_TIMEOUT : M_NO_HIT);
+        hmi_app_mark_dirty();
+    }
 }
 
 int tdc_pulse_port_init(TdcGp22 *tdc_dev)
@@ -462,6 +538,11 @@ void tdc_pulse_port_task(void)
     }
     if (g_uart1_handle.RxState == HAL_UART_STATE_READY) {
         (void)HAL_UART_Receive_IT(&g_uart1_handle, (uint8_t *)g_rx_buffer, RXBUFFERSIZE);
+    }
+
+    /* Defer PC command execution while a 10-shot screen measurement is in flight */
+    if (meter.state == M_BUSY) {
+        return;
     }
 
     while (g_cmd_rx_tail != g_cmd_rx_head) {

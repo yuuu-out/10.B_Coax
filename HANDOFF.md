@@ -1,13 +1,15 @@
 # 当前状态与接手操作
 
-## 2026-12-14 当前构建模式：STM32 双管脚同步单发 400 ns 脉冲 + TDC 时间与长度串口回传版（`COAX_TIM5_BENCH=1`，已写入 10 m 实测波速 `1.9275×10⁸ m/s`）
+## 2026-12-14 当前正式构建：串口屏对接 STM32 10 次同步 400 ns 单脉冲均值测长版（`COAX_TIM5_BENCH=0`，D20 —— 待上板点击屏幕验收）
 
-- **最新实物里程碑（2026-12-14 16:01）**：用户在 **真实 H743 + 10 m 同轴电缆 + 模拟前端比较器 + `CJMCU-22`** 全物理链路上实测单脉冲 `1 10` 成功通过：**`10/10 ok`、`dt_avg = 103.76 ns (103,761 ps)`、`min = 103,683 ps`、`max = 103,836 ps`、峰峰抖动仅 `p2p = 153 ps`（折合仅 `1.5 cm` / `0.15%`）、`stat = 0x0009`**！
-- **当前交付状态（2026-12-14 16:18）**：按用户要求已将未校准（$t_0=0$）实测波速 **`192,750,648 m/s`（`~1.9275 × 10⁸ m/s`）** 及 **`TDC SP1 (STOP1)` 上电默认下降沿触发（`NEG_STOP1 = 1`，`STA` 保持上升沿触发）** 写入 `tdc_gp22_port.c`、`tdc_pulse_test.h/.c`、`tdc_pulse_port.c` 与 `cable_meter.c`，重新编译生成 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `39405ae3...`，`Code=36278 RO=2606 RW=88 ZI=7712`，2439 行 / 38972 数据字节）。GCC **280 项主机单测全部通过**，Keil **0 Error(s), 0 Warning(s)**，`SHA256SUMS.txt` 27 项全部匹配，`FPGA/` 与 `screen/` 零改动。上电复位后无需手发 `EDGE FALL`，直接发 `1` 即可测量。
-- **串口指令与返回（`USART1` / `COM7`，`115200 8N1`，文本模式）**：
-  - 发送 **`1`**（单测 1 次）：返回 `[TDC-1SHOT] OK | dt=103.76 ns (103761 ps) | len=1000.0 cm (10.000 m, est) | raw=... stat=0x0009`。
-  - 发送 **`1 10`**（连做 10 次单脉冲）：逐次输出并汇总 `[TDC-1SHOT] STAT (10/10 ok) | dt_avg=... | len_avg=1000.0 cm (10.000 m, est) | p2p=153 ps (1.5 cm)`。
-  - 辅助命令：`SPEED <m/s>`（如 `SPEED 200000000` 动态临时改波速）、`EDGE RISE/FALL`、`RANGE 1000/2000`、`CONT ON` / `0`、`SELF`、`RESET`、`STAT`、`HELP`。
+- **当前交付状态（2026-12-14 17:28 更新：串口屏 + 电脑串口指令双控版）**：在移除不必要自检拦截（`rc=-3`）与 `USART2` 噪声误报 `串口异常` 的基础上，已按用户要求**将电脑串口（`USART1`）发指令功能完整加回，与串口屏（`USART2`）同时可用**：
+  - **点串口屏「长度检测」**：自动执行 10 次双管脚同步 `400.00 ns` 单脉冲测量求平均值（默认 `SP1` 下降沿、波速 `192,750,648 m/s`），结果直接显示在串口屏上并在电脑串口打印明细与 `[MEAS] STAT` 汇总；
+  - **电脑串口发指令（`115200 8N1`）**：支持 `1`、`1 10`、`SELF`、`CONT ON` / `0`、`EDGE FALL/RISE`、`SPEED <m/s>`、`WIDTH <ns>`、`RANGE 1000/2000`、`STAT`、`RESET`、`HELP`；电脑发 `1` / `1 10` 测出的结果**同样自动同步刷新到串口屏**，修改 `SPEED` / `EDGE` 等参数对屏幕点击也实时生效。
+- **构建与校验结果**：生成 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `36de7dbb...`，`Code=40702 RO=3518 RW=148 ZI=8052`，2776 行 / 44368 数据字节），GCC **280 项主机单测全部通过**，Keil **0 Error(s), 0 Warning(s)**，9 控件 / 3 字库 / `1024x600` TFT / 27 项 `SHA256SUMS.txt` 整包校验全部通过，`FPGA/` 与 `screen/` 零改动。
+- **实物接线核对清单（全系统联调）**：
+  - **串口屏（`USART2`）**：屏 `RX` ← H743 `PA2`，屏 `TX` → H743 `PA3`，屏 `GND` ↔ H743 `GND` 共地（屏幕内需刷入 `screen/CoaxCable.tft`）。
+  - **脉冲与 TDC（`TIM5` + `SPI2`）**：`P1-31 (PH10)` → `CJMCU-22 STA`；`P1-32 (PH11)` → 前端电路 + 同轴电缆 + 比较器 → `CJMCU-22 SP1`；`P1-34..40` + `3.3V/GND` → `CJMCU-22 SPI2/INT/RTN/DIS`。
+  - **电脑调试与指令串口（`USART1` / `COM7`，`115200 8N1`）**：既接收 `1`、`1 10`、`SELF`、`CONT ON/OFF`、`EDGE`、`SPEED`、`HELP` 等指令，也实时打印点屏幕或发指令的所有测量日志。
 
 ## 2026-12-14 正式实测版（当前源码基线，正式模式开关 `COAX_TIM5_BENCH=0`）
 
@@ -304,3 +306,48 @@ Set-Location -LiteralPath 'E:\task\10.B_Coax\STM32'
 - 改动文件：`STM32/User/tdc_gp22_port.c`（`cfg == NULL` 板级初始化默认置 `board_cfg.neg_stop1 = 1U`，使单脉冲台架与正式 `cable_meter` 均默认 `STA` 上升沿 + `SP1` 下降沿）、`STM32/User/tdc_pulse_test.h/.c`（`TDC_SYNC_DEFAULT_NEG_STOP1 = 1U`，上电与 `RESET` 默认 `FALL`，仍支持 `EDGE RISE/FALL` 动态切换）、`STM32/User/tdc_pulse_port.c`、`STM32/Tests/test_tdc_pulse_test.c`（121 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、共享记忆与 Obsidian。
 - 验证结果：GCC C99 **280 项主机测试全部通过**；Keil ARMCC V5.06 **`0 Error(s), 0 Warning(s)`**（`Code=36278 RO=2606 RW=88 ZI=7712`）；新 HEX（2439 行 / 38972 数据字节，SHA256 `39405ae3...`）校验 0 错误，`SHA256SUMS.txt` 27 项全匹配，`FPGA/` 与 `screen/` 零改动。
 - Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 16:19）。
+
+### 2026-12-14 16:33～16:37｜Google Antigravity｜对接串口屏「长度检测」执行 10 次单脉冲平均测长并保留电脑串口测量日志（D20）
+
+- 用户任务：“现在改为跟串口屏对接，去掉电脑指令，但是对电脑返回测量串口信息，串口屏点击长度测量后完成这一版本里面的 1 10 对应的指令（测量十次求平均值），结果打印到串口屏上面”。
+- 改动文件：
+  - `STM32/User/tdc_pulse_port.h`、`STM32/User/tdc_pulse_port.c`：导出正式硬件单脉冲原语 `tdc_pulse_hw_init` / `tdc_pulse_hw_fire_one` / `tdc_pulse_hw_stop` / `tdc_pulse_hw_delay_us`（`TIM5` 240 MHz One-Pulse + PWM Mode 2，`P1-31` 与 `P1-32` 零相位差同步发出 `400.00 ns` 单脉冲后归零）。
+  - `STM32/User/cable_meter.c`：移除 `FPGA SPI4` 调用，改为响应串口屏「长度检测」非阻塞执行 10 次同步 `400.00 ns` 单脉冲测时（间隔 `1 ms`，默认 `SP1` 下降沿 `NEG_STOP1=1`，至少 5 次有效时求算术平均值，按 `SPEED_M_S = 192750648UL` 换算 `length_mm`），更新 `meter` 供 `hmi_app.c` 刷新屏幕 `tLen`/`tTime`/`tCount`/`tState`/`tMsg`，并在完成时通过 `USART1` 向电脑完整打印 `#1/10..#10/10` 逐发结果与 `[MEAS] STAT` 汇总。
+  - `STM32/User/main.c`、`STM32/Projects/MDK-ARM/STM32H743.uvprojx`：移除 `,COAX_TIM5_BENCH=1`（关闭 `USART1` 电脑指令接收，启动正式 `CoaxCable REAL` 串口屏主循环）。
+  - `STM32/Tests/test_hmi_app.c`（29 项屏幕+10 发均值采集单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、`STM32/README.md`、`STM32/VALIDATION.md`、共享记忆与 Obsidian。未改动 `FPGA/` 与 `screen/*.HMI/.tft`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**278 项主机测试全部通过**（29 屏幕与 10 发均值采集 + 50 SPI4 协议库 + 78 GP22 + 121 同步单脉冲与长度换算）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=32562 RO-data=2266 RW-data=128 ZI-data=8048`。
+  3. 整包发布校验：9 个屏幕文本控件、`1024x600` `screen/CoaxCable.tft`（`6,828,680` 字节）、HEX（2188 行 / 34956 数据字节，SHA256 `b54d5eb9...`，含 `CoaxCable REAL` 且无 `SIMULATION`/`TDC-TEST`/`FPGA SPI4`）及 `SHA256SUMS.txt` 27 项全部通过，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：2026-12-14 17:08 用户上板点击串口屏「长度检测」，证实串口屏触摸接收正常，但每次点击均被 `begin()` 重复调用的 `tdc_gp22_port_init()` 内 `0x81/0xB5` 自检拦截（`[MEAS] TDC-GP22 SPI2 init failed rc=-3`、`state=4`），未发出脉冲。转入下一节按用户要求删除不必要的自检拦截与屏幕串口误报错。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 16:37）。
+
+### 2026-12-14 17:10～17:14｜Google Antigravity｜移除点击测长重复自检拦截（`rc=-3`）与屏幕串口噪声误报错
+
+- 用户反馈与任务：17:08 用户上板点击串口屏「长度检测」，证实**串口屏 `USART2` 触摸触发链路工作正常**，但每次点击在 `begin()` 重复调用 `tdc_gp22_port_init()` 时被 `0x81/0xB5` 自检拦截（`[MEAS] TDC-GP22 SPI2 init failed rc=-3` / `FAIL state=4`），要求“把一些不必要的报错删掉”。
+- 改动文件：
+  - `STM32/User/tdc_gp22_port.h`、`STM32/User/tdc_gp22_port.c`：`port_hw_init()` 增加单次初始化保护（避免重复重配 `GPIOB` 导致 `SCK` 浮空毛刺），新增无 `0x55/0xAA` 自检阻塞的 `tdc_gp22_port_configure()` 直接写入 `REG0..6`（`SP1` 默认下降沿）。
+  - `STM32/User/cable_meter.c`：上电配置一次 `TDC-GP22`；点击「长度检测」时不再重复硬复位晶振或跑 `self_test` 拦截（仅直接刷新 `REG0` 后发出全部 10 次 `400.00 ns` 同步单脉冲，与 `1 10` 完全一致），将 `MIN_VALID_SHOTS` 设为 `1U`（`≥1/10` 有效即算均值显示），去掉逐发 `FAIL` 刷屏（`0/10` 时仅输出 1 行含 `reg1=0x..` 的简洁提示）。
+  - `STM32/User/hmi_app.c`：`USART2` 错误恢复静默重装接收，不再调用 `meter_abort()` 中断测量或刷出 `串口异常`；屏幕指令发送超时放宽至 `50 ms`。
+  - `STM32/Tests/test_hmi_app.c`（27 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、`STM32/VALIDATION.md`、共享记忆与 Obsidian。未改动 `FPGA/` 与 `screen/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**276 项主机测试全部通过**（27 屏幕与 10 发均值采集 + 50 SPI4 + 78 GP22 + 121 同步单脉冲与长度换算）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=31754 RO-data=1986 RW-data=128 ZI-data=8048`。
+  3. 整包校验：HEX（2120 行 / 33868 数据字节，SHA256 `f07a1eb7...`）、9 个屏幕控件、`1024x600` TFT、`SHA256SUMS.txt` 27 项全部通过，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：待用户烧录新 `CoaxCable_HMI_Link.hex`（并检查 `CJMCU-22` 排线稳固）再次点击串口屏「长度检测」核对屏幕长度读数与电脑串口输出。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 17:14）。
+
+### 2026-12-14 17:26～17:29｜Google Antigravity｜恢复电脑串口（`USART1`）发指令功能并与串口屏（`USART2`）双端同时可用
+
+- 用户任务：“把电脑串口发指令的功能加回去”。
+- 改动文件：
+  - `STM32/Drivers/SYSTEM/usart/usart.c`：取消 `#if COAX_TIM5_BENCH` 门控，常态使能 `USART1` 命令字节入队。
+  - `STM32/User/main.c`：同时初始化并轮询 `hmi_app_task()` 与 `tdc_pulse_port_task()`，共享 `meter_get_tdc()`。
+  - `STM32/User/cable_meter.h/.c`、`STM32/User/hmi_app.h/.c`、`STM32/User/tdc_pulse_port.c`：统一共享 `TdcGp22` 实例、`TIM5` 单次初始化与波速参数；电脑端发送 `1` / `1 10` 完成测量后调用 `meter_set_external_result()` + `hmi_app_mark_dirty()` 同步刷新串口屏读数；电脑端发送 `SPEED` / `RESET` / `EDGE` / `WIDTH` / `RANGE` 对串口屏按键测量同步生效；`SELF` 自检若失败亦自动恢复 `tdc_gp22_port_configure()` 不阻塞后续测量；屏幕 10 连发期间暂缓弹出电脑指令防重入。
+  - `STM32/Tests/test_hmi_app.c`（31 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、`STM32/README.md`、`STM32/VALIDATION.md`、共享记忆与 Obsidian。未改动 `FPGA/` 与 `screen/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**280 项主机测试全部通过**（31 屏幕与双控联动 + 50 SPI4 + 78 GP22 + 121 同步单脉冲与长度换算）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=40702 RO-data=3518 RW-data=148 ZI-data=8052`。
+  3. 整包校验：HEX（2776 行 / 44368 数据字节，SHA256 `36de7dbb...`，同时包含 9 个屏幕控件与 `[TDC-1SHOT]` 电脑 CLI，且无 `SIMULATION`/`TDC-TEST`/`FPGA SPI4`）、`1024x600` TFT、`SHA256SUMS.txt` 27 项全部通过，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：待用户烧录新 `CoaxCable_HMI_Link.hex`，可同时使用电脑串口指令（如 `SELF`、`1 10`、`CONT ON`）与串口屏「长度检测」按钮进行联调测试。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 17:29）。

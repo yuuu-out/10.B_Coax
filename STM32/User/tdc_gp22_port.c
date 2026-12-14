@@ -4,8 +4,10 @@
  */
 #include "tdc_gp22_port.h"
 #include "stm32h7xx_hal.h"
+#include <string.h>
 
 static SPI_HandleTypeDef g_tdc_spi;
+static uint8_t g_spi_hw_ready;
 
 static void port_delay_us(void *ctx, uint32_t us)
 {
@@ -72,6 +74,13 @@ static int port_hw_init(void)
 {
     GPIO_InitTypeDef gpio = {0};
 
+    if (g_spi_hw_ready) {
+        HAL_GPIO_WritePin(TDC_GP22_SSN_PORT, TDC_GP22_SSN_PIN, GPIO_PIN_SET);
+        HAL_GPIO_WritePin(TDC_GP22_RSTN_PORT, TDC_GP22_RSTN_PIN, GPIO_PIN_SET);
+        HAL_GPIO_WritePin(TDC_GP22_EN_START_PORT, TDC_GP22_EN_START_PIN, GPIO_PIN_RESET);
+        return 0;
+    }
+
     __HAL_RCC_GPIOB_CLK_ENABLE();
     __HAL_RCC_GPIOD_CLK_ENABLE();
     __HAL_RCC_SPI2_CLK_ENABLE();
@@ -127,7 +136,29 @@ static int port_hw_init(void)
     g_tdc_spi.Init.FifoThreshold = SPI_FIFO_THRESHOLD_01DATA;
     g_tdc_spi.Init.MasterKeepIOState = SPI_MASTER_KEEP_IO_STATE_ENABLE;
 
-    return (HAL_SPI_Init(&g_tdc_spi) == HAL_OK) ? 0 : -1;
+    if (HAL_SPI_Init(&g_tdc_spi) != HAL_OK) {
+        return -1;
+    }
+    g_spi_hw_ready = 1U;
+    return 0;
+}
+
+static void fill_board_bus_and_cfg(TdcGp22Bus *bus, TdcGp22Config *board_cfg, const TdcGp22Config **cfg_ptr)
+{
+    if (!*cfg_ptr) {
+        tdc_gp22_config_default(board_cfg);
+        /* Hardware front-end comparator outputs a falling edge on reflection:
+         * keep START rising-edge (0) and default STOP1 to falling-edge (1). */
+        board_cfg->neg_stop1 = 1U;
+        *cfg_ptr = board_cfg;
+    }
+    bus->ctx = NULL;
+    bus->spi_frame = port_spi_frame;
+    bus->set_rstn = port_set_rstn;
+    bus->set_en_start = port_set_en_start;
+    bus->read_intn = port_read_intn;
+    bus->get_tick_ms = port_get_tick_ms;
+    bus->delay_us = port_delay_us;
 }
 
 int tdc_gp22_port_init(TdcGp22 *dev, const TdcGp22Config *cfg)
@@ -141,21 +172,49 @@ int tdc_gp22_port_init(TdcGp22 *dev, const TdcGp22Config *cfg)
     if (port_hw_init() != 0) {
         return TDC_GP22_ERR_SPI;
     }
+    fill_board_bus_and_cfg(&bus, &board_cfg, &cfg);
+    return tdc_gp22_init(dev, &bus, cfg);
+}
 
-    if (!cfg) {
-        tdc_gp22_config_default(&board_cfg);
-        /* Hardware front-end comparator outputs a falling edge on reflection:
-         * keep START rising-edge (0) and default STOP1 to falling-edge (1). */
-        board_cfg.neg_stop1 = 1U;
-        cfg = &board_cfg;
+int tdc_gp22_port_configure(TdcGp22 *dev, const TdcGp22Config *cfg)
+{
+    TdcGp22Bus bus;
+    TdcGp22Config board_cfg;
+    uint8_t por_tx = TDC_GP22_OP_POWER_ON_RESET;
+    uint8_t por_rx = 0U;
+    uint8_t i;
+    int rc;
+
+    if (!dev) {
+        return TDC_GP22_ERR_PARAM;
+    }
+    if (port_hw_init() != 0) {
+        return TDC_GP22_ERR_SPI;
+    }
+    fill_board_bus_and_cfg(&bus, &board_cfg, &cfg);
+
+    memset(dev, 0, sizeof(*dev));
+    dev->bus = bus;
+    dev->cfg = *cfg;
+    rc = tdc_gp22_build_regs(&dev->cfg, dev->regs);
+    if (rc != TDC_GP22_OK) {
+        return rc;
     }
 
-    bus.ctx = NULL;
-    bus.spi_frame = port_spi_frame;
-    bus.set_rstn = port_set_rstn;
-    bus.set_en_start = port_set_en_start;
-    bus.read_intn = port_read_intn;
-    bus.get_tick_ms = port_get_tick_ms;
-    bus.delay_us = port_delay_us;
-    return tdc_gp22_init(dev, &bus, cfg);
+    port_set_rstn(NULL, 0U);
+    port_delay_us(NULL, 5U);
+    port_set_rstn(NULL, 1U);
+    port_delay_us(NULL, 600U);
+
+    (void)port_spi_frame(NULL, &por_tx, &por_rx, 1U);
+    port_delay_us(NULL, 600U);
+
+    for (i = 0U; i < 7U; ++i) {
+        (void)tdc_gp22_write_reg(dev, i, dev->regs[i]);
+    }
+    port_delay_us(NULL, 5000U);
+    (void)tdc_gp22_arm(dev);
+    port_set_en_start(NULL, 0U);
+    dev->initialized = 1U;
+    return TDC_GP22_OK;
 }

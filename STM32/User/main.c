@@ -46,9 +46,13 @@ int main(void)
         while (1) tdc_pulse_port_task();
     }
 #else
-    printf("\r\nCoaxCable REAL | FPGA SPI4 + GP22 SPI2 | USART2 115200\r\n");
+    printf("\r\nCoaxCable REAL | Screen USART2 + PC Cmd/Log USART1 115200 | TIM5 400ns + GP22 SPI2 (SP1 FALL)\r\n");
     meter_init();
+    (void)tdc_pulse_port_init(meter_get_tdc());
     hmi_app_init();
-    while (1) hmi_app_task();
+    while (1) {
+        hmi_app_task();
+        tdc_pulse_port_task();
+    }
 #endif
 }

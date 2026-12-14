@@ -1,174 +1,298 @@
-/* Production length acquisition. No fallback data or local pulse source. */
+/* Production length acquisition via STM32 TIM5 synchronous single-pulse (400 ns)
+ * on P1-31(PH10)->STA & P1-32(PH11)->Cable/Comp->SP1 (default FALL) + TDC-GP22 SPI2.
+ * Fires 10 individual single pulses (1 ms apart, identical to `1 10` flow without
+ * redundant self-test or UART error aborts), averages valid round-trip times,
+ * updates screen reading, and reports measurement logs over USART1.
+ */
 #include "cable_meter.h"
 #include "tdc_gp22_port.h"
-#include "fpga_spi_port.h"
+#include "tdc_pulse_port.h"
 #include <stdio.h>
 #include <string.h>
 
-#define CAPACITY 64U
-#define MIN_SAMPLES 8U
-#define WINDOW_MS 1200U
-#define SPEED_M_S 192750648UL /* 1.9275e8 m/s from 10.00m @ 103.761ns, uncalibrated t0=0 */
-#define OFFSET_PS 0U
+#define SHOT_TOTAL      10U
+#define MIN_VALID_SHOTS 1U
+#define SHOT_GAP_MS     1U
+#define WINDOW_MS       1200U
+#define DEFAULT_SPEED_M_S 192750648UL /* 1.9275e8 m/s from 10.00m @ 103.761ns, uncal t0=0 */
+#define OFFSET_PS         0U
+#define MAX_VALID_PS      2000000L
+
+typedef struct {
+    int rc;
+    uint8_t valid;
+    TdcGp22Result hit;
+    uint32_t length_mm;
+} MeterShotLog;
+
 CableReading meter;
+
 static TdcGp22 tdc;
-static FpgaSpiLink fpga;
-static uint32_t samples[CAPACITY], start_ms, last_check;
-static unsigned rejected;
-static uint8_t running, stop_pending;
+static uint32_t g_speed_m_s = DEFAULT_SPEED_M_S;
+static MeterShotLog shots_log[SHOT_TOTAL];
+static uint64_t sum_ps;
+static uint32_t start_ms, last_shot_ms;
+static uint32_t min_ps, max_ps, min_mm, max_mm;
+static unsigned shot_idx, timeout_errs, hit_errs;
+static uint8_t tim_ready, running, first_shot;
 
 static void disable_start(void)
 {
-    if (tdc.bus.set_en_start) tdc.bus.set_en_start(tdc.bus.ctx, 0U);
+    if (tdc.bus.set_en_start) {
+        tdc.bus.set_en_start(tdc.bus.ctx, 0U);
+    }
 }
 
-static int confirmed(unsigned enable)
+static uint32_t ps_to_mm(uint32_t tof_ps)
 {
-    uint32_t ctrl, status;
-    return fpga_spi_check_link(&fpga, NULL) == 0 &&
-        fpga_spi_read_reg(&fpga, FPGA_SPI_REG_CTRL, &ctrl) == 0 &&
-        fpga_spi_read_reg(&fpga, FPGA_SPI_REG_STATUS, &status) == 0 &&
-        ctrl == enable && (status & 7U) == (1U | (enable << 1));
+    if (tof_ps <= OFFSET_PS) {
+        return 0U;
+    }
+    return (uint32_t)((((uint64_t)(tof_ps - OFFSET_PS)) * g_speed_m_s + 1000000000ULL) / 2000000000ULL);
 }
 
-static int switch_output(unsigned enable)
+static void print_batch_report(MeterState result)
 {
-    return fpga_spi_set_pulse(&fpga, (uint8_t)enable, 0, 0) == 0 && confirmed(enable);
+    unsigned i;
+
+    for (i = 0U; i < shot_idx; ++i) {
+        const MeterShotLog *s = &shots_log[i];
+        if (s->valid) {
+            unsigned long ps = (unsigned long)s->hit.tof_ps;
+            unsigned long centi_ns = (ps + 5UL) / 10UL;
+            unsigned long mm = (unsigned long)s->length_mm;
+            printf("[MEAS] #%u/%u OK | dt=%lu.%02lu ns (%lu ps) | len=%lu.%lu cm (%lu.%03lu m, est) | raw=0x%08lX stat=0x%04X\r\n",
+                   i + 1U, SHOT_TOTAL,
+                   centi_ns / 100UL, centi_ns % 100UL, ps,
+                   mm / 10UL, mm % 10UL, mm / 1000UL, mm % 1000UL,
+                   (unsigned long)s->hit.raw_res0, (unsigned)s->hit.status);
+        }
+    }
+
+    if (result == M_DONE) {
+        unsigned long avg_ps = (unsigned long)meter.time_ps;
+        unsigned long avg_cns = (avg_ps + 5UL) / 10UL;
+        unsigned long avg_mm = (unsigned long)meter.length_mm;
+        unsigned long p2p_ps = (unsigned long)(max_ps - min_ps);
+        unsigned long p2p_mm = (unsigned long)(max_mm - min_mm);
+        printf("[MEAS] STAT (%u/%u ok) | dt_avg=%lu.%02lu ns (%lu ps) | len_avg=%lu.%lu cm (%lu.%03lu m, est) | p2p=%lu ps (%lu.%lu cm)\r\n",
+               meter.count, SHOT_TOTAL,
+               avg_cns / 100UL, avg_cns % 100UL, avg_ps,
+               avg_mm / 10UL, avg_mm % 10UL, avg_mm / 1000UL, avg_mm % 1000UL,
+               p2p_ps, p2p_mm / 10UL, p2p_mm % 10UL);
+    } else {
+        uint8_t reg1_hi = 0U;
+        (void)tdc_gp22_read_reg1_hi(&tdc, &reg1_hi);
+        printf("[MEAS] No valid echo (0/%u, intn_wait=%u, no_stop1=%u, reg1=0x%02X)\r\n",
+               SHOT_TOTAL, timeout_errs, hit_errs, (unsigned)reg1_hi);
+    }
 }
 
 static void finish(MeterState result)
 {
-    unsigned i, cut = meter.count / 4U;
-    uint32_t sum = 0U;
-    if (running) stop_pending = !switch_output(0);
-    running = 0;
+    tdc_pulse_hw_stop();
     disable_start();
-    if (stop_pending) result = M_STOP_UNKNOWN;
-    if (result == M_DONE) {
-        for (i = cut; i < meter.count - cut; ++i) sum += samples[i];
-        meter.time_ps = sum / (meter.count - 2U * cut);
-        /* Round trip: millimetres = ps * (m/s) / (2 * 10^9). */
-        meter.length_mm = (uint32_t)(((uint64_t)(meter.time_ps - OFFSET_PS) *
-                            SPEED_M_S + 1000000000ULL) / 2000000000ULL);
+    running = 0U;
+
+    if (result == M_DONE && meter.count > 0U) {
+        meter.time_ps = (uint32_t)((sum_ps + (uint64_t)(meter.count / 2U)) / (uint64_t)meter.count);
+        meter.length_mm = ps_to_mm(meter.time_ps);
+    } else {
+        meter.time_ps = 0U;
+        meter.length_mm = 0U;
     }
+
     meter.state = result;
-    printf("[MEAS] state=%d valid=%u rejected=%u ps=%lu mm=%lu stop_pending=%u\r\n",
-           (int)result, meter.count, rejected, (unsigned long)meter.time_ps,
-           (unsigned long)meter.length_mm, (unsigned)stop_pending);
+    print_batch_report(result);
 }
 
 void meter_init(void)
 {
-    int rc;
+    uint8_t reg1_hi = 0U;
+
     memset(&meter, 0, sizeof(meter));
-    running = stop_pending = 0U;
-    rc = fpga_spi_port_init(&fpga);
-    if (!rc && !fpga_spi_check_link(&fpga, NULL)) {
-        stop_pending = !switch_output(0);
-        rc = fpga_spi_self_test(&fpga, NULL, NULL);
-    } else rc = -1;
-    printf("FPGA SPI4 self-test %s\r\n", !rc && !stop_pending ? "PASS" : "FAIL");
-    rc = tdc_gp22_port_init(&tdc, NULL);
+    g_speed_m_s = DEFAULT_SPEED_M_S;
+    running = 0U;
+    shot_idx = 0U;
+
+    (void)tdc_gp22_port_configure(&tdc, NULL);
+    (void)tdc_gp22_read_reg1_hi(&tdc, &reg1_hi);
     disable_start();
-    printf("TDC-GP22 SPI2 init rc=%d\r\n", rc);
-    if (stop_pending) meter.state = M_STOP_UNKNOWN;
+
+    tim_ready = (tdc_pulse_hw_init() == 0) ? 1U : 0U;
+    printf("[MEAS] Ready: click screen [Length] or send PC cmd (1 / 1 10 / HELP) | vp=%lu m/s, SP1=FALL, reg1=0x%02X\r\n",
+           (unsigned long)g_speed_m_s, (unsigned)reg1_hi);
+}
+
+TdcGp22 *meter_get_tdc(void)
+{
+    return &tdc;
+}
+
+void meter_set_speed(uint32_t speed_m_s)
+{
+    if (speed_m_s >= 10000000UL && speed_m_s <= 300000000UL) {
+        g_speed_m_s = speed_m_s;
+    }
+}
+
+void meter_set_external_result(uint32_t time_ps, uint32_t length_mm, unsigned count, MeterState state)
+{
+    if (meter.state == M_BUSY) {
+        return;
+    }
+    if (state == M_DONE && count > 0U && time_ps > 0U) {
+        meter.time_ps = time_ps;
+        meter.length_mm = length_mm;
+        meter.count = count;
+        meter.state = M_DONE;
+    } else {
+        meter.time_ps = 0U;
+        meter.length_mm = 0U;
+        meter.count = 0U;
+        meter.state = state;
+    }
 }
 
 void meter_key(int key)
 {
-    if (meter.state == M_BUSY || stop_pending) return;
+    if (meter.state == M_BUSY) {
+        return;
+    }
     if (key == 0) {
         memset(&meter, 0, sizeof(meter));
-        rejected = 0;
+        running = 0U;
+        shot_idx = 0U;
         meter.state = M_BUSY;
     } else if (key == 1) {
         meter.state = meter.time_ps ? M_LOAD_PENDING : M_NEED_LENGTH;
-    } else if (key == 2) meter.state = M_CAL_PENDING;
+    } else if (key == 2) {
+        meter.state = M_CAL_PENDING;
+    }
 }
 
 void meter_abort(void)
 {
-    if (meter.state == M_BUSY) finish(M_UART);
-    else if (!stop_pending) meter.state = M_UART;
+    /* Screen UART transient noise no longer aborts measurement or overwrites reading. */
+    if (meter.state == M_BUSY) {
+        tdc_pulse_hw_stop();
+        disable_start();
+        running = 0U;
+        meter.state = M_IDLE;
+    }
 }
 
-static void begin(void)
+static void run_one_shot(uint32_t now)
 {
+    MeterShotLog *s;
     int rc;
-    if ((!fpga.initialized && fpga_spi_port_init(&fpga)) ||
-        fpga_spi_check_link(&fpga, NULL)) {
-        finish(M_FPGA);
-        return;
+
+    last_shot_ms = now;
+    first_shot = 0U;
+    s = &shots_log[shot_idx];
+    memset(s, 0, sizeof(*s));
+
+    if (tdc.bus.set_en_start) {
+        tdc.bus.set_en_start(tdc.bus.ctx, 1U);
     }
-    if (!switch_output(0)) {
-        stop_pending = 1U;
-        finish(M_STOP_UNKNOWN);
-        return;
+    (void)tdc_gp22_arm(&tdc);
+
+    tdc_pulse_hw_delay_us(20U);
+    if (tdc_pulse_hw_fire_one() == 0) {
+        tdc_pulse_hw_delay_us(2U);
+        rc = tdc_gp22_wait_and_read(&tdc, 15U, &s->hit);
+    } else {
+        rc = TDC_GP22_ERR_TIMEOUT;
     }
-    if (fpga_spi_self_test(&fpga, NULL, NULL)) {
-        finish(M_FPGA);
-        return;
+    disable_start();
+    s->rc = rc;
+
+    if (rc == TDC_GP22_OK && s->hit.hits_ch1 > 0U &&
+        s->hit.tof_ps > (int64_t)OFFSET_PS && s->hit.tof_ps <= MAX_VALID_PS &&
+        !(s->hit.status & (TDC_GP22_STAT_TIMEOUT_TDC | TDC_GP22_STAT_TIMEOUT_PRE))) {
+        uint32_t ps = (uint32_t)s->hit.tof_ps;
+        uint32_t mm = ps_to_mm(ps);
+        s->valid = 1U;
+        s->length_mm = mm;
+        if (meter.count == 0U) {
+            min_ps = max_ps = ps;
+            min_mm = max_mm = mm;
+        } else {
+            if (ps < min_ps) min_ps = ps;
+            if (ps > max_ps) max_ps = ps;
+            if (mm < min_mm) min_mm = mm;
+            if (mm > max_mm) max_mm = mm;
+        }
+        sum_ps += ps;
+        meter.count++;
+    } else {
+        if (s->rc == TDC_GP22_OK) {
+            s->rc = TDC_GP22_ERR_NO_HIT;
+        }
+        if (s->rc == TDC_GP22_ERR_TIMEOUT) {
+            timeout_errs++;
+        } else {
+            hit_errs++;
+        }
     }
-    rc = tdc_gp22_port_init(&tdc, NULL);
-    if (rc || !tdc.initialized || tdc_gp22_arm(&tdc)) {
-        printf("[TDC] init/arm failed rc=%d\r\n", rc);
-        finish(M_TDC);
-        return;
+
+    shot_idx++;
+    if (shot_idx >= SHOT_TOTAL) {
+        if (meter.count >= MIN_VALID_SHOTS) {
+            finish(M_DONE);
+        } else {
+            finish((hit_errs > 0U) ? M_NO_HIT : M_TIMEOUT);
+        }
     }
-    running = 1U; /* Even a failed enable readback requires a stop attempt. */
-    if (!switch_output(1)) {
-        finish(M_FPGA);
-        return;
+}
+
+static void begin(uint32_t now)
+{
+    memset(shots_log, 0, sizeof(shots_log));
+    sum_ps = 0ULL;
+    min_ps = max_ps = 0U;
+    min_mm = max_mm = 0U;
+    timeout_errs = 0U;
+    hit_errs = 0U;
+    shot_idx = 0U;
+
+    if (!tim_ready) {
+        tim_ready = (tdc_pulse_hw_init() == 0) ? 1U : 0U;
     }
-    last_check = start_ms = tdc.bus.get_tick_ms(tdc.bus.ctx);
+
+    if (!tdc.initialized) {
+        (void)tdc_gp22_port_configure(&tdc, NULL);
+    } else {
+        /* Refresh REG0 (SP1=FALL) directly without resetting 4 MHz crystal */
+        (void)tdc_gp22_write_reg(&tdc, 0U, tdc.regs[0]);
+    }
+    disable_start();
+
+    first_shot = 1U;
+    running = 1U;
+    start_ms = last_shot_ms = now;
+    run_one_shot(now);
 }
 
 void meter_poll(uint32_t now)
 {
-    TdcGp22Result hit;
-    unsigned i;
-    int rc;
     if (meter.state != M_BUSY) {
-        if ((uint32_t)(now - last_check) >= 1000U) {
-            uint32_t who = 0, ctrl = 0;
-            last_check = now;
-            rc = fpga_spi_check_link(&fpga, &who);
-            if (!rc && !fpga_spi_read_reg(&fpga, FPGA_SPI_REG_CTRL, &ctrl) &&
-                (stop_pending || (ctrl & 1U))) {
-                stop_pending = !switch_output(0);
-                meter.state = stop_pending ? M_STOP_UNKNOWN : M_IDLE;
-                meter.time_ps = meter.length_mm = meter.count = 0;
-            }
-            printf("FPGA SPI4 [%s] WHO=0x%08lX\r\n", rc ? "WAIT" : "ONLINE", (unsigned long)who);
-        }
         return;
     }
-    if (!running) { begin(); return; }
+    if (!running) {
+        begin(now);
+        return;
+    }
     if ((uint32_t)(now - start_ms) >= WINDOW_MS) {
-        if (!confirmed(1)) finish(M_FPGA);
-        else if (meter.count >= MIN_SAMPLES) finish(M_DONE);
-        else finish((meter.count || rejected) ? M_NO_HIT : M_TIMEOUT);
+        if (meter.count >= MIN_VALID_SHOTS) {
+            finish(M_DONE);
+        } else {
+            finish((hit_errs > 0U) ? M_NO_HIT : M_TIMEOUT);
+        }
         return;
     }
-    if ((uint32_t)(now - last_check) >= 100U) {
-        last_check = now;
-        if (!confirmed(1)) { finish(M_FPGA); return; }
+    if (!first_shot && (uint32_t)(now - last_shot_ms) < SHOT_GAP_MS) {
+        return;
     }
-    if (tdc.bus.read_intn(tdc.bus.ctx)) return;
-    rc = tdc_gp22_wait_and_read(&tdc, 0, &hit);
-    if (rc == TDC_GP22_ERR_SPI || rc == TDC_GP22_ERR_PARAM) { finish(M_TDC); return; }
-    if (!rc && hit.hits_ch1 && hit.tof_ps > OFFSET_PS && hit.tof_ps <= 1000000 &&
-        !(hit.status & (TDC_GP22_STAT_TIMEOUT_TDC | TDC_GP22_STAT_TIMEOUT_PRE))) {
-        i = meter.count++;
-        while (i && samples[i - 1U] > (uint32_t)hit.tof_ps) {
-            samples[i] = samples[i - 1U];
-            --i;
-        }
-        samples[i] = (uint32_t)hit.tof_ps;
-        if (meter.count == CAPACITY) { finish(confirmed(1) ? M_DONE : M_FPGA); return; }
-    } else if (++rejected <= 3U) {
-        printf("[TDC] rc=%d stat=%04X raw=%08lX\r\n", rc, (unsigned)hit.status,
-               (unsigned long)hit.raw_res0);
-    }
-    if (tdc_gp22_arm(&tdc)) finish(M_TDC);
+    run_one_shot(now);
 }

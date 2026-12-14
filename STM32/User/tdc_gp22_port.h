@@ -33,5 +33,6 @@
 #define TDC_GP22_EN_START_PIN       GPIO_PIN_13
 
 int tdc_gp22_port_init(TdcGp22 *dev, const TdcGp22Config *cfg);
+int tdc_gp22_port_configure(TdcGp22 *dev, const TdcGp22Config *cfg);
 
 #endif

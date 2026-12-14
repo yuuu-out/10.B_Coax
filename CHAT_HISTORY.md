@@ -1149,3 +1149,16 @@ USART HMI 1.68.1 和 Keil ARMCC 5 全量编译均为 0 错误、0 警告。TFT �
 - **16:16～16:19 将 TDC `SP1 (STOP1)` 设为上电默认下降沿触发（`NEG_STOP1=1`）**：
   - 用户询问“现在 TDC 能不能设置成默认下降沿触发”（确认 16:01 `103.76 ns` 实测正是基于 `EDGE FALL` 调好阈值测得）。
   - 已在板级 `tdc_gp22_port.c`（`cfg==NULL` 默认 `neg_stop1=1U`，保持 `STA` `neg_start=0U` 上升沿）与 `tdc_pulse_test.h/.c`（`TDC_SYNC_DEFAULT_NEG_STOP1=1U`）中设为上电默认下降沿触发，保留 `EDGE RISE/FALL` 动态切换；GCC **280 项主机测试全部通过**，Keil **`0 Error(s), 0 Warning(s)`**（`Code=36278`），新 `CoaxCable_HMI_Link.hex`（SHA256 `39405ae3...`）校验通过并更新 `SHA256SUMS.txt`、共享记忆与 Obsidian。
+
+### 续-18｜2026-12-14 16:32～16:37｜Google Antigravity（对接串口屏「长度检测」执行 10 次单脉冲平均测长 + 保留电脑串口日志 D20）
+
+- **用户要求**：“现在改为跟串口屏对接，去掉电脑指令，但是对电脑返回测量串口信息，串口屏点击长度测量后完成这一版本里面的 1 10 对应的指令（测量十次求平均值），结果打印到串口屏上面”。
+- **实现与验证**：
+  - 在 `STM32H743.uvprojx` 移除 `,COAX_TIM5_BENCH=1`（关闭 `USART1` 电脑命令输入），重写 `cable_meter.c` 直接调用 `tdc_pulse_hw_*`（`TIM5` `P1-31 -> STA` 上升沿、`P1-32 -> 电缆/比较器 -> SP1` 默认下降沿）与 `tdc_gp22_port_*`（`SPI2`）：点击串口屏「长度检测」后先刷新「正在检测」，再非阻塞间隔 `1 ms` 连续发 10 次同步 `400.00 ns` 单脉冲求平均往返时间，按 `192,750,648 m/s` 换算长度刷新至屏幕 `tLen`/`tTime`/`tCount`/`tState`/`tMsg`，同时通过 `USART1` 向电脑打印 `#1/10..#10/10` 明细与 `[MEAS] STAT` 汇总。
+  - GCC C99 **278 项主机测试全部通过**；Keil ARMCC V5.06 **`0 Error(s), 0 Warning(s)`**（`Code=32562 RO=2266 RW=128 ZI=8048`）；整包校验（9 个屏幕控件、`1024x600` `CoaxCable.tft`、HEX SHA256 `b54d5eb9...`、27 项 `SHA256SUMS.txt`）全部通过，`FPGA/` 与 `screen/` 零改动。待用户配合 `screen/CoaxCable.tft` 上板点击「长度检测」实物验收。
+- **16:54～17:14 排查并移除点击测长重复自检拦截（`rc=-3`）与屏幕串口噪声误报错**：
+  - 用户反馈串口屏报以前没有的错并上传串口截图（每次点击屏幕打印 `[MEAS] TDC-GP22 SPI2 init failed rc=-3` / `FAIL state=4`，证实**串口屏触摸触发链路已正常跑通**，但被 `begin()` 每次点击重复硬复位 + `0x81/0xB5` 自检拦截），要求“把一些不必要的报错删掉”。
+  - 更新 `tdc_gp22_port.h/.c`（`SPI2` 硬件只初始化一次，新增免自检阻塞的 `tdc_gp22_port_configure`）、`cable_meter.c`（点击测长不再重复复位晶振或跑 `self_test` 拦截，直接发 10 次脉冲，`≥1/10` 命中即求均值上屏，`0/10` 仅打印 1 行含 `reg1=0x..` 摘要）、`hmi_app.c`（`USART2` 静默重装接收不再触发 `串口异常` 或打断测量）。GCC **276 项单测通过**，Keil **`0 Error(s), 0 Warning(s)`**（`Code=31754`），新 HEX SHA256 `f07a1eb7...`。
+- **17:26～17:29 恢复电脑串口（`USART1`）指令功能并与串口屏（`USART2`）双控同时运行**：
+  - 用户要求“把电脑串口发指令的功能加回去”。
+  - 在 `usart.c`、`main.c`、`cable_meter.h/.c`、`hmi_app.h/.c`、`tdc_pulse_port.c` 中打通双端共享控制：串口屏点击「长度检测」与电脑串口指令（`1`、`1 10`、`SELF`、`CONT ON/OFF`、`0`、`EDGE FALL/RISE`、`SPEED`、`WIDTH`、`RANGE`、`STAT`、`HELP`）同时可用，共享同一 `TdcGp22` 与波速/边沿参数，且电脑端发送 `1` / `1 10` 测得的结果自动同步刷新到串口屏上。GCC **280 项主机测试全部通过**，Keil **`0 Error(s), 0 Warning(s)`**（`Code=40702 RO=3518 RW=148 ZI=8052`），新 HEX SHA256 `36de7dbb...`，27 项 `SHA256SUMS.txt` 整包校验通过。
