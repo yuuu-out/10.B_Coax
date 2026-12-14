@@ -65,9 +65,9 @@ int main(void)
     ready=1;
     for(i=0;i<64;i++){sample=i<8?10000:i>54?300000:240530;advance(1);}
     CHECK(meter.state==M_DONE && meter.count==64 && !output && !en);
-    CHECK(meter.time_ps==240530 && meter.length_mm==24053);
+    CHECK(meter.time_ps==240530 && meter.length_mm==23181);
     clear_tx();advance(400);
-    CHECK(strstr(tx_log,"tLen.txt=\"2405.3 cm\"") && strstr(tx_log,"tTime.txt=\"240.530 ns\""));
+    CHECK(strstr(tx_log,"tLen.txt=\"2318.1 cm\"") && strstr(tx_log,"tTime.txt=\"240.530 ns\""));
     CHECK(strstr(tx_log,"tCount.txt=\"64\""));
     key(1);CHECK(meter.state==M_LOAD_PENDING && meter.time_ps);
     ready=0;clear_tx();key(0);CHECK(!meter.time_ps && strstr(tx_log,"tLen.txt=\"-- cm\""));
@@ -81,7 +81,7 @@ int main(void)
     key(0);cannot_stop=1;advance(1200);CHECK(meter.state==M_STOP_UNKNOWN && output && !en);
     key(2);CHECK(meter.state==M_STOP_UNKNOWN);cannot_stop=0;advance(1000);CHECK(!output && meter.state==M_IDLE);
     ticks=0xffffff00U;key(0);advance(1201);CHECK(meter.state==M_TIMEOUT && !output);
-    key(0);ready=1;sample=100000;for(i=0;i<7;i++)advance(1);
+    key(0);ready=1;sample=103761;for(i=0;i<7;i++)advance(1);
     advance(1200);CHECK(meter.state==M_NO_HIT && !meter.time_ps);
     key(0);for(i=0;i<8;i++)advance(1);advance(1200);CHECK(meter.state==M_DONE && meter.length_mm==10000);
     fail_tx=1;dirty=1;advance(400);CHECK(dirty);fail_tx=0;advance(51);CHECK(!dirty);

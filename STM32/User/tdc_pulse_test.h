@@ -5,10 +5,9 @@
  *   Pin 1 : TIM5_CH1 on PH10 (Header P1-31) -> TDC-GP22 STA (START)
  *   Pin 2 : TIM5_CH2 on PH11 (Header P1-32) -> Cable & Comparator -> TDC-GP22 SP1 (STOP1)
  *
- * Upon receiving a PC UART command (e.g. "1" or "MEAS"), both pins emit ONE
- * synchronous 400.00 ns (96-tick @ 240 MHz, CCR1 == CCR2, 0 skew) positive pulse,
- * immediately return to LOW (0 V), wait for TDC-GP22 INTN, and report the measured
- * time interval (SP1 - STA) in ns and ps over USART1.
+ * Default uncalibrated effective propagation speed:
+ *   L = 10.00 m, dt_avg = 103.761 ns (103,761 ps), t0 = 0
+ *   -> vp = 2 * L / dt = 192,750,648 m/s (~1.9275 x 10^8 m/s).
  */
 #ifndef TDC_PULSE_TEST_H
 #define TDC_PULSE_TEST_H
@@ -19,6 +18,11 @@
 #define TDC_PULSE_TIM_HZ                240000000UL
 #define TDC_SYNC_DEFAULT_WIDTH_PS       400000UL    /* 400.00 ns = 96 ticks @ 240 MHz */
 #define TDC_SYNC_DEFAULT_FREQ_HZ        1000UL      /* 1.000 kHz for optional CONT scope tune */
+#define TDC_SYNC_DEFAULT_SPEED_M_S      192750648UL /* 1.9275e8 m/s (10.00 m @ 103.761 ns, t0=0) */
+#define TDC_SYNC_DEFAULT_OFFSET_PS      0LL
+#define TDC_SYNC_DEFAULT_NEG_STOP1      1U          /* Default FALL on SP1 (inverting comparator) */
+#define TDC_SYNC_MIN_SPEED_M_S          10000000UL  /* 1.0e7 m/s */
+#define TDC_SYNC_MAX_SPEED_M_S          300000000UL /* 3.0e8 m/s */
 #define TDC_SYNC_MIN_WIDTH_PS           8000UL      /* 8.00 ns (>= 2 ticks) */
 #define TDC_SYNC_MAX_WIDTH_PS           10000000UL  /* 10.00 us */
 #define TDC_SYNC_MIN_FREQ_HZ            10UL        /* 10 Hz */
@@ -37,11 +41,12 @@ typedef enum {
     TDC_CMD_SET_EDGE = 3,       /* EDGE RISE / EDGE FALL (SP1 polarity) */
     TDC_CMD_SET_RANGE = 4,      /* RANGE 1000 / RANGE 2000 (DIV_CLKHS 1 or 2) */
     TDC_CMD_SET_WIDTH = 5,      /* WIDTH <8..10000>[ns|ps|us] */
-    TDC_CMD_CONT_ON = 6,        /* CONT / CONT ON / CONT <Hz|kHz> (scope threshold helper) */
-    TDC_CMD_STOP = 7,           /* 0 / STOP / OFF / CONT OFF */
-    TDC_CMD_RESET = 8,          /* RESET / DEFAULT (400 ns, RISE, <1000 ns) */
-    TDC_CMD_STATUS = 9,         /* STAT / STATUS */
-    TDC_CMD_HELP = 10,          /* HELP / ? */
+    TDC_CMD_SET_SPEED = 6,      /* SPEED <10000000..300000000> (m/s) */
+    TDC_CMD_CONT_ON = 7,        /* CONT / CONT ON / CONT <Hz|kHz> (scope threshold helper) */
+    TDC_CMD_STOP = 8,           /* 0 / STOP / OFF / CONT OFF */
+    TDC_CMD_RESET = 9,          /* RESET / DEFAULT (400 ns, vp=192750648, RISE, <1000 ns) */
+    TDC_CMD_STATUS = 10,        /* STAT / STATUS */
+    TDC_CMD_HELP = 11,          /* HELP / ? */
     TDC_CMD_ERR_SYNTAX = -1,
     TDC_CMD_ERR_RANGE = -2
 } TdcCmdType;
@@ -54,6 +59,7 @@ typedef struct {
     uint8_t has_freq;
     uint32_t freq_hz;
     uint32_t width_ps;
+    uint32_t speed_m_s;
 } TdcSyncCmd;
 
 typedef struct {
@@ -98,6 +104,8 @@ typedef struct {
 
 typedef struct {
     uint32_t tim_hz;
+    uint32_t speed_m_s;         /* Effective propagation speed in m/s */
+    int64_t offset_ps;          /* System delay offset in ps (0 before 2-pt cal) */
     uint8_t cont_running;
     uint8_t neg_stop1;          /* Desired SP1 edge: 0 = rising, 1 = falling */
     uint8_t div_clkhs;          /* Desired GP22 DIV_CLKHS: 1 (<1000 ns) or 2 (<2000 ns) */
@@ -109,6 +117,7 @@ typedef struct {
     int rc;                     /* TDC_GP22_OK or negative TdcGp22Status */
     TdcOneShotPlan plan;
     TdcGp22Result tdc;
+    uint32_t length_mm;         /* Estimated cable length in mm (0.1 cm resolution) */
 } TdcSyncShot;
 
 typedef struct {
@@ -119,6 +128,10 @@ typedef struct {
     int64_t min_tof_ps;
     int64_t max_tof_ps;
     int64_t span_ps;
+    uint32_t avg_length_mm;
+    uint32_t min_length_mm;
+    uint32_t max_length_mm;
+    uint32_t span_length_mm;
 } TdcSyncBatchStats;
 
 void tdc_cmd_line_init(TdcCmdLine *line);
@@ -128,6 +141,7 @@ int tdc_cmd_line_poll_timeout(TdcCmdLine *line, uint32_t now_ms,
                               char *out_str, uint16_t out_cap);
 
 TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd);
+uint32_t tdc_sync_ps_to_length_mm(int64_t tof_ps, uint32_t speed_m_s, int64_t offset_ps);
 int tdc_sync_calc_one_shot_plan(uint32_t width_ps, uint32_t tim_hz,
                                 TdcOneShotPlan *out_plan);
 int tdc_sync_calc_cont_plan(uint32_t width_ps, uint32_t freq_hz, uint32_t tim_hz,

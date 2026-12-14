@@ -133,12 +133,21 @@ static int port_hw_init(void)
 int tdc_gp22_port_init(TdcGp22 *dev, const TdcGp22Config *cfg)
 {
     TdcGp22Bus bus;
+    TdcGp22Config board_cfg;
 
     if (!dev) {
         return TDC_GP22_ERR_PARAM;
     }
     if (port_hw_init() != 0) {
         return TDC_GP22_ERR_SPI;
+    }
+
+    if (!cfg) {
+        tdc_gp22_config_default(&board_cfg);
+        /* Hardware front-end comparator outputs a falling edge on reflection:
+         * keep START rising-edge (0) and default STOP1 to falling-edge (1). */
+        board_cfg.neg_stop1 = 1U;
+        cfg = &board_cfg;
     }
 
     bus.ctx = NULL;

@@ -123,10 +123,13 @@ static int vtdr_reinit(void *ctx, TdcGp22 *dev)
 {
     VirtualTdrBench *v = (VirtualTdrBench *)ctx;
     TdcGp22Bus bus;
+    TdcGp22Config cfg;
     int rc;
     v->reinit_count++;
     make_bus(v, &bus);
-    rc = tdc_gp22_init(dev, &bus, NULL);
+    tdc_gp22_config_default(&cfg);
+    cfg.neg_stop1 = TDC_SYNC_DEFAULT_NEG_STOP1; /* Board port default: FALL on SP1 */
+    rc = tdc_gp22_init(dev, &bus, &cfg);
     v->en_start = 0U;
     return rc;
 }
@@ -286,6 +289,10 @@ static void test_command_parser(void)
     CHECK(tdc_sync_parse_cmd("range=2000ns", &cmd) == TDC_CMD_SET_RANGE && cmd.div_clkhs == 2U);
     CHECK(tdc_sync_parse_cmd("WIDTH 400", &cmd) == TDC_CMD_SET_WIDTH && cmd.width_ps == 400000UL);
     CHECK(tdc_sync_parse_cmd("width=200ns", &cmd) == TDC_CMD_SET_WIDTH && cmd.width_ps == 200000UL);
+    CHECK(tdc_sync_parse_cmd("SPEED 192750648", &cmd) == TDC_CMD_SET_SPEED && cmd.speed_m_s == 192750648UL);
+    CHECK(tdc_sync_parse_cmd("vp=2.0e8", &cmd) == TDC_CMD_SET_SPEED && cmd.speed_m_s == 200000000UL);
+    CHECK(tdc_sync_parse_cmd("SPEED 5000000", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("SPEED 350000000", &cmd) == TDC_CMD_ERR_RANGE);
 
     CHECK(tdc_sync_parse_cmd("CONT", &cmd) == TDC_CMD_CONT_ON && !cmd.has_freq);
     CHECK(tdc_sync_parse_cmd("CONT ON", &cmd) == TDC_CMD_CONT_ON && !cmd.has_freq);
@@ -323,6 +330,13 @@ static void test_one_shot_plan_math(void)
 
     CHECK(tdc_sync_calc_one_shot_plan(3000UL, TDC_PULSE_TIM_HZ, &p) == TDC_GP22_ERR_PARAM);
     CHECK(tdc_sync_calc_one_shot_plan(12000000UL, TDC_PULSE_TIM_HZ, &p) == TDC_GP22_ERR_PARAM);
+
+    /* Measured 10.00 m reference @ 103,761 ps -> exact 10,000 mm (1000.0 cm) */
+    CHECK(tdc_sync_ps_to_length_mm(103761LL, TDC_SYNC_DEFAULT_SPEED_M_S, 0LL) == 10000UL);
+    CHECK(tdc_sync_ps_to_length_mm(103683LL, TDC_SYNC_DEFAULT_SPEED_M_S, 0LL) == 9992UL);
+    CHECK(tdc_sync_ps_to_length_mm(103836LL, TDC_SYNC_DEFAULT_SPEED_M_S, 0LL) == 10007UL);
+    CHECK(tdc_sync_ps_to_length_mm(0LL, TDC_SYNC_DEFAULT_SPEED_M_S, 0LL) == 0UL);
+    CHECK(tdc_sync_ps_to_length_mm(-500LL, TDC_SYNC_DEFAULT_SPEED_M_S, 0LL) == 0UL);
 }
 
 static void test_closed_loop_single_pulse_tdc(void)
@@ -340,7 +354,8 @@ static void test_closed_loop_single_pulse_tdc(void)
     memset(&vb, 0, sizeof(vb));
     memset(&dev, 0, sizeof(dev));
     vb.intn_level = 1U;
-    vb.cable_dt_ps = 99500LL; /* ~99.50 ns (~10 m coax round-trip + comparator delay) */
+    vb.comp_falling_edge = 1U; /* Board comparator outputs falling edge on reflection */
+    vb.cable_dt_ps = 103761LL; /* Measured 10.00 m coax round-trip + comparator delay */
 
     hw.ctx = &vb;
     hw.fire_single = vtdr_fire_single;
@@ -350,27 +365,30 @@ static void test_closed_loop_single_pulse_tdc(void)
     hw.delay_us = vtdr_delay_us;
 
     CHECK(tdc_sync_ctrl_init(&ctrl, TDC_PULSE_TIM_HZ) == TDC_GP22_OK);
+    CHECK(ctrl.speed_m_s == 192750648UL && ctrl.neg_stop1 == 1U);
 
-    /* 1. Single command "1": auto-reinits GP22, fires ONE synchronous 400 ns pulse,
-     *    reads back 99.50 ns within +-8 ps Q16.16 precision, and parks EN_START=0 */
+    /* 1. Single command "1": default SP1=FALL immediately captures falling-edge
+     *    reflection at 103.761 ns -> 10,000 mm (1000.0 cm), and parks EN_START=0 */
     rc = tdc_sync_run_single(&ctrl, &dev, &hw, &shot);
     CHECK(rc == TDC_GP22_OK && shot.rc == TDC_GP22_OK);
     CHECK(vb.reinit_count == 1 && dev.initialized == 1U);
+    CHECK(((vb.regs[0] >> 9) & 0x01U) == 1U && ((vb.regs[0] >> 8) & 0x01U) == 0U);
     CHECK(vb.single_fire_count == 1);
     CHECK(vb.last_shot_plan.ccr1 == 24UL && vb.last_shot_plan.ccr2 == 24UL);
     CHECK(vb.last_shot_plan.width_ticks == 96UL);
-    CHECK(shot.tdc.tof_ps >= 99492LL && shot.tdc.tof_ps <= 99508LL);
+    CHECK(shot.tdc.tof_ps >= 103753LL && shot.tdc.tof_ps <= 103769LL);
+    CHECK(shot.length_mm >= 9999UL && shot.length_mm <= 10001UL);
     CHECK(shot.tdc.hits_ch1 == 1U && shot.tdc.status == 0x0009U);
     CHECK(vb.en_start == 0U);
 
-    /* 2. Inverted comparator output + EDGE FALL switches REG0.NEG_STOP1 cleanly */
-    vb.comp_falling_edge = 1U;
+    /* 2. Non-inverting comparator + EDGE RISE switches REG0.NEG_STOP1 to 0 cleanly */
+    vb.comp_falling_edge = 0U;
     CHECK(tdc_sync_run_single(&ctrl, &dev, &hw, &shot) == TDC_GP22_ERR_TDC_TIMEOUT);
-    CHECK(tdc_sync_parse_cmd("EDGE FALL", &cmd) == TDC_CMD_SET_EDGE);
+    CHECK(tdc_sync_parse_cmd("EDGE RISE", &cmd) == TDC_CMD_SET_EDGE);
     CHECK(tdc_sync_apply_setting(&ctrl, &dev, &hw, &cmd) == TDC_GP22_OK);
-    CHECK(((vb.regs[0] >> 9) & 0x01U) == 1U);
+    CHECK(((vb.regs[0] >> 9) & 0x01U) == 0U);
     CHECK(tdc_sync_run_single(&ctrl, &dev, &hw, &shot) == TDC_GP22_OK);
-    CHECK(shot.tdc.tof_ps >= 99492LL && shot.tdc.tof_ps <= 99508LL);
+    CHECK(shot.tdc.tof_ps >= 103753LL && shot.tdc.tof_ps <= 103769LL);
 
     /* 3. Long cable (1500 ns) overflows RANGE 1000, succeeds with RANGE 2000, RESET restores */
     vb.cable_dt_ps = 1500000LL;
@@ -381,11 +399,15 @@ static void test_closed_loop_single_pulse_tdc(void)
     CHECK(tdc_sync_run_single(&ctrl, &dev, &hw, &shot) == TDC_GP22_OK);
     CHECK(shot.tdc.tof_ps >= 1499984LL && shot.tdc.tof_ps <= 1500016LL);
 
-    vb.comp_falling_edge = 0U;
-    vb.cable_dt_ps = 100000LL;
+    vb.comp_falling_edge = 1U;
+    vb.cable_dt_ps = 103761LL;
+    CHECK(tdc_sync_parse_cmd("SPEED 200000000", &cmd) == TDC_CMD_SET_SPEED);
+    CHECK(tdc_sync_apply_setting(&ctrl, &dev, &hw, &cmd) == TDC_GP22_OK);
+    CHECK(ctrl.speed_m_s == 200000000UL);
     CHECK(tdc_sync_parse_cmd("RESET", &cmd) == TDC_CMD_RESET);
     CHECK(tdc_sync_apply_setting(&ctrl, &dev, &hw, &cmd) == TDC_GP22_OK);
-    CHECK(ctrl.neg_stop1 == 0U && ctrl.div_clkhs == 1U);
+    CHECK(ctrl.neg_stop1 == 1U && ctrl.div_clkhs == 1U && ctrl.speed_m_s == 192750648UL);
+    CHECK(((vb.regs[0] >> 9) & 0x01U) == 1U);
 
     /* 4. CONT ON for scope tuning auto-stops cleanly when single-shot measurement runs */
     CHECK(tdc_sync_parse_cmd("CONT ON", &cmd) == TDC_CMD_CONT_ON);
@@ -394,10 +416,10 @@ static void test_closed_loop_single_pulse_tdc(void)
     CHECK(tdc_sync_run_single(&ctrl, &dev, &hw, &shot) == TDC_GP22_OK);
     CHECK(ctrl.cont_running == 0U && vb.cont_active == 0 && vb.cont_stop_count == 1);
 
-    /* 5. Batch of 8 single shots ("1 8") computes avg, min, max, p2p */
-    vb.jitter_seq_ps[0] = -30;
+    /* 5. Batch of 8 single shots ("1 8") computes avg, min, max, p2p & length_mm */
+    vb.jitter_seq_ps[0] = -75;
     vb.jitter_seq_ps[1] = 0;
-    vb.jitter_seq_ps[2] = 30;
+    vb.jitter_seq_ps[2] = 75;
     vb.jitter_seq_ps[3] = -15;
     vb.jitter_seq_ps[4] = 15;
     vb.jitter_seq_ps[5] = -25;
@@ -406,8 +428,10 @@ static void test_closed_loop_single_pulse_tdc(void)
     vb.total_delay_us = 0UL;
     rc = tdc_sync_run_batch(&ctrl, &dev, &hw, 8U, shots, 16U, &stats);
     CHECK(rc == TDC_GP22_OK && stats.ok_count == 8U && stats.total_count == 8U);
-    CHECK(stats.avg_tof_ps >= 99992LL && stats.avg_tof_ps <= 100008LL);
-    CHECK(stats.span_ps >= 50LL && stats.span_ps <= 75LL);
+    CHECK(stats.avg_tof_ps >= 103753LL && stats.avg_tof_ps <= 103769LL);
+    CHECK(stats.avg_length_mm >= 9999UL && stats.avg_length_mm <= 10001UL);
+    CHECK(stats.span_ps >= 140LL && stats.span_ps <= 165LL);
+    CHECK(stats.span_length_mm >= 13UL && stats.span_length_mm <= 16UL);
     CHECK(vb.total_delay_us >= 7000UL);
 
     /* 6. Missing START -> INTN timeout (-4); SPI2 failure aborts batch early */

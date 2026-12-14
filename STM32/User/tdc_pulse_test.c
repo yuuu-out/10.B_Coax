@@ -164,7 +164,7 @@ static int parse_decimal_num(const char **p, uint64_t *out_int,
 
     while (*s >= '0' && *s <= '9') {
         has_digits = 1U;
-        if (ip <= 100000000ULL) {
+        if (ip <= 1000000000ULL) {
             ip = ip * 10ULL + (uint64_t)(*s - '0');
         }
         ++s;
@@ -190,7 +190,6 @@ static int parse_decimal_num(const char **p, uint64_t *out_int,
     return 1;
 }
 
-/* Parse optional repeat count after trigger keyword: "", "10", ",10", "x10", "n=10" */
 static TdcCmdType parse_opt_repeat(const char **p, uint16_t *out_rep)
 {
     uint32_t rep = 0UL;
@@ -319,6 +318,60 @@ static TdcCmdType parse_width_arg(const char **p, uint32_t *out_ps)
     return TDC_CMD_SET_WIDTH;
 }
 
+static TdcCmdType parse_speed_arg(const char **p, uint32_t *out_speed)
+{
+    uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
+    uint64_t scale = 1ULL;
+    uint64_t total_m_s;
+    int is_neg = 0;
+
+    if (!parse_decimal_num(p, &ip, &fp, &fd, &is_neg)) {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    if (is_neg) {
+        *out_speed = 0UL;
+        return TDC_CMD_ERR_RANGE;
+    }
+    /* Support scientific shorthand like 1.9275e8 or full integer 192750648 */
+    if (to_lower_ch(**p) == 'e') {
+        uint32_t exp_val = 0UL;
+        uint8_t exp_digits = 0U;
+        ++(*p);
+        if (**p == '+') {
+            ++(*p);
+        }
+        while (**p >= '0' && **p <= '9') {
+            exp_digits = 1U;
+            if (exp_val < 20UL) {
+                exp_val = exp_val * 10UL + (uint32_t)(**p - '0');
+            }
+            ++(*p);
+        }
+        if (!exp_digits || exp_val > 9UL) {
+            return exp_digits ? TDC_CMD_ERR_RANGE : TDC_CMD_ERR_SYNTAX;
+        }
+        while (exp_val > 0UL) {
+            scale *= 10ULL;
+            exp_val--;
+        }
+    }
+    skip_spaces(p);
+    if (**p != '\0') {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    if (ip > 1000000000ULL) {
+        *out_speed = 0xFFFFFFFFUL;
+        return TDC_CMD_ERR_RANGE;
+    }
+    total_m_s = ip * scale + (fp * scale + (fd / 2ULL)) / fd;
+    if (total_m_s < (uint64_t)TDC_SYNC_MIN_SPEED_M_S || total_m_s > (uint64_t)TDC_SYNC_MAX_SPEED_M_S) {
+        *out_speed = (total_m_s > 0xFFFFFFFFULL) ? 0xFFFFFFFFUL : (uint32_t)total_m_s;
+        return TDC_CMD_ERR_RANGE;
+    }
+    *out_speed = (uint32_t)total_m_s;
+    return TDC_CMD_SET_SPEED;
+}
+
 TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
 {
     const char *p;
@@ -393,7 +446,7 @@ TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
         return out_cmd->type;
     }
 
-    /* Single-pulse TDC measurement keywords: MEAS / M / TDC / START / RUN / GO / SINGLE / SHOT / ONCE */
+    /* Single-pulse TDC measurement keywords */
     if (match_word_ci(&p, "meas") || match_word_ci(&p, "m") ||
         match_word_ci(&p, "tdc") || match_word_ci(&p, "start") ||
         match_word_ci(&p, "run") || match_word_ci(&p, "go") ||
@@ -433,7 +486,7 @@ TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
         return TDC_CMD_ERR_SYNTAX;
     }
 
-    /* TDC max range: RANGE 1000 (DIV_CLKHS=1) or RANGE 2000 (DIV_CLKHS=2) */
+    /* TDC max range: RANGE 1000 or RANGE 2000 */
     if (match_word_ci(&p, "range")) {
         uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
         int is_neg = 0;
@@ -470,7 +523,14 @@ TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
         return out_cmd->type;
     }
 
-    /* Optional continuous wave mode for oscilloscope / Vref tuning: CONT [ON|OFF|1|0|<Hz|kHz>] */
+    /* Optional wave speed override: SPEED 192750648 / VP=1.9275e8 */
+    if (match_word_ci(&p, "speed") || match_word_ci(&p, "vp")) {
+        skip_opt_assign(&p);
+        out_cmd->type = parse_speed_arg(&p, &out_cmd->speed_m_s);
+        return out_cmd->type;
+    }
+
+    /* Optional continuous wave mode for oscilloscope / Vref tuning */
     if (match_word_ci(&p, "cont")) {
         skip_opt_assign(&p);
         if (*p == '\0' || match_word_ci(&p, "on")) {
@@ -522,6 +582,17 @@ TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
 
     out_cmd->type = TDC_CMD_ERR_SYNTAX;
     return TDC_CMD_ERR_SYNTAX;
+}
+
+uint32_t tdc_sync_ps_to_length_mm(int64_t tof_ps, uint32_t speed_m_s, int64_t offset_ps)
+{
+    uint64_t net_ps;
+    if (tof_ps <= offset_ps || speed_m_s == 0UL) {
+        return 0UL;
+    }
+    net_ps = (uint64_t)(tof_ps - offset_ps);
+    /* Round-trip L = vp * (t - t0) / 2; mm = ps * (m/s) / (2 * 10^9) */
+    return (uint32_t)((net_ps * (uint64_t)speed_m_s + 1000000000ULL) / 2000000000ULL);
 }
 
 int tdc_sync_calc_one_shot_plan(uint32_t width_ps, uint32_t tim_hz,
@@ -640,8 +711,10 @@ int tdc_sync_ctrl_init(TdcSyncCtrl *ctrl, uint32_t tim_hz)
     }
     memset(ctrl, 0, sizeof(*ctrl));
     ctrl->tim_hz = tim_hz;
+    ctrl->speed_m_s = TDC_SYNC_DEFAULT_SPEED_M_S;
+    ctrl->offset_ps = TDC_SYNC_DEFAULT_OFFSET_PS;
     ctrl->cont_running = 0U;
-    ctrl->neg_stop1 = 0U;
+    ctrl->neg_stop1 = TDC_SYNC_DEFAULT_NEG_STOP1;
     ctrl->div_clkhs = 1U;
 
     rc = tdc_sync_calc_one_shot_plan(TDC_SYNC_DEFAULT_WIDTH_PS, tim_hz, &ctrl->shot_plan);
@@ -671,6 +744,14 @@ int tdc_sync_apply_setting(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
             return TDC_GP22_ERR_SPI;
         }
         ctrl->cont_running = 0U;
+        return TDC_GP22_OK;
+    }
+
+    if (cmd->type == TDC_CMD_SET_SPEED) {
+        if (cmd->speed_m_s < TDC_SYNC_MIN_SPEED_M_S || cmd->speed_m_s > TDC_SYNC_MAX_SPEED_M_S) {
+            return TDC_GP22_ERR_PARAM;
+        }
+        ctrl->speed_m_s = cmd->speed_m_s;
         return TDC_GP22_OK;
     }
 
@@ -733,7 +814,9 @@ int tdc_sync_apply_setting(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
             return rc;
         }
         if (cmd->type == TDC_CMD_RESET) {
-            ctrl->neg_stop1 = 0U;
+            ctrl->speed_m_s = TDC_SYNC_DEFAULT_SPEED_M_S;
+            ctrl->offset_ps = TDC_SYNC_DEFAULT_OFFSET_PS;
+            ctrl->neg_stop1 = TDC_SYNC_DEFAULT_NEG_STOP1;
             ctrl->div_clkhs = 1U;
             rc = sync_gp22_reg0(ctrl, dev);
             if (rc != TDC_GP22_OK) {
@@ -766,7 +849,6 @@ int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
     memset(out_shot, 0, sizeof(*out_shot));
     out_shot->plan = ctrl->shot_plan;
 
-    /* If CONT scope-tuning mode was running, stop it cleanly and let cable settle */
     if (ctrl->cont_running) {
         if (hw->stop_continuous && hw->stop_continuous(hw->ctx) != 0) {
             ctrl->cont_running = 0U;
@@ -781,7 +863,6 @@ int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
         }
     }
 
-    /* Auto-recover if TDC-GP22 was connected after power-on */
     if (!dev->initialized) {
         if (hw->reinit_tdc) {
             rc = hw->reinit_tdc(hw->ctx, dev);
@@ -814,7 +895,6 @@ int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
         return rc;
     }
 
-    /* >= 20 us quiet settle after 0x70 Init before firing synchronous 400 ns pulse */
     if (hw->delay_us) {
         hw->delay_us(hw->ctx, 20U);
     } else if (dev->bus.delay_us) {
@@ -830,7 +910,6 @@ int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
         return out_shot->rc;
     }
 
-    /* Keep SPI bus completely quiet for 2 us while reflection finishes */
     if (hw->delay_us) {
         hw->delay_us(hw->ctx, 2U);
     } else if (dev->bus.delay_us) {
@@ -842,6 +921,11 @@ int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
         dev->bus.set_en_start(dev->bus.ctx, 0U);
     }
     out_shot->rc = rc;
+    if (rc == TDC_GP22_OK) {
+        out_shot->length_mm = tdc_sync_ps_to_length_mm(out_shot->tdc.tof_ps,
+                                                       ctrl->speed_m_s,
+                                                       ctrl->offset_ps);
+    }
     return rc;
 }
 
@@ -866,7 +950,6 @@ int tdc_sync_run_batch(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
         int rc;
 
         if (i > 0U) {
-            /* 1 ms spacing lets coax cable and CJMCU-22 10 nF SP1 capacitor settle */
             if (hw->delay_us) {
                 hw->delay_us(hw->ctx, 1000U);
             } else if (dev->bus.delay_us) {
@@ -883,12 +966,20 @@ int tdc_sync_run_batch(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
             if (out_stats->ok_count == 0U) {
                 out_stats->min_tof_ps = shot.tdc.tof_ps;
                 out_stats->max_tof_ps = shot.tdc.tof_ps;
+                out_stats->min_length_mm = shot.length_mm;
+                out_stats->max_length_mm = shot.length_mm;
             } else {
                 if (shot.tdc.tof_ps < out_stats->min_tof_ps) {
                     out_stats->min_tof_ps = shot.tdc.tof_ps;
                 }
                 if (shot.tdc.tof_ps > out_stats->max_tof_ps) {
                     out_stats->max_tof_ps = shot.tdc.tof_ps;
+                }
+                if (shot.length_mm < out_stats->min_length_mm) {
+                    out_stats->min_length_mm = shot.length_mm;
+                }
+                if (shot.length_mm > out_stats->max_length_mm) {
+                    out_stats->max_length_mm = shot.length_mm;
                 }
             }
             sum_tof += shot.tdc.tof_ps;
@@ -908,6 +999,10 @@ int tdc_sync_run_batch(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
         int64_t n = (int64_t)out_stats->ok_count;
         out_stats->avg_tof_ps = (sum_tof >= 0) ? ((sum_tof + n / 2) / n) : ((sum_tof - n / 2) / n);
         out_stats->span_ps = out_stats->max_tof_ps - out_stats->min_tof_ps;
+        out_stats->avg_length_mm = tdc_sync_ps_to_length_mm(out_stats->avg_tof_ps,
+                                                            ctrl->speed_m_s,
+                                                            ctrl->offset_ps);
+        out_stats->span_length_mm = out_stats->max_length_mm - out_stats->min_length_mm;
         return TDC_GP22_OK;
     }
 

@@ -1138,4 +1138,14 @@ USART HMI 1.68.1 和 Keil ARMCC 5 全量编译均为 0 错误、0 警告。TFT �
   2. 随后下达指令：“那你现在开始修改，电脑串口发给单片机指令，单片机接收到指令两个管脚都只发一个波，然后返回 TDC 的数据也就是时间间隔”。
 - **实现与验证**：
   - 修改 `STM32/User/tdc_pulse_test.h/.c`、`tdc_pulse_port.h/.c`、`main.c`（以及 `Tests/test_tdc_pulse_test.c`）：开机完成 `TDC-GP22 SPI2` 自检并将 `P1-31 (PH10)`、`P1-32 (PH11)` 及 `EN_START` 保持低电平；`USART1` 收到 `1`（或 `MEAS`/`START`/`SINGLE`，支持 `1 10` 连做 10 次单脉冲统计）后，拉高 `EN_START` 并 `0x70 Init` 布防 GP22，由 240 MHz `TIM5` One-Pulse + PWM Mode 2（`CCR1 == CCR2 == 24, ARR == 119`）在两脚 0 相位差同时只发出 **1 个 `400.00 ns` 正脉冲**并立即自动归零，静默等待反射与 `INTN` 后经 `SPI2` 读回 `RES_0`/`STAT`，关闭 `EN_START` 并在串口打印 `[TDC-1SHOT] OK | pulse=400.00 ns (sync 1-shot) | dt=... ns (... ps) | raw=... stat=0x0009 hits=1`（另附 `SELF`、`EDGE RISE/FALL`、`RANGE 1000/2000`、`CONT ON/OFF` 调阈值辅助）。
-  - GCC C99 `-Wall -Wextra -Werror` **262 项主机单测全部通过**；Keil ARMCC V5.06 全量编译 **`0 Error(s), 0 Warning(s)`**（`Code=35450 RO=2606 RW=88 ZI=7184`）；新 `CoaxCable_HMI_Link.hex`（2387 行 / 38144 数据字节，SHA256 `2ca9010d...`）校验通过并同步更新 `SHA256SUMS.txt`、共享记忆与 Obsidian。待用户烧录实测真实电缆 TDC 往返时间。
+  - GCC C99 `-Wall -Wextra -Werror` **262 项主机单测全部通过**；Keil ARMCC V5.06 全量编译 **`0 Error(s), 0 Warning(s)`**（`Code=35450 RO=2606 RW=88 ZI=7184`）；新 `CoaxCable_HMI_Link.hex`（2387 行 / 38144 数据字节，SHA256 `2ca9010d...`）校验通过并同步更新 `SHA256SUMS.txt`、共享记忆与 Obsidian。
+- **15:55 10 m 电缆首次 `1 10` 实测与比较器反相极性诊断**：
+  - 用户上传 10 m 电缆 `1 10` 串口实测截图（`10/10 ok, dt_avg=407.67 ns (407669 ps), min=407410 ps, max=407944 ps, p2p=534 ps, stat=0x0009`），要求先算出波速写进代码。
+  - **关键物理核查拦截**：对照 15:02 示波器实拍（该 10 m 电缆真实往返反射台阶为 `~100 ns`），指出 `407.67 ns = 400.00 ns（脉宽）+ 7.67 ns（前端链路延时）`，若按 `407.67 ns` 算得 `vp ≈ 0.4906×10⁸ m/s` 违背同轴电缆物理波速且实为捕获到了 `400 ns` 脉冲结束沿（说明 `TLV3501` 比较器反相输出：反射台阶上升时 `SP1` 输出下降沿、脉冲结束下降时 `SP1` 输出上升沿）。未将错误速度写入代码，指导用户直接在现成串口发送 `EDGE FALL` + `1 10`（及可选 `WIDTH 500` 反证）读取真实 `~107 ns` 往返时间后再写入正确波速与默认 `FALL` 极性。
+- **15:59～16:07 10 m 电缆真实往返时间 `103.761 ns` 实测通过 + 写入实测波速 `192,750,648 m/s` 与长度输出**：
+  - 用户 15:59 上传 `EDGE FALL` 截图（`10/10 FAIL rc=-5 stat=0x0201`），16:01 调准比较器后上传实测成功截图：**`STAT (10/10 ok) | dt_avg=103.76 ns (103761 ps) | min=103683 ps | max=103836 ps | p2p=153 ps`**（`stat=0x0009 hits=1`）。
+  - 按用户要求以 $L = 10.00\ \mathrm{m}$、$\Delta t = 103.761\ \mathrm{ns}$、未校准 $t_0 = 0$ 算得等效波速 **`192,750,648 m/s`（`~1.9275 × 10⁸ m/s`）**，写入 `tdc_pulse_test.h/.c`、`tdc_pulse_port.c`（每次测量直接打印 `len=xxxx.x cm (xx.xxx m, est)`，支持 `SPEED <m/s>`）及 `cable_meter.c`。
+  - 验证：GCC C99 **278 项主机单测全部通过**，Keil ARMCC V5.06 **`0 Error(s), 0 Warning(s)`**（`Code=36234 RO=2626 RW=88 ZI=7712`），新 `CoaxCable_HMI_Link.hex`（SHA256 `3a527429...`）校验通过并同步更新 `SHA256SUMS.txt`、共享记忆与 Obsidian。
+- **16:16～16:19 将 TDC `SP1 (STOP1)` 设为上电默认下降沿触发（`NEG_STOP1=1`）**：
+  - 用户询问“现在 TDC 能不能设置成默认下降沿触发”（确认 16:01 `103.76 ns` 实测正是基于 `EDGE FALL` 调好阈值测得）。
+  - 已在板级 `tdc_gp22_port.c`（`cfg==NULL` 默认 `neg_stop1=1U`，保持 `STA` `neg_start=0U` 上升沿）与 `tdc_pulse_test.h/.c`（`TDC_SYNC_DEFAULT_NEG_STOP1=1U`）中设为上电默认下降沿触发，保留 `EDGE RISE/FALL` 动态切换；GCC **280 项主机测试全部通过**，Keil **`0 Error(s), 0 Warning(s)`**（`Code=36278`），新 `CoaxCable_HMI_Link.hex`（SHA256 `39405ae3...`）校验通过并更新 `SHA256SUMS.txt`、共享记忆与 Obsidian。

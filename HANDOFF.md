@@ -1,12 +1,13 @@
 # 当前状态与接手操作
 
-## 2026-12-14 当前构建模式：STM32 双管脚同步单发 1 个 400 ns 脉冲 + TDC 时间间隔回传版（`COAX_TIM5_BENCH=1`，D19 第二步 —— 待烧录实测电缆 TDC 时间）
+## 2026-12-14 当前构建模式：STM32 双管脚同步单发 400 ns 脉冲 + TDC 时间与长度串口回传版（`COAX_TIM5_BENCH=1`，已写入 10 m 实测波速 `1.9275×10⁸ m/s`）
 
-- **当前交付状态（2026-12-14 15:15）**：继 15:02 在示波器实测确认连续 `400 ns` 脉冲在同轴电缆上的开路 TDR 反射台阶（宽约 `95～100 ns`）后，已按用户要求修改 `STM32/User/tdc_pulse_test.h/.c`、`tdc_pulse_port.h/.c`、`main.c` 并重新编译生成 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `2ca9010d...`，`Code=35450 RO=2606 RW=88 ZI=7184`，2387 行 / 38144 数据字节）。GCC C99 **262 项主机单测全部通过**（31 界面采集 + 50 SPI4 + 78 GP22 + 103 单次同步 400 ns 脉冲与 TDC 读回），Keil ARMCC V5.06 **0 Error(s), 0 Warning(s)**，`SHA256SUMS.txt` 27 项全部匹配，`FPGA/` 与 `screen/` 零改动。
-- **硬件连接与串口操作（`USART1` / 板载 USB-C `COM7`，`115200 8N1`，文本模式）**：
-  - 接线：**`P1-31 (PH10)` → `TDC STA`**；**`P1-32 (PH11)` → 匹配电阻/`OPA690` + 同轴电缆 + 高速比较器（`TLV3501`）→ `TDC SP1`**；**`P1-34..40` + `3.3V/GND` → `CJMCU-22` `SPI2/INT/RTN/DIS`**（不运行 `FPGA SPI4`）。
-  - 发送 **`1`**（或 `MEAS` / `START`）：单片机自动布防 TDC，`P1-31` 与 `P1-32` **0 相位差同时只发 1 个 `400.00 ns` 脉冲**后立即停回 `0 V`，随后经 `SPI2` 读回 TDC 测得的时间间隔并在串口打印：`[TDC-1SHOT] OK | pulse=400.00 ns (sync 1-shot) | dt=... ns (... ps) | raw=... stat=0x0009 hits=1`。
-  - 辅助命令：`1 10`（连续做 10 次单脉冲测时并统计 `dt_avg / min / max / p2p`）、`SELF`（重检 `SPI2`）、`EDGE RISE` / `EDGE FALL`（切换 `SP1` 比较器触发沿）、`RANGE 1000` / `RANGE 2000`、`CONT ON` / `0`（临时开/关连续 `1 kHz` 脉冲供示波器调比较器阈值，发 `1` 测 TDC 时会自动先关连续波）、`STAT`、`HELP`。
+- **最新实物里程碑（2026-12-14 16:01）**：用户在 **真实 H743 + 10 m 同轴电缆 + 模拟前端比较器 + `CJMCU-22`** 全物理链路上实测单脉冲 `1 10` 成功通过：**`10/10 ok`、`dt_avg = 103.76 ns (103,761 ps)`、`min = 103,683 ps`、`max = 103,836 ps`、峰峰抖动仅 `p2p = 153 ps`（折合仅 `1.5 cm` / `0.15%`）、`stat = 0x0009`**！
+- **当前交付状态（2026-12-14 16:18）**：按用户要求已将未校准（$t_0=0$）实测波速 **`192,750,648 m/s`（`~1.9275 × 10⁸ m/s`）** 及 **`TDC SP1 (STOP1)` 上电默认下降沿触发（`NEG_STOP1 = 1`，`STA` 保持上升沿触发）** 写入 `tdc_gp22_port.c`、`tdc_pulse_test.h/.c`、`tdc_pulse_port.c` 与 `cable_meter.c`，重新编译生成 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `39405ae3...`，`Code=36278 RO=2606 RW=88 ZI=7712`，2439 行 / 38972 数据字节）。GCC **280 项主机单测全部通过**，Keil **0 Error(s), 0 Warning(s)**，`SHA256SUMS.txt` 27 项全部匹配，`FPGA/` 与 `screen/` 零改动。上电复位后无需手发 `EDGE FALL`，直接发 `1` 即可测量。
+- **串口指令与返回（`USART1` / `COM7`，`115200 8N1`，文本模式）**：
+  - 发送 **`1`**（单测 1 次）：返回 `[TDC-1SHOT] OK | dt=103.76 ns (103761 ps) | len=1000.0 cm (10.000 m, est) | raw=... stat=0x0009`。
+  - 发送 **`1 10`**（连做 10 次单脉冲）：逐次输出并汇总 `[TDC-1SHOT] STAT (10/10 ok) | dt_avg=... | len_avg=1000.0 cm (10.000 m, est) | p2p=153 ps (1.5 cm)`。
+  - 辅助命令：`SPEED <m/s>`（如 `SPEED 200000000` 动态临时改波速）、`EDGE RISE/FALL`、`RANGE 1000/2000`、`CONT ON` / `0`、`SELF`、`RESET`、`STAT`、`HELP`。
 
 ## 2026-12-14 正式实测版（当前源码基线，正式模式开关 `COAX_TIM5_BENCH=0`）
 
@@ -281,5 +282,25 @@ Set-Location -LiteralPath 'E:\task\10.B_Coax\STM32'
   1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**262 项主机测试全部通过**（31 界面采集 + 50 SPI4 + 78 GP22 + 103 单次同步 400 ns 脉冲 + TDC 闭环）。
   2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=35450 RO-data=2606 RW-data=88 ZI-data=7184`。
   3. HEX 与哈希校验：`STM32/Output/CoaxCable_HMI_Link.hex` 共 2387 行、38144 数据字节（`0x08000000..0x080094FF`），校验和与 EOF 0 错误，确认包含 `CoaxCable STM32 1-SHOT TDC` 且未链接 `FPGA SPI4`；`SHA256SUMS.txt` 27 项全匹配，`git status --porcelain -- FPGA screen` 为空。
-- 未完成与下一步：**尚未烧录本版新 HEX 实测电缆 + 比较器 + TDC 闭环读数**。下一步由用户烧录 `CoaxCable_HMI_Link.hex`，将 `P1-31` 接 `TDC STA`、`P1-32` 经电缆与比较器接 `TDC SP1`（注意不可用杜邦线零延迟直连 `SP1`，需经过延迟 `>= 3.5 ns` 的电缆/比较器链路），在电脑串口发 `1`（或 `1 10`）读取真实电缆往返时间 `dt`；实测稳定后即可合入正式串口屏测长流程。
+- 未完成与下一步：**2026-12-14 15:55 用户已在 10 m 电缆上烧录实测 `1 10`（默认 `EDGE RISE`）**：`10/10 ok`、`stat=0x0009`、`dt_avg = 407.67 ns (407669 ps)`、`p2p = 534 ps`。经物理核查：此前示波器已证实该 10 m 电缆真实往返台阶约 `100 ns`，而 `407.67 ns = 400.00 ns（激励脉宽）+ 7.67 ns（OPA690+TLV3501 前端固有延时）`，说明比较器 `TLV3501` 为**反相输出**——在 `~107 ns` 反射上升台阶处输出的是**下降沿**（被默认 `EDGE RISE` 跳过），在 `400.00 ns` 脉冲结束下降处才恢复高电平输出上升沿被 TDC 捕获（若直接按 `407.67 ns` 算 10 m 波速会得出违背物理规律的 `0.49×10⁸ m/s` 且对任意线长恒等于脉宽）。暂未将错误波速写入代码；已提示用户无需重刷固件，直接在当前串口依次发送 **`EDGE FALL`** 和 **`1 10`** 获取真实 `~105～110 ns` 电缆往返时间后再写入波速与长度换算。
 - Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`。
+
+### 2026-12-14 16:01～16:07｜Google Antigravity｜10 m 真电缆单脉冲 TDC 全链路实测通过（`103.761 ns`）+ 写入实测波速 `1.9275×10⁸ m/s` 与长度输出
+
+- 用户实测进展：15:59 先试 `EDGE FALL` 报 `rc=-5 stat=0x0201`（证实 `CJMCU-22` `SP1` 电容耦合下正常使用默认上升沿 `RISE`）；16:01 调准比较器阈值后在 **10 m 真实同轴电缆**上发 `1 10` 一次全中：**`STAT (10/10 ok) | dt_avg=103.76 ns (103761 ps) | min=103683 ps | max=103836 ps | p2p=153 ps`**（全部 `stat=0x0009 hits=1`）。
+- 改动文件：
+  - 按 $v_p = 2L / \Delta t = 20\ \mathrm{m} / 103.761\ \mathrm{ns} = 192{,}750{,}648\ \mathrm{m/s}$ 将未校准（$t_0=0$）等效波速写入 `STM32/User/tdc_pulse_test.h`、`STM32/User/tdc_pulse_test.c`、`STM32/User/tdc_pulse_port.c` 与 `STM32/User/cable_meter.c`（串口每次测完直接输出 `len=xxxx.x cm (xx.xxx m, est)`，并新增 `SPEED <m/s>` 在线调速指令）。
+  - 更新 `STM32/Tests/test_tdc_pulse_test.c`（119 项单测）与 `STM32/Tests/test_hmi_app.c`（31 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、共享记忆与 Obsidian。未改动 `FPGA/` 与 `screen/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**278 项主机测试全部通过**（31 界面采集 + 50 SPI4 + 78 GP22 + 119 单次同步 400 ns 脉冲 + 长度换算）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=36234 RO-data=2626 RW-data=88 ZI-data=7712`。
+  3. HEX 与哈希校验：`CoaxCable_HMI_Link.hex` 共 2438 行、38948 数据字节（`0x08000000..0x08009823`），校验和与 EOF 0 错误；`SHA256SUMS.txt` 27 项全部匹配，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：待用户烧录本版新 HEX 在串口确认直接显示 `len=1000.0 cm (10.000 m, est)`，并可用另一长度电缆测试单点估算偏差（后续做两点校准分离硬件固定延时 $t_0$ 后即可兼顾短电缆与长电缆 `≤1%` 精度），随后将 STM32 `TIM5` 单脉冲采样直接合入正式串口屏界面。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 16:07）。
+
+### 2026-12-14 16:17～16:19｜Google Antigravity｜将 TDC `SP1 (STOP1)` 上电默认触发极性设为下降沿（`NEG_STOP1=1`）
+
+- 用户任务：要求将 TDC 设置为上电默认下降沿触发（适配反相比较器输出，上电即生效，免去每次复位手发 `EDGE FALL`）。
+- 改动文件：`STM32/User/tdc_gp22_port.c`（`cfg == NULL` 板级初始化默认置 `board_cfg.neg_stop1 = 1U`，使单脉冲台架与正式 `cable_meter` 均默认 `STA` 上升沿 + `SP1` 下降沿）、`STM32/User/tdc_pulse_test.h/.c`（`TDC_SYNC_DEFAULT_NEG_STOP1 = 1U`，上电与 `RESET` 默认 `FALL`，仍支持 `EDGE RISE/FALL` 动态切换）、`STM32/User/tdc_pulse_port.c`、`STM32/Tests/test_tdc_pulse_test.c`（121 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、共享记忆与 Obsidian。
+- 验证结果：GCC C99 **280 项主机测试全部通过**；Keil ARMCC V5.06 **`0 Error(s), 0 Warning(s)`**（`Code=36278 RO=2606 RW=88 ZI=7712`）；新 HEX（2439 行 / 38972 数据字节，SHA256 `39405ae3...`）校验 0 错误，`SHA256SUMS.txt` 27 项全匹配，`FPGA/` 与 `screen/` 零改动。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 16:19）。

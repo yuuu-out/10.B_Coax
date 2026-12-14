@@ -8,7 +8,7 @@
 #define CAPACITY 64U
 #define MIN_SAMPLES 8U
 #define WINDOW_MS 1200U
-#define SPEED_M_S 200000000UL /* nominal, uncalibrated */
+#define SPEED_M_S 192750648UL /* 1.9275e8 m/s from 10.00m @ 103.761ns, uncalibrated t0=0 */
 #define OFFSET_PS 0U
 CableReading meter;
 static TdcGp22 tdc;
