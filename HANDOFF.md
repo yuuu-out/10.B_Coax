@@ -1,0 +1,353 @@
+# 当前状态与接手操作
+
+## 2026-12-14 当前正式构建：串口屏对接 STM32 10 次同步 400 ns 单脉冲均值测长版（`COAX_TIM5_BENCH=0`，D20 —— 待上板点击屏幕验收）
+
+- **当前交付状态（2026-12-14 17:28 更新：串口屏 + 电脑串口指令双控版）**：在移除不必要自检拦截（`rc=-3`）与 `USART2` 噪声误报 `串口异常` 的基础上，已按用户要求**将电脑串口（`USART1`）发指令功能完整加回，与串口屏（`USART2`）同时可用**：
+  - **点串口屏「长度检测」**：自动执行 10 次双管脚同步 `400.00 ns` 单脉冲测量求平均值（默认 `SP1` 下降沿、波速 `192,750,648 m/s`），结果直接显示在串口屏上并在电脑串口打印明细与 `[MEAS] STAT` 汇总；
+  - **电脑串口发指令（`115200 8N1`）**：支持 `1`、`1 10`、`SELF`、`CONT ON` / `0`、`EDGE FALL/RISE`、`SPEED <m/s>`、`WIDTH <ns>`、`RANGE 1000/2000`、`STAT`、`RESET`、`HELP`；电脑发 `1` / `1 10` 测出的结果**同样自动同步刷新到串口屏**，修改 `SPEED` / `EDGE` 等参数对屏幕点击也实时生效。
+- **构建与校验结果**：生成 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `36de7dbb...`，`Code=40702 RO=3518 RW=148 ZI=8052`，2776 行 / 44368 数据字节），GCC **280 项主机单测全部通过**，Keil **0 Error(s), 0 Warning(s)**，9 控件 / 3 字库 / `1024x600` TFT / 27 项 `SHA256SUMS.txt` 整包校验全部通过，`FPGA/` 与 `screen/` 零改动。
+- **实物接线核对清单（全系统联调）**：
+  - **串口屏（`USART2`）**：屏 `RX` ← H743 `PA2`，屏 `TX` → H743 `PA3`，屏 `GND` ↔ H743 `GND` 共地（屏幕内需刷入 `screen/CoaxCable.tft`）。
+  - **脉冲与 TDC（`TIM5` + `SPI2`）**：`P1-31 (PH10)` → `CJMCU-22 STA`；`P1-32 (PH11)` → 前端电路 + 同轴电缆 + 比较器 → `CJMCU-22 SP1`；`P1-34..40` + `3.3V/GND` → `CJMCU-22 SPI2/INT/RTN/DIS`。
+  - **电脑调试与指令串口（`USART1` / `COM7`，`115200 8N1`）**：既接收 `1`、`1 10`、`SELF`、`CONT ON/OFF`、`EDGE`、`SPEED`、`HELP` 等指令，也实时打印点屏幕或发指令的所有测量日志。
+
+## 2026-12-14 正式实测版（当前源码基线，正式模式开关 `COAX_TIM5_BENCH=0`）
+
+配套文件为 `screen/CoaxCable.HMI`、`screen/CoaxCable.tft` 和 `STM32/Output/CoaxCable_HMI_Link.hex`。取消预设结果和人工场景选择。只有 FPGA SPI4 和 GP22 SPI2 测量链通过检查并取得有效时间，才显示长度。默认波速 2.00×10⁸ m/s，系统延时按零处理，未校准长度仅为估算。负载识别、开路电容、校准尚无正式后端，保留空值与未就绪提示。
+
+本次基于 f014eb6 及工作区已有 TIM5 改动。改造前备份在 E:/task/CoaxBackup_1214，旧版预设数据文件已移出正式目录。首次编译因旧 hmi_app.o 与 usart.o 无法重写而失败，移出这两个旧对象后全量编译和复测均通过。禁止把旧版下载文件混入本版。
+
+USART HMI 1.68.1 和 Keil ARMCC 5 全量编译均为 0 错误、0 警告。TFT 为 6,828,680 字节，HEX 有效数据 32,308 字节。主机测试 250 项通过，含界面与采集 31、SPI4 协议 50、GP22 驱动 78、独立 TIM5 台架测试 91。已校验 HEX 记录、工程文件引用、九个控件名、三套内嵌字库、TFT 型号与大小及 SHA256。未烧录，未实测。
+
+先断电确认接线，撤下 TIM5 PH10/PH11 及 AFG 等外部测试驱动，避免与 FPGA 或前端输出并接。SPI4 主机 PE2/PE4/PE6/PE5 分别接 FPGA 的 SCK/CS_N/MOSI/MISO 并共地。GP22 走独立 SPI2。FPGA 的 tdc_start_o 接 START，pulse_o 经模拟前端和反射检测接 STOP1。
+
+先核对两板电平和 SOF 版本。分别更新屏幕和 MCU，串口 COM7（以实际端口为准）115200 8N1 观察 CoaxCable REAL、SPI4 自检、GP22 初始化与心跳。开路已知长度电缆后按长度检测。观察两路波形、时间、有效数、停波及误差。单独验证断线、超时和恢复后重测。停波未确认时先隔离输出并检查链路。
+
+以下旧版记录与上述内容冲突时，以本次交接为准。
+
+更新日期：2026-12-14。最近交接者：Google Antigravity（已按用户要求在 `f014eb6` 基础上实现 STM32 `TIM5` `PH10(P1-31)->STA` / `PH11(P1-32)->SP1` 双管脚可调间隔脉冲与 `USART1` 串口指令闭环测试 TDC-GP22，290 项主机单测通过、Keil 全量编译 0 错误/0 警告并产出新 HEX，待用户烧录实测）。项目路径 `E:\task\10.B_Coax`。
+
+## 一、先记住当前停在哪里
+
+第二阶段的模拟检测软件和新屏幕已完成。配套 HEX、HMI、TFT 均在磁盘。2026-12-14 已新增 **`tdc_pulse_test.c/.h` + `tdc_pulse_port.c/.h`** 并接入 `main.c` 与 `USART1`：用户无需信号发生器或 FPGA，只需把 H743 的 **`P1-31 (PH10)` 接 CJMCU-22 `STA`、`P1-32 (PH11)` 接 `SP1`**（保留 `P1-34..40` SPI2 与 `3.3V/GND`），即可在电脑串口（`USART1`，115200 8N1）发送间隔时间（`4～1900 ns`，如 `100`、`250ns`、`1.2us`、`100 10`），由 `TIM5`（240 MHz 硬件单脉冲，步进 4.17 ns）发出双脉冲、读取 TDC-GP22 实测结果并回传串口；串口屏模拟主循环保持完全兼容。最新构建结果：主机测试 **290 项全部通过**（75 模型 + 46 HMI + 78 TDC-GP22 + 91 双脉冲与串口闭环），Keil ARMCC V5.06 全量编译 **0 Error(s), 0 Warning(s)**（`Code=35418 RO=2366 RW=84 ZI=7652`），新 `CoaxCable_HMI_Link.hex`（2370 行、37868 数据字节）校验和与 EOF 检查通过。
+
+硬件状态分层：据 11-30 交接记录，用户已反馈上一版模拟固件烧录成功、真屏 `TJC1060X570_011C_I` 已点亮初始页并完成台架接线（按钮全分支及串口日志仍待验收）；**2026-12-03 用户的 CJMCU-22（TDC-GP22）模块已到货**，已根据正反面实拍确认左侧蓝排针丝印、无板载 LDO（严禁 5 V，只接 3.3 V）及右侧超声波 `331`（330 Ω）+ `10 nF` 外围件；**当前正待用户按 SPI2 接线表连线、烧录本次新 HEX 并在 USART1（115200 8N1）回传自检结果**。所有屏幕结果仍为预设模拟值，真实测长/R/C 业务采集、校准和动态数值显示尚未接入。接口草案和 v2 Word 已生成，队友确认仍待回收。
+
+接手后先读 AGENTS 和全部共享记忆，核对实际文件与用户最新要求再工作。
+
+## 二、当前正确文件
+
+| 用途 | 根目录下路径 |
+| --- | --- |
+| Keil 入口 | STM32/Projects/MDK-ARM/STM32H743.uvprojx |
+| 目标 | CoaxCable_HMI_Link |
+| MCU 下载 | STM32/Output/CoaxCable_HMI_Link.hex |
+| 屏幕编辑 | screen/CoaxCable_Sim.HMI |
+| 屏幕下载 | screen/CoaxCable_Sim.tft |
+| 当前效果预览 | screen/preview_sim_idle.png、preview_sim_success.png，非实物截图 |
+| 资源索引 | screen/sim_assets_manifest.json、STM32/User/ui_assets.h |
+| 构建/测试日志 | STM32/build.log、STM32/Tests/test_results.txt |
+| 验证说明 | STM32/VALIDATION.md、screen/build_validation.txt |
+| 交付文件哈希 | SHA256SUMS.txt，11 项，本次读取核对全部匹配 |
+
+旧 H743_TJC_LED 页面在 screen/legacy_stage1；旧独立工作副本和原演示只供参考。当前 HEX 必须配套当前 TFT 更新。
+
+## 三、接手前只读检查
+
+在 PowerShell 使用绝对路径；以下命令仅用于核对，不需要先改代码：
+
+```powershell
+Set-Location -LiteralPath 'E:\task\10.B_Coax'
+git status --short
+Get-Content -LiteralPath '.\AGENTS.md'
+Get-Content -LiteralPath '.\PROGRESS.md'
+Get-Content -LiteralPath '.\STM32\VALIDATION.md'
+```
+
+继续阅读 PROJECT_CONTEXT、DECISIONS、CHAT_HISTORY 和子目录说明。工作树原本已有大量 Drivers、User、Keil 配置、Output 改动与未跟踪文件，甚至旧 Output 删除记录。它们不是本轮文档任务造成，不得清理、重置或把所有改动算作自己的成果。FPGA 本轮 `git status --porcelain -- FPGA` 为空，但不代表 FPGA 业务已验证。
+
+## 四、下一步建议：真实板卡验证模拟流程
+
+这些是建议的接续步骤，尚未执行。用户当前只要求共享记忆，本轮不代为烧录或改硬件。
+
+1. 用户断电核对转接板同名信号及 TTL 设置；确认屏电源为稳压 5V、额定电流满足屏规格、H743 与屏供电负极共地。
+2. PA2→屏 RX，PA3←屏 TX。H743 可由 COM USB-C 供电；调试时不额外并联不明两路 5V 正极。屏幕升级时先断开 MCU 串口线避免多设备驱动。
+3. ST-Link 按 SWD 接线，用 Keil 或兼容下载工具烧入当前 HEX；屏幕下载当前 TFT 后复位。
+4. 电脑口打开 115200 8N1；MCU 应输出 `CoaxCable SIMULATION ready. NO REAL MEASUREMENTS. USART2 PA2/PA3 115200 8N1`。
+5. 先不测长直接点负载：应提示先完成长度检测。
+6. 成功场景点长度：先正在检测，约 1.2 秒结果保持，1500 cm、1500 pF、开路；再点负载，电阻为 20.0 Ω。
+7. 改模拟负载为电容/开路再检测，分别 200 pF/开路；检测中重复点击不得重启或换场景。
+8. 失败场景约 0.9 秒显示检测失败；超时场景约 4 秒显示检测超时。切回成功可重试，失败不沿用旧负载数值。
+9. 模拟校准成功只显示固定参数、不存储真实系数；之后负载检测应要求重新测长。测试校准失败/超时分支。
+10. 屏幕单独重启后观察当前显示和 sendxy 恢复；记录按键坐标/MCU 日志/显示是否一致、固件与 TFT 哈希、异常现象和实际耗时。
+
+如果屏幕完全不响应，先分辨无供电、TTL/接线不符、MCU 收不到触摸、MCU 有日志但屏不刷新等阶段；不要直接改成另一个串口或丢弃已有协议。
+
+## 五、需要软件修改时的构建步骤
+
+```powershell
+Set-Location -LiteralPath 'E:\task\10.B_Coax\STM32'
+.\build.ps1
+.\Tests\run_tests.ps1 | Tee-Object -FilePath '.\Tests\test_results.txt'
+```
+
+构建脚本默认 `D:\Keil5\UV4\UV4.exe`，支持 `-Keil` 参数；ARMCC 5.06 update 5、设备包 2.7.0。脚本全量编译目标 CoaxCable_HMI_Link 并核对 0 错误/警告。GCC 路径见 PROJECT_CONTEXT。测试脚本会生成两个测试 exe；不要在纯文档任务中无必要地重跑并覆盖历史记录。
+
+屏幕使用 `E:\USART HMI\USART HMI.exe` 打开当前 HMI，检查目标、资源、初始化脚本，编译后重新导出当前目录 TFT。修改 Python 资源生成脚本或 PNG 不会自动更新 HMI。GUI 打开 HMI 时可能独占文件，做哈希读取遇到锁应先保存并正常关闭编辑器，不强制结束用户其他工作。
+
+未来真实代码任务的顺序建议：先与队友对齐接口及真实量纲→实现能显示任意数值的界面→用可控协议输入检查异常→接真实采集→加真实校准/保存→精度和耗时验收。具体以用户下一条要求为准。
+
+## 六、已知问题、局限和待确认项
+
+| 问题 | 当前情况 | 下一步 |
+| --- | --- | --- |
+| 实物全流程验收未完成 | 交接已有接线、烧录反馈和真屏点亮记录；未取得全分支及串口日志 | 按上节验收清单补齐，不重复登记为从未烧录 |
+| 固定数值图片 | 结果由 fixture 与图片选项决定，不支持任意真实值 | 扩展渲染，不能仅替换数值字段 |
+| 真实校准未做 | 速度/偏移是演示值，未参与测长运算，未掉电保存 | 确定参考采集和存储方案 |
+| FPGA 接口未定 | UART/SPI 只是候选，未约定帧和引脚 | 与队友确认数据量、格式、有效性和时序 |
+| FPGA 文件集成状态未知 | 存在 AD9233 代码；qsf 顶层 fpga，所读模块 top | 只记录，交队友核对，不越界修改 |
+| 电气条件不足 | 电源额定电流、转接板内部和屏 TTL 状态未实测 | 结合规格、丝印及实际测试确认 |
+| 刷新延迟描述 | 根 README 本轮已澄清为50ms最小刷新间隔 | 实际响应上界还受同步串口/调度影响；仅澄清文档，未改代码 |
+| 工程非干净工作树 | 大量已有变更及未跟踪文件 | 逐文件识别，避免全局回滚/提交 |
+| 临时备份可能丢失 | 备份在本机临时目录 | 若需长期保留，由后续明确任务迁至可靠位置 |
+| 多客户端读入未验收 | 已有统一入口与启动提示 | 实际切换时要求智能体复述当前阶段和未完成项，检查其回写 |
+
+需要用户/队友提供而尚未有答案：屏幕供电额定电流与 TTL 状态，转接板内部连接，真实接线/下载现象；FPGA 输出是时间/计数/波形还是处理结果、单位缩放、完成条件、错误码、物理接口；R/C 硬件输出物理量与采集归属；真实校准参考样本。
+
+## 七、历史备份和可读历史范围
+
+- 迁移覆盖前 STM32 完整备份：`C:\Users\ADMINI~1\AppData\Local\Temp\CoaxCable_STM32_before_migration_20261129_eca9aa21.zip`，本次确认存在。
+- 第二阶段修改前备份：`C:\Users\ADMINI~1\AppData\Local\Temp\CoaxCable_before_simulation_89ec2bf1.zip`，本次确认存在。
+- 本次更新前原 AGENTS：`C:\Users\ADMINI~1\AppData\Local\Temp\coax_AGENTS_before_shared_memory_20261129.md`；其重要规则已融入新规范。
+- 文档任务前文件校验基线：`C:\Users\ADMINI~1\AppData\Local\Temp\coax_memory_baseline_20261129.json`。只存路径和哈希，不存凭据。
+- 历史主对话“同轴电缆长度与终端负载检测装置”11 回合、关联“解读项目代码”2 回合，已分段读取至所暴露分页结束；64 条可见消息存于 CHAT_HISTORY。
+- Antigravity/Claude 原会话、线下队友讨论、实物测试记录没有可访问原文，不能猜写。
+
+## 八、跨 AI 切换的使用方法
+
+将项目根目录作为工作区，让接手智能体先读 AGENTS 及五份记忆，再按任务查看代码。Claude 的 CLAUDE.md 只导入 AGENTS；Antigravity 使用根 AGENTS。入口文件属于项目文档，不修改用户全局 AI 设置。
+
+用户可直接发送：
+
+> 接手 E:\task\10.B_Coax。先按 AGENTS.md 读取共享记忆，告诉我当前完成到哪、哪些仅为模拟、哪些尚未实物验证，再继续我指定的任务。保护已有改动，不修改队友 FPGA，结束后更新 PROGRESS、HANDOFF、必要的决策/历史和黑曜石。
+
+验证记忆读取的方法：接手者应能指出 CoaxCable_Sim.HMI/TFT、USART2 PA2/PA3、先测长后负载、固定模拟值、121 项历史软件检查与尚无实物结果。若回答仍指向旧流水灯页或宣称真实测量已完成，应停止依赖该回答并重新读文件。
+
+## 九、会话交接记录
+
+### 2026-11-29｜OpenAI Codex｜建立共享记忆
+
+- 用户任务：建立六份中文共享记忆，完整分析可访问历史、保留重要细节、不可虚构或保存凭据，不改现有源代码。
+- 已完成：更新 AGENTS；创建 PROJECT_CONTEXT、PROGRESS、DECISIONS、HANDOFF、CHAT_HISTORY；增加仅导入规范的 CLAUDE 入口；README 添加导航；Obsidian 记录本次交接体系。
+- 历史取证：主对话与同项目代码解读均读取至接口分页结束，保留用户与助手可见文字，排除无关聊天、隐藏推理、原始凭据和冗长工具输出。
+- 检查：读取当前实现、构建/测试日志和 FPGA 相关入口；9 项既有交付 SHA256 全匹配；本次不重跑固件/屏幕构建或 C 测试。
+- 文档写入前基线包含 462 个文件，其中正在被编辑器占用的 keil-assistant.log 无法取得哈希；其余文件最终逐项核对，结果在下方补记。该活动日志不属于源代码。
+- 最终文件检查：排除本轮允许更新的根 AGENTS、README 及上述一个活动日志，459 个原有文件的 SHA256 均与任务前一致，无意外修改或删除；新增文件仅为五份共享记忆和 CLAUDE.md。这覆盖现有源码、工程配置、测试、资源、HMI/TFT、固件和日志等可读取文件。
+- 文档检查：六份共享记忆及 Claude 入口存在，历史 64 条消息已归档，项目内的新导航链接已核对，未发现所检查格式的疑似凭据。该检查不宣称具有通用凭据识别能力。
+- Obsidian 已同步：新增“共享记忆与交接.md”，README 增加入口，讨论记录追加本次要求、成果和验证边界。
+- 待办：无本轮代码待恢复；接续任务等待用户指定。建议先实物联调模拟流程，再约定真实接口。
+
+### 2026-11-29｜Google Antigravity｜接手核查与草拟 FPGA／硬件最小接口协议清单
+
+- 用户任务：先完整读取六份共享记忆核实当前开发状态且不改源代码；随后指定“先草拟给 FPGA/硬件队友的最小接口协议清单”。
+- 已读材料：完整读取 `AGENTS.md`、`PROJECT_CONTEXT.md`、`PROGRESS.md`、`DECISIONS.md`、`HANDOFF.md`、`CHAT_HISTORY.md`（全部 989 行）、`README.md`、`STM32/AGENTS.md`、`STM32/README.md`、`STM32/VALIDATION.md`、`screen/README.md`、`screen/build_validation.txt`、`SHA256SUMS.txt`、Obsidian `AGENTS.md`/`README.md`/`接口协议.md`/`方案设计.md`/`讨论记录.md`，以及只读核对 `STM32/User/*`、`usart.h`、`build.log`、`test_results.txt`、`FPGA/rtl/top.v`、`ad9233_top.v`。
+- 改动文件：仅文档更新——新增可直接发给队友的 `接口协议确认清单_给FPGA与硬件队友.md`；更新根目录 `HANDOFF.md`、`PROGRESS.md`、`CHAT_HISTORY.md`；更新 Obsidian `接口协议.md`、`讨论记录.md`。未改动任何源代码、工程配置、HMI/TFT、图片、HEX 或 `FPGA/`。
+- 验证命令与真实结果：只读校验 `SHA256SUMS.txt` 全部 9 项哈希匹配，`git status --porcelain -- FPGA` 为空，`screen/sim_assets/` 共 39 张 PNG；本轮为纯文档任务，未重跑 Keil 编译、屏幕编译或 C 主机测试。
+- 未完成与原因：协议清单仅为草案，尚未得到 FPGA／硬件队友回复定稿；实物烧录与物理 UART 联调仍待用户上板验证。
+- 下一步动作：将草案清单发给队友确认 4 项核心边界与关键参数（尤其确认 `ad9233_top.v` 是否进入正式方案、UART 还是 SPI、R/C 采集归属）；同步推进实物模拟流程验收（N01/N02），定稿后再启动串口屏动态数值显示（N04）与真实协议联调编码。
+- Obsidian 同步情况：已同步更新 `接口协议.md`（追加草案 v0.1）与 `讨论记录.md`（追加 2026-11-29 接手与草案记录）。
+
+### 2026-11-30｜Google Antigravity｜校准方法与其余指标测量原理/公式研究
+
+- 用户任务：研究校准如何进行、除测长外其余指标（电缆开路电容、负载类型、终端电阻/电容）如何测量及核心公式。
+- 已读材料：复核 Obsidian 中的原题 PDF（4 页）、`测试与校准.md`、`方案设计.md`、`同轴电缆长度与终端负载检测装置.md`。
+- 改动文件：仅文档更新——新增可直接发给队友的 `与队友对接md/测量原理_公式与校准方案_给队友讨论版.md`、v1 Word `与队友对接md/同轴电缆检测装置_三方对接确认与测量校准方案.docx` 与按方案 A（D14）更新的带时间戳 v2 Word `与队友对接md/2026-11-30_0526_同轴电缆检测装置_三方对接确认与测量校准方案_v2.docx`；更新 Obsidian `方案设计.md`、`测试与校准.md`、`接口协议.md`、`讨论记录.md`；更新根目录 `DECISIONS.md`（D14）、`HANDOFF.md`、`CHAT_HISTORY.md`。未改动任何源代码、工程配置、HMI/TFT、HEX 或 `FPGA/`。
+- 补充进展：用户提供了硬件队友现有的 LM393 LC 振荡测容模块原理图（$L_1=100\ \mu\mathrm{H}$、$C_{12}=C_{13}=1000\ \mathrm{pF}$，输出 P35 约 150～360 kHz 方波），已完成可用性评估、免电感误差自校准公式推导与 5 项硬件/软件风险提示（3.3 V 上拉电平、接电阻停振超时、C0G/NP0 温漂与 LM393 延时、继电器隔离、STM32/FPGA 测频归属），已同步 Obsidian 并按用户要求补充进 `与队友对接md/测量原理_公式与校准方案_给队友讨论版.md`，待实测验证。随后用户明确确定 **D14（方案 A）**：外置 TDC-GP22 的 3.3 V SPI 直接接 STM32H743（已登记 `DECISIONS.md` 及 Obsidian；尚未选定具体 SPIx 引脚，也未编写驱动代码）。2026-11-30 晚间用户上传实物通电照片：电池+双层电源板驱动真屏 `TJC1060X570_011C_I` 已正常点亮并显示 `CoaxCable_Sim.tft` 初始页面，H743 已固定并经三线接入转接板，用户反馈上一版固件已成功烧入无问题（全分支交互点击结果待用户补充确认）。
+- 验证与边界：纯理论与公式梳理，无代码改动，未重跑编译或测试；所述 R/C 电路与校准流程为候选分析，待硬件/FPGA 队友回复接口确认清单后定稿。
+- 下一步动作：等待队友确认 `接口协议确认清单_给FPGA与硬件队友.md` 并并行开展实物模拟流程验收（N01/N02）。
+
+### 2026-12-01｜Google Antigravity｜输出阶段进度总结至 `交互文档AI/`
+
+- 用户任务：将当前整体进度总结为一个 Markdown 文件，存放于 `E:\task\10.B_Coax\交互文档AI`。
+- 改动文件：新增 `交互文档AI/2026-12-01_0259_当前开发进度总结.md`；同步更新 `HANDOFF.md`、`CHAT_HISTORY.md` 及 Obsidian `讨论记录.md`。未改动任何源代码、工程配置、HMI/TFT、HEX 或 `FPGA/`。
+- 核对证据：现场复核 `SHA256SUMS.txt` 全部 9 项哈希匹配、`git status --porcelain -- FPGA` 为空。
+- 下一步动作：待用户确认真屏 6 项交互分支通过（关闭 N01/N02），并指定从 H743 引脚规划/`tdc_gp22` 驱动、纯 C 算法校准模块、串口屏动态数值显示（N04）或 BL24C16F EEPROM 中的哪一项启动正式编码。
+
+### 后续交接追加格式
+
+每次追加日期/智能体/任务、已读材料、改动文件、验证命令和真实结果、未完成与原因、下一步动作、Obsidian 同步情况。结束后把上方“当前状态”更新为唯一最新版本，保留本节历史，不删除旧决策依据。
+
+### 2026-12-01｜OpenAI Codex｜读取 Antigravity 进度总结并校正当前状态
+
+- 用户输入：提供 `交互文档AI/2026-12-01_0259_当前开发进度总结.md`，未附新的文字开发指令；本轮限于接手核对，不执行文档内建议的编码、采购、发消息或实物操作。
+- 已读：所附总结、根共享记忆相关历史和 D14、README，以及 Obsidian 项目规范、首页、README、共享记忆与讨论记录；核对九项交付哈希和 FPGA 工作树。
+- 继承进展：据既有 Antigravity 记录，11-30 已有烧录成功反馈、台架接线、真屏显示模拟初始页；仍缺按钮全分支及日志验收。用户选择 GP22 SPI 接 STM32 已记录为 D14，实际 SPIx/引脚和驱动未落实。
+- 修正：PROJECT_CONTEXT、PROGRESS、HANDOFF、README 中仍把“未烧录/未接线”当最新状态的文字，改为上述分层状态；保留既有历史。对接文档存在不证明已发送或队友已同意。
+- 验证：本轮 SHA256SUMS 九项全部匹配，FPGA 工作树无改动；未改源码、HMI/TFT、HEX、工程配置，未重新构建或运行 C 测试；未重新查验原始实拍或实物。
+- 下一步：由用户指定具体开发项；保留总结列出的引脚/GP22 驱动、纯 C 校准、动态数值显示、EEPROM 待办，不擅自开工。
+- Obsidian：同步共享记忆与交接笔记、首页状态及讨论记录。
+
+### 2026-12-02｜Google Antigravity｜研读 TDC-GP22 官方数据手册（DB_GP22_en V0.9）
+
+- 用户任务：审阅上传的 93 页 `TDC-GP22 Data Sheet (DB_GP22_en V0.9)`，提取与本项目 TDR 测长、CJMCU-22 接线/改板及 STM32 SPI 驱动直接相关的硬性规范。
+- 关键核实结论：确认 Fig. 6.1 即 CJMCU-22 外围（无 LDO、严禁开关电源噪声、`STOP1/2` 串 10 nF + 330 Ω 至 `FIRE`、需拉高 `EN_START`）；确认 Mode 1（`MESSB2=0`, `EN_ANALOG=0`, `DELVAL1/2/3=0`, `DOUBLE_RES=1` 得 45 ps / 35 ps RMS，或 `STOP2-STOP1` 实现 0 ns 零盲区）；确认 `DIV_CLKHS=1/2` 防 ALU `0xFFFFFFFF` 溢出、`0x81/0xB5` SPI 自检、Q16.16 换算公式与官方 Bug Report 避坑要点。
+- 改动文件：仅文档更新——Obsidian `接口协议.md`、`讨论记录.md` 与根目录 `HANDOFF.md`、`CHAT_HISTORY.md`；未改动任何源代码。
+
+### 2026-12-02｜Google Antigravity｜锁定 H743 SPI2 引脚并实现 `tdc_gp22` 驱动与主机单测
+
+- 用户任务：查 H743 CB V1.5 原理图定死空闲 SPIx 引脚，按 `DB_GP22_en V0.9` 写出 `tdc_gp22.c/.h` 驱动 + 主机单测（含 `0x81/0xB5` 自检、Mode 1 `DOUBLE_RES=1` 配置、Q16.16 转 `tof_ps` 与超时处理）。
+- 原理图核对结果（`STM32H743IIT6 CB V1.5_SCH.pdf`）：锁定 Header P1-34～P1-40 连续 7 脚（零板载 IC 占用、零 JTAG 冲突）——`PB12` SSN、`PB13` SPI2_SCK(AF5)、`PB14` SPI2_MISO(SO)、`PB15` SPI2_MOSI(SI)、`PD11` INTN（上拉低有效）、`PD12` RSTN（低有效）、`PD13` EN_START（高有效）；同时确认板载 BL24C16F 接 `PH4/PH5`（I2C2），预留 `PB10/PB11`（USART3）给 FPGA、`PA5/PA7/PC2/PC3` 给 ADC。
+- 改动文件：新增 `STM32/User/tdc_gp22.h`、`tdc_gp22.c`（纯 C 无 HAL 依赖）、`tdc_gp22_port.h`、`tdc_gp22_port.c`（H743 HAL SPI2 Mode 1，~1.875 MHz）、`STM32/Tests/test_tdc_gp22.c`；更新 `STM32/Projects/MDK-ARM/STM32H743.uvprojx`（加入 `tdc_gp22.c`、`tdc_gp22_port.c`、`stm32h7xx_hal_spi.c`、`stm32h7xx_hal_spi_ex.c`）和 `STM32/Tests/run_tests.ps1`；同步更新共享记忆与 Obsidian。未改动 `main.c`、`hmi_app.c`、`measure_demo.c`、`screen/` 或 `FPGA/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**75 模型 + 46 HMI + 78 TDC-GP22 = 199 项全部通过**，已写入 `STM32/Tests/test_results.txt`。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：全量编译包含新增 4 个源文件 **0 Error(s), 0 Warning(s)**，已写入 `STM32/build.log`；`SHA256SUMS.txt` 既有 9 项交付物哈希完全不变（现有模拟 HEX 行为零破坏）。
+- 未完成与下一步：尚未在真实 TDC-GP22 硬件上执行实物 SPI 自检与脉冲测量；下一步可继续做（1）纯 C 滤波与两层校准核心算法模块 + 单测，（2）串口屏动态连续数值显示（N04），或（3）板载 BL24C16F（I2C2 PH4/PH5）EEPROM 掉电存取。
+- Obsidian 同步情况：已同步更新 `接口协议.md`、`代码编写.md` 与 `讨论记录.md`。
+
+### 2026-12-03｜Google Antigravity｜CJMCU-22 实物核对并接入 `main.c` 上电 SPI2 非阻塞自检
+
+- 用户任务：反馈 TDC 模块已到货并上传 CJMCU-22 正反面实拍照片询问接线步骤；随后明确指示“开始加进去吧”，要求在 `main.c` 加入上电非阻塞 TDC-GP22 SPI2 自检日志并编译新 HEX。
+- 实物核对结果（用户实拍）：确认该模块为 `CJMCU-22`（4.000 MHz 主晶振 + 32.768 kHz 副晶振、无板载 LDO、仅支持 3.3 V 供电）；左侧蓝色 10P 排针自上而下为 `VCC, GND, FIN(空), DIS(EN_START), INT, SSN, SCK, SI, SO, RTN(RSTN)`；右侧黑色排针 `SP1/SP2` 旁可见两颗 `331`（330 Ω）与两颗棕色 `10 nF` 电容（对应官方 Fig. 6.1，SPI 自检阶段无需动烙铁，待后续接高速比较器时再拆/短接）。
+- 改动文件：
+  - `STM32/User/main.c`：引入 `tdc_gp22_port.h`，开机 `hmi_app_init()` 与模拟就绪日志之后非阻塞调用 `tdc_gp22_port_init(&g_tdc, NULL)` 并回读 `reg1_hi`（成功时同时读 `STAT`），在 USART1 打印 `TDC-GP22 SPI2 self-test PASS (...)` 或 `FAIL rc=... reg1_hi=...`，无论成败均正常进入 `while (1) { hmi_app_task(); }`。
+  - `STM32/Output/CoaxCable_HMI_Link.hex`（及 Keil 构建产出）、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、`PROGRESS.md`、`HANDOFF.md`、`CHAT_HISTORY.md` 及 Obsidian `代码编写.md`、`讨论记录.md`。未改动 `hmi_app.c`、`measure_demo.c`、`screen/` 或 `FPGA/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**199 项主机测试全部通过**（75 模型 + 46 HMI + 78 TDC-GP22）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=27942 RO-data=1090 RW-data=76 ZI-data=3660`（首次将 `tdc_gp22.o`、`tdc_gp22_port.o`、`stm32h7xx_hal_spi.o` 链接进正式 HEX）。
+  3. Intel HEX 校验：1823 行、29108 数据字节、起始 `0x08000000`、0 校验错误、EOF `:00000001FF` 正常；`git status --porcelain -- FPGA` 为空；已同步更新 `SHA256SUMS.txt` 中 `main.c`（`6ac9bfe9...`）与 `CoaxCable_HMI_Link.hex`（`511d61f4...`）。
+- 未完成与下一步：**尚未在真实硬件上执行烧录与通电 SPI2 自检**。下一步由用户按 H743 `P1-1/2`（3.3V/GND）+ `P1-34..40`（PB12..PB15, PD11..PD13）接好 CJMCU-22 左侧 9 线，ST-Link 烧入新 `CoaxCable_HMI_Link.hex`，在 USART1（115200 8N1）复位观察自检日志并回传。
+- Obsidian 同步情况：已同步更新 `代码编写.md` 与 `讨论记录.md`。
+
+### 2026-12-14｜Google Antigravity｜实现 STM32 双管脚可调间隔脉冲与串口指令闭环测试 TDC-GP22
+
+- 用户任务：先核查当前检出版本 `f014eb6`（`TDC模块测试版（未测试）`）的内容；随后要求“先测试 TDC 模块测量时间是否正常，用两个管脚按照一定间隔发送脉冲，通过串口指令发送间隔时间，STM32 接收到 TDC 发回的数据后通过串口发回来”（中途电脑关机暂停后于 12-14 继续完成）。
+- 已读材料：完整读取根目录 6 份共享记忆（含 `CHAT_HISTORY.md` 全文 1085 行）、`README.md`、`STM32/AGENTS.md`、`STM32/README.md`、`STM32/VALIDATION.md`、`screen/README.md`、`SHA256SUMS.txt`、Obsidian `AGENTS.md`/`README.md`/`接口协议.md`/`代码编写.md`/`测试与校准.md`/`讨论记录.md`，以及 `STM32H743IIT6 CB V1.5_SCH.pdf` 原理图与 `STM32/User/*`、`usart.c`、`sys.c`。
+- 改动文件：
+  - 新增 `STM32/User/tdc_pulse_test.h`、`STM32/User/tdc_pulse_test.c`（纯 C 无 HAL 依赖：兼容 `\r\n`/`\n`/`\r`/无换行 35 ms 自动结帧的行提取器、`ns/ps/us` 与连测次数指令解析、240 MHz tick 量化、`DIV_CLKHS` `/2`↔`/4` 自动量程切换及 TDC 闭环执行与统计）。
+  - 新增 `STM32/User/tdc_pulse_port.h`、`STM32/User/tdc_pulse_port.c`（H743 `TIM5` 240 MHz 单脉冲 PWM Mode 2 驱动：`P1-31 PH10 -> STA`、`P1-32 PH11 -> SP1`，无上电毛刺，飞行窗口期 SPI/UART 静默，`USART1` 256 字节中断接收队列、ORE 错误自恢复与纯 ASCII 诊断输出）。
+  - 新增 `STM32/Tests/test_tdc_pulse_test.c`（91 项虚拟 GP22 + 脉冲闭环单测），并更新 `STM32/Tests/run_tests.ps1`。
+  - 更新 `STM32/Drivers/SYSTEM/usart/usart.c`（1 行接收字节入队调用）、`STM32/User/main.c`（初始化与主循环轮询）、`STM32/Projects/MDK-ARM/STM32H743.uvprojx`（加入 `tdc_pulse_*.c` 与 `stm32h7xx_hal_tim*.c`）、编译产物 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、根目录共享记忆与 Obsidian。未改动 `hmi_app.c`、`measure_demo.c`、`screen/` 或 `FPGA/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**290 项主机测试全部通过**（75 模型 + 46 HMI + 78 TDC-GP22 + 91 双脉冲与串口闭环）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=35418 RO-data=2366 RW-data=84 ZI-data=7652`。
+  3. Intel HEX 校验：2370 行、37868 数据字节、0 校验错误、EOF `:00000001FF` 正常；`SHA256SUMS.txt` 全部 11 项匹配，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：**尚未在真实硬件上烧录新 HEX 并发送串口指令实测**。下一步由用户将 H743 `P1-31(PH10)` 接 CJMCU-22 `STA`、`P1-32(PH11)` 接 `SP1`（保持 `P1-34..40` SPI2 及 `3.3V/GND` 连接），烧录 `STM32/Output/CoaxCable_HMI_Link.hex`，在 `USART1`（115200 8N1）依次发送 `100`、`250`、`500`、`1200`、`100 10` 等指令检查回传的 `tdc=... ns (... ps)` 线性度与抖动。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`。
+
+## 2026-12-14 Codex 开始正式屏幕与 STM32 实测改造，备份 E:\task\CoaxBackup_1214
+
+### 2026-12-14 10:06｜Google Antigravity｜按用户选择开启 `COAX_TIM5_BENCH=1` 编译单板 TDC 双管脚串口测试 HEX
+
+- 用户任务：阅读 `交互文档AI/2026-12-14_0953_串口屏制作与STM32对接教程.md` 后选择方案 `1`——先开启 `COAX_TIM5_BENCH=1` 编译单板 TDC 双管脚串口测时 HEX。
+- 改动文件：`STM32/Projects/MDK-ARM/STM32H743.uvprojx`（`<Define>` 增加 `,COAX_TIM5_BENCH=1`）、`STM32/User/main.c`（`#if COAX_TIM5_BENCH` 分支补齐上电 `CoaxCable TIM5 BENCH` 横幅与 `TDC-GP22 SPI2 self-test PASS/FAIL` 打印）、`STM32/Output/CoaxCable_HMI_Link.hex`（及编译产物）、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、共享记忆与 Obsidian。其余 24 项源码及 `screen/`、`FPGA/` 哈希完全未变。
+- 验证结果：GCC C99 **250 项主机测试全部通过**（31 界面与采集 + 50 SPI4 + 78 GP22 + 91 双脉冲台架）；Keil ARMCC V5.06 全量编译 **0 Error(s), 0 Warning(s)**（`Code=32546 RO=2306 RW=88 ZI=7624`）；HEX 2187 行、34940 数据字节、0 校验错误且确认包含 `CoaxCable TIM5 BENCH` 与 `[TDC-TEST]`；`SHA256SUMS.txt` 27 项全匹配。
+- 下一步：用户隔离 FPGA/前端后按 `P1-31->STA`、`P1-32->SP1` 烧录实测；台架验收通过后去掉 `,COAX_TIM5_BENCH=1` 重编即可无缝回到正式屏幕 + FPGA 实测模式。
+
+### 2026-12-14 10:17～12:41｜Google Antigravity｜排查 `P1` 排针错位并完成单板 TDC 双管脚脉冲串口测时实物验收
+
+- 用户反馈与排查过程：
+  1. 用户首次烧录 `COAX_TIM5_BENCH=1` 固件后上传 `COM7` 截图，显示台架固件已启动但 `TDC-GP22 SPI2 init FAIL rc=-3 reg1_hi=0x00`，且串口助手 `发送模式` 误处于 `HEX模式`；
+  2. 用户上传 3 张实物接线近照，逐针核对定位到 H743 背面 `P1` 左上角 6 根 SPI/控制杜邦线整体插高了 1 排（漏空 `B14|B13` 一整排、顶到 `G06|G03`）且外排两根黑线（`SO` 与 `INT`）上下互换；随后按用户要求输出纯管脚名一一对应 11 线总表；
+  3. 用户重插排线并将 `发送模式` 改为 `文本模式` 后上传截图确认 `TDC-GP22 SPI2 self-test PASS (0x81/0xB5 OK, reg1_hi=0x01, stat=0x0000)`；
+  4. 用户依次发送 `100`、`250`、`500`、`100 10` 并上传实测截图，全部一次通过。
+- 实测证据（`COM7`，`115200 8N1`）：
+  - `100`（`24 ticks = 100.00 ns`）：`tdc=98.98 ns (98984 ps)`，`diff=-1.02 ns (-1016 ps)`，`raw=0x000032AE stat=0x0009`
+  - `250`（`60 ticks = 250.00 ns`）：`tdc=249.08 ns (249084 ps)`，`diff=-0.92 ns (-916 ps)`，`raw=0x00007F88 stat=0x0009`
+  - `500`（`120 ticks = 500.00 ns`）：`tdc=499.28 ns (499283 ps)`，`diff=-0.72 ns (-717 ps)`，`raw=0x0000FFA2 stat=0x0009`
+  - `100 10`（10 连发）：**`STAT (10/10 ok) | avg=99.05 ns (99051 ps) | diff_avg=-0.95 ns (-949 ps) | min=99014 ps | max=99075 ps | p2p=61 ps`**
+- 结论与下一步：`CJMCU-22`（TDC-GP22）模块硬件、`SPI2` 驱动与皮秒级测时精度（峰峰抖动仅 `61 ps`，折合电缆长度抖动约 `0.6 cm`；固定零点偏置约 `-0.95 ns` 属 GP22 `START/STOP1` 通道固有路径差，由线性校准消除）已实物闭环验证完好。本轮未修改任何代码或交付物（`SHA256SUMS.txt` 27 项保持不变）。下一步可继续测更大间隔（如 `1200` 验证 `DIV_CLKHS=2` 量程自动切换），或按用户指示关闭 `COAX_TIM5_BENCH=1` 重编正式实测固件转入真屏 + FPGA + 模拟前端联调。
+- Obsidian 同步情况：已同步更新 `测试与校准.md`（含实测数据与串口打印字段逐项说明）、`代码编写.md` 与 `讨论记录.md`；并按用户要求在 `与队友对接md/` 生成可直接发给 FPGA 队友的 Word 文档 `2026-12-14_1248_TDC-GP22单板串口测时调试逻辑与打印信息说明_给FPGA队友.docx`（11,454 字节）。
+
+### 2026-12-14 14:25～14:32｜Google Antigravity｜实现 STM32 双管脚（`PH10/P1-31` & `PH11/P1-32`）接收串口指令后同步连续发送 400 ns 脉冲（D19）
+
+- 用户任务：先询问确认上一版 `f5ea1c5` 的双管脚脉冲间隔与串口回传方式；确认后提出最新方案——后续计划改由 STM32 发脉冲、取消此处与 FPGA 的 SPI 通信，当前基于现有版本保持 `P1-31 (PH10)` 和 `P1-32 (PH11)` 两根管脚，参照 `FPGA单脉冲`（`5410160` / `7bc4cca`）逻辑实现收到电脑串口指令后两管脚同步一起向外连续发送 `400 ns` 脉冲，以便在示波器上观察波形受同轴电缆影响的样子。
+- 已读材料：完整读取根目录 6 份共享记忆（含 `CHAT_HISTORY.md` 全文 1121 行）、`README.md`、`STM32/AGENTS.md`、`STM32/README.md`、`STM32/VALIDATION.md`、`screen/README.md`、`SHA256SUMS.txt`、Obsidian `AGENTS.md`/`README.md`/`代码编写.md`/`测试与校准.md`/`讨论记录.md`，并只读查阅 Git 历史 `5410160`（`FPGA单脉冲`）与 `7bc4cca`（`FPGA双管脚脉冲 SPI触发`）中的 `FPGA/rtl/pulse_gen.v`、`top.v` 以及 `STM32/User/*`、`sys.c`、`usart.c`。
+- 改动文件：
+  - 更新 `STM32/User/tdc_pulse_test.h`、`STM32/User/tdc_pulse_test.c`：纯 C 无 HAL 依赖的串口行帧提取（兼容 `\r\n`/`\n`/`\r` 与无换行 35 ms 自动结帧）、命令解析（`1/START/ON/RUN`、`0/STOP/OFF`、`SINGLE`、`FREQ`、`WIDTH`、`RESET`、`STAT`、`HELP`）、240 MHz 零相位差双通道寄存器规划（`CCR1 == CCR2 == 239904, ARR == 239999` → 精确 `400.00 ns / 96 ticks`、`1000.00 us / 1000 Hz`）与幂等启停状态机。
+  - 更新 `STM32/User/tdc_pulse_port.h`、`STM32/User/tdc_pulse_port.c`：H743 `TIM5`（240 MHz PWM Mode 2）硬件双通道同步连续脉冲驱动（上电预置 `CNT=0 < CCR` 零毛刺低电平，停波时若临近或处于高电平脉冲内则自动启用 `TIM_CR1_OPM` 发完完整 `400 ns` 脉冲在下降沿停回 `0 V`；同时将 `P1-34..40` GP22 `EN_START` 静默置低）及 `USART1` 串口反馈。
+  - 更新 `STM32/User/main.c`（`#if COAX_TIM5_BENCH` 分支切换为 `CoaxCable STM32 SYNC PULSE` 连续同步脉冲入口，不调用 `FPGA SPI4`）、`STM32/Tests/test_tdc_pulse_test.c`（121 项主机单测），重新构建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`，并同步共享记忆与 Obsidian。未改动 `FPGA/`、`screen/`、`usart.c`、`cable_meter.*`、`hmi_app.*`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**280 项主机测试全部通过**（31 界面与采集 + 50 SPI4 + 78 TDC-GP22 + 121 同步 400 ns 双脉冲与串口控制）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=28154 RO-data=1850 RW-data=80 ZI-data=3880`。
+  3. HEX 与哈希校验：`STM32/Output/CoaxCable_HMI_Link.hex` 共 1884 行、30084 数据字节（`0x08000000..0x08007583`），逐行校验和 0 错误、EOF `:00000001FF` 正常，确认内含 `CoaxCable STM32 SYNC PULSE` 且未链接 `FPGA SPI4`；`SHA256SUMS.txt` 27 项全部匹配，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：**2026-12-14 15:02 用户已烧录并在 Tektronix MDO32（`CH2 500 mV/div, 200 ns/div`）实测确认**：清晰观测到整脉宽 `2 大格 = 400 ns` 的激励脉冲，以及始端入射半幅台阶（宽约 `2.4～2.5 小格 ≈ 95～100 ns`，即信号在约 10 m 同轴电缆内的往返时间 $\Delta t = 2L/v_p$）与开路末端反射叠加跳升的第二台阶。下一步可将比较器（`TLV3501`）阈值设在第一级入射台阶与第二级反射高台之间，将 `P1-31 (PH10)` 接 TDC `STA`、比较器输出接 TDC `SP1`，并把 STM32 `TIM5` 双管脚同步脉冲直接整合进正式串口屏 + TDC-GP22 测长流程。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`。
+
+### 2026-12-14 15:10～15:16｜Google Antigravity｜实现串口触发双管脚同步单发 1 个 400 ns 脉冲并返回 TDC 时间间隔（D19 第二步）
+
+- 用户任务：在示波器确认连续 `400 ns` 脉冲的同轴电缆反射台阶波形并确认单脉冲波形等价后，要求“电脑串口发给单片机指令，单片机接收到指令两个管脚都只发一个波，然后返回 TDC 的数据也就是时间间隔”。
+- 改动文件：
+  - 更新 `STM32/User/tdc_pulse_test.h`、`STM32/User/tdc_pulse_test.c`：纯 C 单次同步脉冲规划（`CCR1 == CCR2 == 24, ARR == 119` → `96 ticks = 400.00 ns` 零相位差单脉冲）、串口命令解析（`1` / `MEAS` / `START` / `SINGLE` 及可选连测次数 `1..64`、`SELF`、`EDGE RISE/FALL`、`RANGE 1000/2000`、`WIDTH`、`CONT ON/OFF`、`0`/`STOP`、`RESET`、`STAT`、`HELP`）与 TDC 闭环执行统计（自动恢复未初始化 GP22、发波前开 `EN_START` + `0x70 Init`、飞行窗口与反射尾段 SPI 静默、读完即关 `EN_START`）。
+  - 更新 `STM32/User/tdc_pulse_port.h`、`STM32/User/tdc_pulse_port.c`：`TIM5`（240 MHz One-Pulse + PWM Mode 2）硬件单脉冲触发与 `USART1` `[TDC-1SHOT]` 结果/故障定位打印。
+  - 更新 `STM32/User/main.c`（开机打印 `CoaxCable STM32 1-SHOT TDC` 横幅与 `TDC-GP22 SPI2 self-test PASS/FAIL`，不调用 `FPGA SPI4`）、`STM32/Tests/test_tdc_pulse_test.c`（103 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`，并同步共享记忆与 Obsidian。未改动 `FPGA/`、`screen/`、`usart.c`、`cable_meter.*`、`hmi_app.*`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**262 项主机测试全部通过**（31 界面采集 + 50 SPI4 + 78 GP22 + 103 单次同步 400 ns 脉冲 + TDC 闭环）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=35450 RO-data=2606 RW-data=88 ZI-data=7184`。
+  3. HEX 与哈希校验：`STM32/Output/CoaxCable_HMI_Link.hex` 共 2387 行、38144 数据字节（`0x08000000..0x080094FF`），校验和与 EOF 0 错误，确认包含 `CoaxCable STM32 1-SHOT TDC` 且未链接 `FPGA SPI4`；`SHA256SUMS.txt` 27 项全匹配，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：**2026-12-14 15:55 用户已在 10 m 电缆上烧录实测 `1 10`（默认 `EDGE RISE`）**：`10/10 ok`、`stat=0x0009`、`dt_avg = 407.67 ns (407669 ps)`、`p2p = 534 ps`。经物理核查：此前示波器已证实该 10 m 电缆真实往返台阶约 `100 ns`，而 `407.67 ns = 400.00 ns（激励脉宽）+ 7.67 ns（OPA690+TLV3501 前端固有延时）`，说明比较器 `TLV3501` 为**反相输出**——在 `~107 ns` 反射上升台阶处输出的是**下降沿**（被默认 `EDGE RISE` 跳过），在 `400.00 ns` 脉冲结束下降处才恢复高电平输出上升沿被 TDC 捕获（若直接按 `407.67 ns` 算 10 m 波速会得出违背物理规律的 `0.49×10⁸ m/s` 且对任意线长恒等于脉宽）。暂未将错误波速写入代码；已提示用户无需重刷固件，直接在当前串口依次发送 **`EDGE FALL`** 和 **`1 10`** 获取真实 `~105～110 ns` 电缆往返时间后再写入波速与长度换算。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`。
+
+### 2026-12-14 16:01～16:07｜Google Antigravity｜10 m 真电缆单脉冲 TDC 全链路实测通过（`103.761 ns`）+ 写入实测波速 `1.9275×10⁸ m/s` 与长度输出
+
+- 用户实测进展：15:59 先试 `EDGE FALL` 报 `rc=-5 stat=0x0201`（证实 `CJMCU-22` `SP1` 电容耦合下正常使用默认上升沿 `RISE`）；16:01 调准比较器阈值后在 **10 m 真实同轴电缆**上发 `1 10` 一次全中：**`STAT (10/10 ok) | dt_avg=103.76 ns (103761 ps) | min=103683 ps | max=103836 ps | p2p=153 ps`**（全部 `stat=0x0009 hits=1`）。
+- 改动文件：
+  - 按 $v_p = 2L / \Delta t = 20\ \mathrm{m} / 103.761\ \mathrm{ns} = 192{,}750{,}648\ \mathrm{m/s}$ 将未校准（$t_0=0$）等效波速写入 `STM32/User/tdc_pulse_test.h`、`STM32/User/tdc_pulse_test.c`、`STM32/User/tdc_pulse_port.c` 与 `STM32/User/cable_meter.c`（串口每次测完直接输出 `len=xxxx.x cm (xx.xxx m, est)`，并新增 `SPEED <m/s>` 在线调速指令）。
+  - 更新 `STM32/Tests/test_tdc_pulse_test.c`（119 项单测）与 `STM32/Tests/test_hmi_app.c`（31 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、共享记忆与 Obsidian。未改动 `FPGA/` 与 `screen/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**278 项主机测试全部通过**（31 界面采集 + 50 SPI4 + 78 GP22 + 119 单次同步 400 ns 脉冲 + 长度换算）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=36234 RO-data=2626 RW-data=88 ZI-data=7712`。
+  3. HEX 与哈希校验：`CoaxCable_HMI_Link.hex` 共 2438 行、38948 数据字节（`0x08000000..0x08009823`），校验和与 EOF 0 错误；`SHA256SUMS.txt` 27 项全部匹配，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：待用户烧录本版新 HEX 在串口确认直接显示 `len=1000.0 cm (10.000 m, est)`，并可用另一长度电缆测试单点估算偏差（后续做两点校准分离硬件固定延时 $t_0$ 后即可兼顾短电缆与长电缆 `≤1%` 精度），随后将 STM32 `TIM5` 单脉冲采样直接合入正式串口屏界面。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 16:07）。
+
+### 2026-12-14 16:17～16:19｜Google Antigravity｜将 TDC `SP1 (STOP1)` 上电默认触发极性设为下降沿（`NEG_STOP1=1`）
+
+- 用户任务：要求将 TDC 设置为上电默认下降沿触发（适配反相比较器输出，上电即生效，免去每次复位手发 `EDGE FALL`）。
+- 改动文件：`STM32/User/tdc_gp22_port.c`（`cfg == NULL` 板级初始化默认置 `board_cfg.neg_stop1 = 1U`，使单脉冲台架与正式 `cable_meter` 均默认 `STA` 上升沿 + `SP1` 下降沿）、`STM32/User/tdc_pulse_test.h/.c`（`TDC_SYNC_DEFAULT_NEG_STOP1 = 1U`，上电与 `RESET` 默认 `FALL`，仍支持 `EDGE RISE/FALL` 动态切换）、`STM32/User/tdc_pulse_port.c`、`STM32/Tests/test_tdc_pulse_test.c`（121 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、共享记忆与 Obsidian。
+- 验证结果：GCC C99 **280 项主机测试全部通过**；Keil ARMCC V5.06 **`0 Error(s), 0 Warning(s)`**（`Code=36278 RO=2606 RW=88 ZI=7712`）；新 HEX（2439 行 / 38972 数据字节，SHA256 `39405ae3...`）校验 0 错误，`SHA256SUMS.txt` 27 项全匹配，`FPGA/` 与 `screen/` 零改动。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 16:19）。
+
+### 2026-12-14 16:33～16:37｜Google Antigravity｜对接串口屏「长度检测」执行 10 次单脉冲平均测长并保留电脑串口测量日志（D20）
+
+- 用户任务：“现在改为跟串口屏对接，去掉电脑指令，但是对电脑返回测量串口信息，串口屏点击长度测量后完成这一版本里面的 1 10 对应的指令（测量十次求平均值），结果打印到串口屏上面”。
+- 改动文件：
+  - `STM32/User/tdc_pulse_port.h`、`STM32/User/tdc_pulse_port.c`：导出正式硬件单脉冲原语 `tdc_pulse_hw_init` / `tdc_pulse_hw_fire_one` / `tdc_pulse_hw_stop` / `tdc_pulse_hw_delay_us`（`TIM5` 240 MHz One-Pulse + PWM Mode 2，`P1-31` 与 `P1-32` 零相位差同步发出 `400.00 ns` 单脉冲后归零）。
+  - `STM32/User/cable_meter.c`：移除 `FPGA SPI4` 调用，改为响应串口屏「长度检测」非阻塞执行 10 次同步 `400.00 ns` 单脉冲测时（间隔 `1 ms`，默认 `SP1` 下降沿 `NEG_STOP1=1`，至少 5 次有效时求算术平均值，按 `SPEED_M_S = 192750648UL` 换算 `length_mm`），更新 `meter` 供 `hmi_app.c` 刷新屏幕 `tLen`/`tTime`/`tCount`/`tState`/`tMsg`，并在完成时通过 `USART1` 向电脑完整打印 `#1/10..#10/10` 逐发结果与 `[MEAS] STAT` 汇总。
+  - `STM32/User/main.c`、`STM32/Projects/MDK-ARM/STM32H743.uvprojx`：移除 `,COAX_TIM5_BENCH=1`（关闭 `USART1` 电脑指令接收，启动正式 `CoaxCable REAL` 串口屏主循环）。
+  - `STM32/Tests/test_hmi_app.c`（29 项屏幕+10 发均值采集单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、`STM32/README.md`、`STM32/VALIDATION.md`、共享记忆与 Obsidian。未改动 `FPGA/` 与 `screen/*.HMI/.tft`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**278 项主机测试全部通过**（29 屏幕与 10 发均值采集 + 50 SPI4 协议库 + 78 GP22 + 121 同步单脉冲与长度换算）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=32562 RO-data=2266 RW-data=128 ZI-data=8048`。
+  3. 整包发布校验：9 个屏幕文本控件、`1024x600` `screen/CoaxCable.tft`（`6,828,680` 字节）、HEX（2188 行 / 34956 数据字节，SHA256 `b54d5eb9...`，含 `CoaxCable REAL` 且无 `SIMULATION`/`TDC-TEST`/`FPGA SPI4`）及 `SHA256SUMS.txt` 27 项全部通过，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：2026-12-14 17:08 用户上板点击串口屏「长度检测」，证实串口屏触摸接收正常，但每次点击均被 `begin()` 重复调用的 `tdc_gp22_port_init()` 内 `0x81/0xB5` 自检拦截（`[MEAS] TDC-GP22 SPI2 init failed rc=-3`、`state=4`），未发出脉冲。转入下一节按用户要求删除不必要的自检拦截与屏幕串口误报错。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 16:37）。
+
+### 2026-12-14 17:10～17:14｜Google Antigravity｜移除点击测长重复自检拦截（`rc=-3`）与屏幕串口噪声误报错
+
+- 用户反馈与任务：17:08 用户上板点击串口屏「长度检测」，证实**串口屏 `USART2` 触摸触发链路工作正常**，但每次点击在 `begin()` 重复调用 `tdc_gp22_port_init()` 时被 `0x81/0xB5` 自检拦截（`[MEAS] TDC-GP22 SPI2 init failed rc=-3` / `FAIL state=4`），要求“把一些不必要的报错删掉”。
+- 改动文件：
+  - `STM32/User/tdc_gp22_port.h`、`STM32/User/tdc_gp22_port.c`：`port_hw_init()` 增加单次初始化保护（避免重复重配 `GPIOB` 导致 `SCK` 浮空毛刺），新增无 `0x55/0xAA` 自检阻塞的 `tdc_gp22_port_configure()` 直接写入 `REG0..6`（`SP1` 默认下降沿）。
+  - `STM32/User/cable_meter.c`：上电配置一次 `TDC-GP22`；点击「长度检测」时不再重复硬复位晶振或跑 `self_test` 拦截（仅直接刷新 `REG0` 后发出全部 10 次 `400.00 ns` 同步单脉冲，与 `1 10` 完全一致），将 `MIN_VALID_SHOTS` 设为 `1U`（`≥1/10` 有效即算均值显示），去掉逐发 `FAIL` 刷屏（`0/10` 时仅输出 1 行含 `reg1=0x..` 的简洁提示）。
+  - `STM32/User/hmi_app.c`：`USART2` 错误恢复静默重装接收，不再调用 `meter_abort()` 中断测量或刷出 `串口异常`；屏幕指令发送超时放宽至 `50 ms`。
+  - `STM32/Tests/test_hmi_app.c`（27 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、`STM32/VALIDATION.md`、共享记忆与 Obsidian。未改动 `FPGA/` 与 `screen/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**276 项主机测试全部通过**（27 屏幕与 10 发均值采集 + 50 SPI4 + 78 GP22 + 121 同步单脉冲与长度换算）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=31754 RO-data=1986 RW-data=128 ZI-data=8048`。
+  3. 整包校验：HEX（2120 行 / 33868 数据字节，SHA256 `f07a1eb7...`）、9 个屏幕控件、`1024x600` TFT、`SHA256SUMS.txt` 27 项全部通过，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：待用户烧录新 `CoaxCable_HMI_Link.hex`（并检查 `CJMCU-22` 排线稳固）再次点击串口屏「长度检测」核对屏幕长度读数与电脑串口输出。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 17:14）。
+
+### 2026-12-14 17:26～17:29｜Google Antigravity｜恢复电脑串口（`USART1`）发指令功能并与串口屏（`USART2`）双端同时可用
+
+- 用户任务：“把电脑串口发指令的功能加回去”。
+- 改动文件：
+  - `STM32/Drivers/SYSTEM/usart/usart.c`：取消 `#if COAX_TIM5_BENCH` 门控，常态使能 `USART1` 命令字节入队。
+  - `STM32/User/main.c`：同时初始化并轮询 `hmi_app_task()` 与 `tdc_pulse_port_task()`，共享 `meter_get_tdc()`。
+  - `STM32/User/cable_meter.h/.c`、`STM32/User/hmi_app.h/.c`、`STM32/User/tdc_pulse_port.c`：统一共享 `TdcGp22` 实例、`TIM5` 单次初始化与波速参数；电脑端发送 `1` / `1 10` 完成测量后调用 `meter_set_external_result()` + `hmi_app_mark_dirty()` 同步刷新串口屏读数；电脑端发送 `SPEED` / `RESET` / `EDGE` / `WIDTH` / `RANGE` 对串口屏按键测量同步生效；`SELF` 自检若失败亦自动恢复 `tdc_gp22_port_configure()` 不阻塞后续测量；屏幕 10 连发期间暂缓弹出电脑指令防重入。
+  - `STM32/Tests/test_hmi_app.c`（31 项单测），重建更新 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt`、`STM32/README.md`、`STM32/VALIDATION.md`、共享记忆与 Obsidian。未改动 `FPGA/` 与 `screen/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**280 项主机测试全部通过**（31 屏幕与双控联动 + 50 SPI4 + 78 GP22 + 121 同步单脉冲与长度换算）。
+  2. `STM32\build.ps1`（Keil ARMCC V5.06 update 5 build 528）：**0 Error(s), 0 Warning(s)**，`Program Size: Code=40702 RO-data=3518 RW-data=148 ZI-data=8052`。
+  3. 整包校验：HEX（2776 行 / 44368 数据字节，SHA256 `36de7dbb...`，同时包含 9 个屏幕控件与 `[TDC-1SHOT]` 电脑 CLI，且无 `SIMULATION`/`TDC-TEST`/`FPGA SPI4`）、`1024x600` TFT、`SHA256SUMS.txt` 27 项全部通过，`git status --porcelain -- FPGA screen` 为空。
+- 未完成与下一步：待用户烧录新 `CoaxCable_HMI_Link.hex`，可同时使用电脑串口指令（如 `SELF`、`1 10`、`CONT ON`）与串口屏「长度检测」按钮进行联调测试。
+- Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 17:29）。

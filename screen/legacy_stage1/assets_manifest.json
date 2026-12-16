@@ -1,0 +1,20 @@
+{
+  "0": "00_background.png",
+  "1": "01_stopped.png",
+  "2": "02_running.png",
+  "3": "03_green_first.png",
+  "4": "04_blue_first.png",
+  "5": "05_speed_100.png",
+  "6": "06_speed_200.png",
+  "7": "07_speed_300.png",
+  "8": "08_speed_400.png",
+  "9": "09_speed_500.png",
+  "10": "10_speed_600.png",
+  "11": "11_speed_700.png",
+  "12": "12_speed_800.png",
+  "13": "13_speed_900.png",
+  "14": "14_speed_1000.png",
+  "15": "15_led_off.png",
+  "16": "16_led_green.png",
+  "17": "17_led_blue.png"
+}
