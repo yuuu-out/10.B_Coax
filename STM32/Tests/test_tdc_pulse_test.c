@@ -35,6 +35,7 @@ typedef struct {
     int64_t jitter_seq_ps[8];
     int drop_start;
     int drop_stop1;
+    int wipe_regs_on_fire;
     uint8_t comp_falling_edge;
 } VirtualTdrBench;
 
@@ -150,6 +151,21 @@ static int vtdr_fire_single(void *ctx, const TdcOneShotPlan *plan)
     }
     v->last_shot_plan = *plan;
     idx = v->single_fire_count++;
+
+    /* Simulate transient GP22 POR / RSTN glitch wiping REG0..REG6 (EN_INT=0 -> INTN dead) */
+    if (v->wipe_regs_on_fire > 0 && idx == v->wipe_regs_on_fire) {
+        v->wipe_regs_on_fire = -1;
+        memset(v->regs, 0, sizeof(v->regs));
+        v->regs[1] = 0x55400000UL;
+        v->intn_level = 1U;
+        v->armed = 0U;
+        return 0;
+    }
+    if ((v->regs[2] & 0xA0000000UL) == 0UL) {
+        /* Real GP22 behavior: when REG2 EN_INT bits are 0, INTN never goes LOW */
+        v->intn_level = 1U;
+        return 0;
+    }
 
     if (!v->armed || !v->en_start || v->drop_start) {
         v->intn_level = 1U;
@@ -320,13 +336,13 @@ static void test_one_shot_plan_math(void)
 {
     TdcOneShotPlan p;
 
-    /* Default 400.00 ns @ 240 MHz: exact 96 ticks, CCR1 == CCR2 == 24 (0 skew), ARR == 119 */
+    /* Default 100.00 ns @ 240 MHz: exact 24 ticks, CCR1 == CCR2 == 24 (0 skew), ARR == 47 */
     CHECK(tdc_sync_calc_one_shot_plan(TDC_SYNC_DEFAULT_WIDTH_PS, TDC_PULSE_TIM_HZ, &p) == TDC_GP22_OK);
-    CHECK(p.width_ticks == 96UL);
-    CHECK(p.actual_width_ps == 400000UL);
+    CHECK(p.width_ticks == 24UL);
+    CHECK(p.actual_width_ps == 100000UL);
     CHECK(p.ccr1 == 24UL && p.ccr2 == 24UL);
-    CHECK(p.arr == 119UL);
-    CHECK((p.arr - p.ccr1 + 1UL) == 96UL);
+    CHECK(p.arr == 47UL);
+    CHECK((p.arr - p.ccr1 + 1UL) == 24UL);
 
     CHECK(tdc_sync_calc_one_shot_plan(3000UL, TDC_PULSE_TIM_HZ, &p) == TDC_GP22_ERR_PARAM);
     CHECK(tdc_sync_calc_one_shot_plan(12000000UL, TDC_PULSE_TIM_HZ, &p) == TDC_GP22_ERR_PARAM);
@@ -375,7 +391,7 @@ static void test_closed_loop_single_pulse_tdc(void)
     CHECK(((vb.regs[0] >> 9) & 0x01U) == 1U && ((vb.regs[0] >> 8) & 0x01U) == 0U);
     CHECK(vb.single_fire_count == 1);
     CHECK(vb.last_shot_plan.ccr1 == 24UL && vb.last_shot_plan.ccr2 == 24UL);
-    CHECK(vb.last_shot_plan.width_ticks == 96UL);
+    CHECK(vb.last_shot_plan.width_ticks == 24UL);
     CHECK(shot.tdc.tof_ps >= 103753LL && shot.tdc.tof_ps <= 103769LL);
     CHECK(shot.length_mm >= 9999UL && shot.length_mm <= 10001UL);
     CHECK(shot.tdc.hits_ch1 == 1U && shot.tdc.status == 0x0009U);
@@ -446,14 +462,97 @@ static void test_closed_loop_single_pulse_tdc(void)
     vb.single_fire_count = 0;
     rc = tdc_sync_run_batch(&ctrl, &dev, &hw, 10U, shots, 16U, &stats);
     CHECK(rc == TDC_GP22_ERR_SPI && stats.ok_count == 0U && vb.single_fire_count == 0);
+    vb.spi_fail = 0;
+
+    /* 7. Mid-batch GP22 register wipe / INTN stall on shot #7 (#7/10 rc=-4 repro)
+     *    auto-recovers via POR + register reload without needing manual SELF -> 10/10 ok! */
+    vb.single_fire_count = 0;
+    vb.reinit_count = 0;
+    vb.tick_step_per_poll = 5U;
+    vb.wipe_regs_on_fire = 6; /* 0-indexed 6 == Shot #7 of 10 */
+    rc = tdc_sync_run_batch(&ctrl, &dev, &hw, 10U, shots, 16U, &stats);
+    CHECK(rc == TDC_GP22_OK && stats.ok_count == 10U && vb.reinit_count == 1);
+    vb.tick_step_per_poll = 0U;
+}
+
+static void test_cal_and_hw_cli_parser(void)
+{
+    TdcSyncCmd cmd;
+
+    /* Calibration commands (default 10 m) */
+    CHECK(tdc_sync_parse_cmd("CAL", &cmd) == TDC_CMD_CAL_SINGLE && cmd.cal_len_mm == 10000UL);
+    CHECK(tdc_sync_parse_cmd("cal 10m", &cmd) == TDC_CMD_CAL_SINGLE && cmd.cal_len_mm == 10000UL);
+    CHECK(tdc_sync_parse_cmd("CAL 10", &cmd) == TDC_CMD_CAL_SINGLE && cmd.cal_len_mm == 10000UL);
+    CHECK(tdc_sync_parse_cmd("CAL 1000cm", &cmd) == TDC_CMD_CAL_SINGLE && cmd.cal_len_mm == 10000UL);
+    CHECK(tdc_sync_parse_cmd("CAL 1000", &cmd) == TDC_CMD_CAL_SINGLE && cmd.cal_len_mm == 10000UL);
+    CHECK(tdc_sync_parse_cmd("CAL 50cm", &cmd) == TDC_CMD_CAL_SINGLE && cmd.cal_len_mm == 500UL);
+    CHECK(tdc_sync_parse_cmd("CALP1 1m", &cmd) == TDC_CMD_CAL_PT1 && cmd.cal_len_mm == 1000UL);
+    CHECK(tdc_sync_parse_cmd("CALP2 10m", &cmd) == TDC_CMD_CAL_PT2 && cmd.cal_len_mm == 10000UL);
+    CHECK(tdc_sync_parse_cmd("CALZERO", &cmd) == TDC_CMD_CAL_ZERO);
+    CHECK(tdc_sync_parse_cmd("CAL ZERO", &cmd) == TDC_CMD_CAL_ZERO);
+    CHECK(tdc_sync_parse_cmd("CALINFO", &cmd) == TDC_CMD_CAL_INFO);
+    CHECK(tdc_sync_parse_cmd("CAL INFO", &cmd) == TDC_CMD_CAL_INFO);
+    CHECK(tdc_sync_parse_cmd("CAL 100m", &cmd) == TDC_CMD_ERR_RANGE);
+
+    /* Manual calibration setters */
+    CHECK(tdc_sync_parse_cmd("T0 3760", &cmd) == TDC_CMD_SET_T0 && cmd.t0_ps == 3760LL);
+    CHECK(tdc_sync_parse_cmd("T0 3.76ns", &cmd) == TDC_CMD_SET_T0 && cmd.t0_ps == 3760LL);
+    CHECK(tdc_sync_parse_cmd("T0 -1.5ns", &cmd) == TDC_CMD_SET_T0 && cmd.t0_ps == -1500LL);
+    CHECK(tdc_sync_parse_cmd("T0 500ns", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("C0 101.2", &cmd) == TDC_CMD_SET_C0 && cmd.c0_deci_pf_m == 1012UL);
+    CHECK(tdc_sync_parse_cmd("C0=100pF/m", &cmd) == TDC_CMD_SET_C0 && cmd.c0_deci_pf_m == 1000UL);
+    CHECK(tdc_sync_parse_cmd("RS 20", &cmd) == TDC_CMD_SET_RS && cmd.res_mohm == 20000UL);
+    CHECK(tdc_sync_parse_cmd("RS=20.05ohm", &cmd) == TDC_CMD_SET_RS && cmd.res_mohm == 20050UL);
+    CHECK(tdc_sync_parse_cmd("RZERO 0.35", &cmd) == TDC_CMD_SET_RZERO && cmd.res_mohm == 350UL);
+    CHECK(tdc_sync_parse_cmd("RZERO 450mohm", &cmd) == TDC_CMD_SET_RZERO && cmd.res_mohm == 450UL);
+
+    /* Hardware diagnostic & relay commands */
+    CHECK(tdc_sync_parse_cmd("ADC", &cmd) == TDC_CMD_READ_ADC && cmd.adc_samples == 16U);
+    CHECK(tdc_sync_parse_cmd("ADC 32", &cmd) == TDC_CMD_READ_ADC && cmd.adc_samples == 32U);
+    CHECK(tdc_sync_parse_cmd("ADC 100", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("FREQ", &cmd) == TDC_CMD_READ_FREQ && cmd.gate_ms == 50U);
+    CHECK(tdc_sync_parse_cmd("FREQ 40ms", &cmd) == TDC_CMD_READ_FREQ && cmd.gate_ms == 40U);
+    CHECK(tdc_sync_parse_cmd("FREQ 80ms", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("RELAY", &cmd) == TDC_CMD_RELAY && cmd.relay_act == TDC_RELAY_ACT_QUERY);
+    CHECK(tdc_sync_parse_cmd("RELAY TDC", &cmd) == TDC_CMD_RELAY && cmd.relay_act == TDC_RELAY_ACT_TDC);
+    CHECK(tdc_sync_parse_cmd("RELAY CAP", &cmd) == TDC_CMD_RELAY && cmd.relay_act == TDC_RELAY_ACT_CAP);
+    CHECK(tdc_sync_parse_cmd("RELAY RES", &cmd) == TDC_CMD_RELAY && cmd.relay_act == TDC_RELAY_ACT_RES);
+    CHECK(tdc_sync_parse_cmd("RELAY RAW 1 0", &cmd) == TDC_CMD_RELAY &&
+          cmd.relay_act == TDC_RELAY_ACT_RAW && cmd.relay_k1 == 1U && cmd.relay_k2 == 0U);
+    CHECK(tdc_sync_parse_cmd("RELAY POL LOW", &cmd) == TDC_CMD_RELAY &&
+          cmd.relay_act == TDC_RELAY_ACT_POL && cmd.relay_active_high == 0U);
+    CHECK(tdc_sync_parse_cmd("RELAY POL HIGH", &cmd) == TDC_CMD_RELAY &&
+          cmd.relay_act == TDC_RELAY_ACT_POL && cmd.relay_active_high == 1U);
+
+    /* Terminal load detection commands (LOAD / LOAD BARE / LOAD 0 / LOAD <len>) */
+    CHECK(tdc_sync_parse_cmd("LOAD", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 0U);
+    CHECK(tdc_sync_parse_cmd("load", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 0U);
+    CHECK(tdc_sync_parse_cmd("LD", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 0U);
+    CHECK(tdc_sync_parse_cmd("DETECT", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 0U);
+    CHECK(tdc_sync_parse_cmd("LOAD BARE", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 1U && cmd.cal_len_mm == 0UL);
+    CHECK(tdc_sync_parse_cmd("load bare", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 1U && cmd.cal_len_mm == 0UL);
+    CHECK(tdc_sync_parse_cmd("LOAD 0", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 1U && cmd.cal_len_mm == 0UL);
+    CHECK(tdc_sync_parse_cmd("LOAD 0m", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 1U && cmd.cal_len_mm == 0UL);
+    CHECK(tdc_sync_parse_cmd("LOAD 0cm", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 1U && cmd.cal_len_mm == 0UL);
+    CHECK(tdc_sync_parse_cmd("LOAD 0mm", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 1U && cmd.cal_len_mm == 0UL);
+    CHECK(tdc_sync_parse_cmd("LOAD 10m", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 2U && cmd.cal_len_mm == 10000UL);
+    CHECK(tdc_sync_parse_cmd("LOAD 10", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 2U && cmd.cal_len_mm == 10000UL);
+    CHECK(tdc_sync_parse_cmd("LOAD 500cm", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 2U && cmd.cal_len_mm == 5000UL);
+    CHECK(tdc_sync_parse_cmd("LOAD 0.5m", &cmd) == TDC_CMD_LOAD && cmd.load_mode == 2U && cmd.cal_len_mm == 500UL);
+    CHECK(tdc_sync_parse_cmd("LOAD 0.05m", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("LOAD 100m", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("LOAD -2m", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("LOAD BARE extra", &cmd) == TDC_CMD_ERR_SYNTAX);
+    CHECK(tdc_sync_parse_cmd("LOAD foo", &cmd) == TDC_CMD_ERR_SYNTAX);
 }
 
 int main(void)
 {
     test_line_framing();
     test_command_parser();
+    test_cal_and_hw_cli_parser();
     test_one_shot_plan_math();
     test_closed_loop_single_pulse_tdc();
-    printf("PASS: %d STM32 sync 1-shot 400ns TDR + TDC-GP22 checks.\n", checks);
+    printf("PASS: %d STM32 sync 1-shot 100ns TDR, load R/C, calibration & HW CLI checks.\n", checks);
     return 0;
 }

@@ -16,7 +16,7 @@
 #include "tdc_gp22.h"
 
 #define TDC_PULSE_TIM_HZ                240000000UL
-#define TDC_SYNC_DEFAULT_WIDTH_PS       400000UL    /* 400.00 ns = 96 ticks @ 240 MHz */
+#define TDC_SYNC_DEFAULT_WIDTH_PS       100000UL    /* 100.00 ns = 24 ticks @ 240 MHz */
 #define TDC_SYNC_DEFAULT_FREQ_HZ        1000UL      /* 1.000 kHz for optional CONT scope tune */
 #define TDC_SYNC_DEFAULT_SPEED_M_S      192750648UL /* 1.9275e8 m/s (10.00 m @ 103.761 ns, t0=0) */
 #define TDC_SYNC_DEFAULT_OFFSET_PS      0LL
@@ -44,12 +44,34 @@ typedef enum {
     TDC_CMD_SET_SPEED = 6,      /* SPEED <10000000..300000000> (m/s) */
     TDC_CMD_CONT_ON = 7,        /* CONT / CONT ON / CONT <Hz|kHz> (scope threshold helper) */
     TDC_CMD_STOP = 8,           /* 0 / STOP / OFF / CONT OFF */
-    TDC_CMD_RESET = 9,          /* RESET / DEFAULT (400 ns, vp=192750648, RISE, <1000 ns) */
+    TDC_CMD_RESET = 9,          /* RESET / DEFAULT (100 ns, vp=192750648, FALL, <1000 ns) */
     TDC_CMD_STATUS = 10,        /* STAT / STATUS */
     TDC_CMD_HELP = 11,          /* HELP / ? */
+    TDC_CMD_CAL_SINGLE = 12,    /* CAL [10m|1000cm] (open cable single-pt cal, default 10 m) */
+    TDC_CMD_CAL_PT1 = 13,       /* CALP1 <len> (two-point open cal step 1) */
+    TDC_CMD_CAL_PT2 = 14,       /* CALP2 <len> (two-point open cal step 2 -> solves t0 & vp) */
+    TDC_CMD_CAL_ZERO = 15,      /* CALZERO (empty BNC port LM393 zero frequency) */
+    TDC_CMD_CAL_INFO = 16,      /* CALINFO (dump all calibration & hardware parameters) */
+    TDC_CMD_SET_T0 = 17,        /* T0 <val>[ps|ns] (manual TDC path delay offset) */
+    TDC_CMD_SET_C0 = 18,        /* C0 <pF/m> (manual unit capacitance) */
+    TDC_CMD_SET_RS = 19,        /* RS <ohm> (manual Rs value, default 20.000 ohm) */
+    TDC_CMD_SET_RZERO = 20,     /* RZERO <ohm> (manual board+relay short residual resistance) */
+    TDC_CMD_READ_ADC = 21,      /* ADC [samples] (read ADC1 PA5 U1 & ADC2 PA7 U2) */
+    TDC_CMD_READ_FREQ = 22,     /* FREQ [gate_ms] (measure LM393 square wave on PA15 TIM2) */
+    TDC_CMD_RELAY = 23,         /* RELAY [TDC|CAP|RES|RAW k1 k2|POL HIGH|LOW] */
+    TDC_CMD_LOAD = 24,          /* LOAD | LOAD BARE | LOAD 0 | LOAD <len> (terminal load detect) */
     TDC_CMD_ERR_SYNTAX = -1,
     TDC_CMD_ERR_RANGE = -2
 } TdcCmdType;
+
+typedef enum {
+    TDC_RELAY_ACT_QUERY = 0,
+    TDC_RELAY_ACT_TDC = 1,
+    TDC_RELAY_ACT_CAP = 2,
+    TDC_RELAY_ACT_RES = 3,
+    TDC_RELAY_ACT_RAW = 4,
+    TDC_RELAY_ACT_POL = 5
+} TdcRelayAction;
 
 typedef struct {
     TdcCmdType type;
@@ -60,6 +82,17 @@ typedef struct {
     uint32_t freq_hz;
     uint32_t width_ps;
     uint32_t speed_m_s;
+    uint32_t cal_len_mm;        /* Calibration cable length in mm (default 10000 = 10 m) */
+    int64_t  t0_ps;             /* TDC fixed delay offset in ps */
+    uint32_t c0_deci_pf_m;      /* Unit capacitance in 0.1 pF/m */
+    uint32_t res_mohm;          /* Resistance parameter in mOhm (RS / RZERO) */
+    uint16_t gate_ms;           /* Frequency counter gate duration in ms (10..60) */
+    uint8_t  adc_samples;       /* ADC averaging sample count (1..64) */
+    TdcRelayAction relay_act;
+    uint8_t  relay_k1;          /* RAW K1 logical state (0=OFF/NC, 1=ON/NO) */
+    uint8_t  relay_k2;          /* RAW K2 logical state (0=OFF/NC, 1=ON/NO) */
+    uint8_t  relay_active_high; /* POL polarity (1=HIGH active, 0=LOW active) */
+    uint8_t  load_mode;         /* 0=guarded standard, 1=BARE/0 (L=0), 2=explicit cal_len_mm */
 } TdcSyncCmd;
 
 typedef struct {

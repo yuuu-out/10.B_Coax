@@ -90,18 +90,19 @@ static int port_hw_init(void)
     HAL_GPIO_WritePin(TDC_GP22_RSTN_PORT, TDC_GP22_RSTN_PIN, GPIO_PIN_SET);
     HAL_GPIO_WritePin(TDC_GP22_EN_START_PORT, TDC_GP22_EN_START_PIN, GPIO_PIN_RESET);
 
-    /* PB12: SSN (software CS) */
+    /* PB12: SSN (software CS, LOW slew rate prevents crosstalk onto adjacent P1 wires) */
     gpio.Pin = TDC_GP22_SSN_PIN;
     gpio.Mode = GPIO_MODE_OUTPUT_PP;
     gpio.Pull = GPIO_NOPULL;
-    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
     HAL_GPIO_Init(TDC_GP22_SSN_PORT, &gpio);
 
-    /* PB13/PB14/PB15: SPI2 SCK / MISO / MOSI (AF5) */
+    /* PB13/PB14/PB15: SPI2 SCK / MISO / MOSI (AF5, 1.875 MHz -> LOW slew eliminates
+     * high-dV/dt coupling onto adjacent P1-39 RSTN & P1-31 STA dupont wires) */
     gpio.Pin = TDC_GP22_SCK_PIN | TDC_GP22_MISO_PIN | TDC_GP22_MOSI_PIN;
     gpio.Mode = GPIO_MODE_AF_PP;
     gpio.Pull = GPIO_NOPULL;
-    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
     gpio.Alternate = GPIO_AF5_SPI2;
     HAL_GPIO_Init(GPIOB, &gpio);
 
@@ -109,14 +110,14 @@ static int port_hw_init(void)
     gpio.Pin = TDC_GP22_INTN_PIN;
     gpio.Mode = GPIO_MODE_INPUT;
     gpio.Pull = GPIO_PULLUP;
-    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
     HAL_GPIO_Init(TDC_GP22_INTN_PORT, &gpio);
 
     /* PD12 (RSTN) & PD13 (EN_START) */
     gpio.Pin = TDC_GP22_RSTN_PIN | TDC_GP22_EN_START_PIN;
     gpio.Mode = GPIO_MODE_OUTPUT_PP;
     gpio.Pull = GPIO_NOPULL;
-    gpio.Speed = GPIO_SPEED_FREQ_HIGH;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
     HAL_GPIO_Init(GPIOD, &gpio);
 
     g_tdc_spi.Instance = TDC_GP22_SPI_INSTANCE;
@@ -138,6 +139,14 @@ static int port_hw_init(void)
 
     if (HAL_SPI_Init(&g_tdc_spi) != HAL_OK) {
         return -1;
+    }
+    /* Prime SPI2 with SSN=HIGH so SPE locks SCK cleanly at Mode 1 idle LOW */
+    {
+        uint8_t dummy_tx = 0x00U;
+        uint8_t dummy_rx = 0x00U;
+        HAL_GPIO_WritePin(TDC_GP22_SSN_PORT, TDC_GP22_SSN_PIN, GPIO_PIN_SET);
+        (void)HAL_SPI_TransmitReceive(&g_tdc_spi, &dummy_tx, &dummy_rx, 1U, 10U);
+        port_delay_us(NULL, 2U);
     }
     g_spi_hw_ready = 1U;
     return 0;
@@ -201,20 +210,36 @@ int tdc_gp22_port_configure(TdcGp22 *dev, const TdcGp22Config *cfg)
         return rc;
     }
 
-    port_set_rstn(NULL, 0U);
-    port_delay_us(NULL, 5U);
-    port_set_rstn(NULL, 1U);
-    port_delay_us(NULL, 600U);
+    {
+        uint8_t attempt;
+        uint8_t expected_hi = (uint8_t)((dev->regs[1] >> 24) & 0xFFU);
+        uint8_t reg1_hi = 0U;
+        uint16_t dummy_stat = 0U;
 
-    (void)port_spi_frame(NULL, &por_tx, &por_rx, 1U);
-    port_delay_us(NULL, 600U);
+        for (attempt = 0U; attempt < 3U; ++attempt) {
+            port_set_en_start(NULL, 0U);
+            port_set_rstn(NULL, 0U);
+            port_delay_us(NULL, 20U);
+            port_set_rstn(NULL, 1U);
+            port_delay_us(NULL, 1000U);
 
-    for (i = 0U; i < 7U; ++i) {
-        (void)tdc_gp22_write_reg(dev, i, dev->regs[i]);
+            (void)port_spi_frame(NULL, &por_tx, &por_rx, 1U);
+            port_delay_us(NULL, 1000U);
+
+            for (i = 0U; i < 7U; ++i) {
+                (void)tdc_gp22_write_reg(dev, i, dev->regs[i]);
+            }
+            port_delay_us(NULL, 5000U);
+            (void)tdc_gp22_read_stat(dev, &dummy_stat);
+            (void)tdc_gp22_arm(dev);
+            port_set_en_start(NULL, 0U);
+
+            if (tdc_gp22_read_reg1_hi(dev, &reg1_hi) == TDC_GP22_OK && reg1_hi == expected_hi) {
+                break;
+            }
+            port_delay_us(NULL, 2000U);
+        }
     }
-    port_delay_us(NULL, 5000U);
-    (void)tdc_gp22_arm(dev);
-    port_set_en_start(NULL, 0U);
     dev->initialized = 1U;
     return TDC_GP22_OK;
 }

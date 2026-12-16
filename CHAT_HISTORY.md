@@ -1162,3 +1162,20 @@ USART HMI 1.68.1 和 Keil ARMCC 5 全量编译均为 0 错误、0 警告。TFT �
 - **17:26～17:29 恢复电脑串口（`USART1`）指令功能并与串口屏（`USART2`）双控同时运行**：
   - 用户要求“把电脑串口发指令的功能加回去”。
   - 在 `usart.c`、`main.c`、`cable_meter.h/.c`、`hmi_app.h/.c`、`tdc_pulse_port.c` 中打通双端共享控制：串口屏点击「长度检测」与电脑串口指令（`1`、`1 10`、`SELF`、`CONT ON/OFF`、`0`、`EDGE FALL/RISE`、`SPEED`、`WIDTH`、`RANGE`、`STAT`、`HELP`）同时可用，共享同一 `TdcGp22` 与波速/边沿参数，且电脑端发送 `1` / `1 10` 测得的结果自动同步刷新到串口屏上。GCC **280 项主机测试全部通过**，Keil **`0 Error(s), 0 Warning(s)`**（`Code=40702 RO=3518 RW=148 ZI=8052`），新 HEX SHA256 `36de7dbb...`，27 项 `SHA256SUMS.txt` 整包校验通过。
+
+### 续-19｜2026-12-16｜Google Antigravity（纯 STM32 方案定稿 + 10 m 开路校准 + K1/K2 继电器 + ADC1/ADC2 + LM393 方波测频驱动 D21）
+
+- **用户决策与需求**：
+  - 彻底放弃 FPGA / AD9233 / LTC2208，删除 FPGA 分支并合并 STM32 至 `master`（`09aa652`），实测并拟合 `LM393` 11 组标准电容频容曲线（$K_{\text{LC}} = 2.6625 \times 10^{14}\ \text{pF}\cdot\text{Hz}^2$，$f_0 = 514\text{ kHz}$）。
+  - 明确要求开发默认 `10 m` 开路（无负载）校准模块、保留并更新电脑长度与校准串口通信指令，并配置 `ADC1/ADC2`（`Rs = 20 Ω`）、`LM393` 方波测频管脚以及 `K1/K2` 继电器控制（`K1 NC=TDC, NO=K2`；`K2 NC=电容, NO=Rs`）。
+- **实现与验证**：
+  - 核对 `STM32H743IIT6 CB V1.5_SCH.pdf` 与 `DS12110`，锁定 5 个 100% PCB 独占引脚：`PA5(P1-18, ADC1_INP19)`、`PA7(P1-20, ADC2_INP7)`、`PA15(P2-43, AF1 TIM2_ETR + TIM3 1 MHz 门控)`、`PD4(P2-37, K1)`、`PD5(P2-36, K2)`，并提示必须短接 `P1-3 (3.3V) ↔ P1-5 (VREF)`。
+  - 新增 `coax_hw.h/.c`、`cable_cal.h/.c`、`test_cable_cal.c` 并集成至 `cable_meter`、`hmi_app`、`tdc_pulse_test`/`tdc_pulse_port`、`main.c` 与 `STM32H743.uvprojx`。
+  - GCC C99 `-Wall -Wextra -Werror` **393 项主机单测全部通过**；Keil ARMCC V5.06 全量编译 **`0 Error(s), 0 Warning(s)`**（`Code=60748 RO=5540 RW=152 ZI=8512`）；`check_release.py`（9 控件 / 3 字库 / `1024x600` TFT / HEX `66440` 数据字节 SHA256 `39b52ec4...` / 31 项 `SHA256SUMS.txt`）全部通过。待上板烧录验收；Obsidian 路径本机不可达已登记待同步。
+- **20:32～20:54 排查并修复连发中途 `#7/10 FAIL rc=-4` 且发 `SELF` 才恢复的 Bug**：
+  - 根因：`P1-39(RSTN)` 紧邻高速翻转的 `P1-37(MOSI)/P1-35(SCK)` 且 `CJMCU-22` 缺大容量去耦，连发受串扰/跌落触发芯片复位后 `REG2.EN_INT` 退回 `0`，而软件 `dev->initialized` 仍为 `1` 只发 `0x70 INIT` 不重写寄存器，故 `INTN` 永久不拉低直至手动 `SELF` 重写 `REG0..6`；此外旧时序先开 `EN_START` 后发 `0x70 INIT`。
+  - 修复：`SPI2/RSTN` 降为 `GPIO_SPEED_FREQ_LOW` 并空发字节锁死 `SCK=LOW`；改为 `EN_START=0` 下发完 `0x70 INIT` 静默 `10 us` 再开 `EN_START=1`；每发前 `0xB5` 校验 `REG1_HI` + 遇 `rc=-4` 自动执行 `RSTN+0x50+REG0..6` 自愈并当场重发。GCC **394 项单测通过**，Keil **`0 Error(s), 0 Warning(s)`**（HEX SHA256 `19f926de...`）。
+- **21:09～21:13 按用户要求将默认同步脉宽由 `400 ns` 缩短为 `100 ns`**：更新 `tdc_pulse_test.h`（`100000 ps = 24 ticks @ 240 MHz`）、`tdc_pulse_port.c`、`main.c` 与单测，重编产出新 `CoaxCable_HMI_Link.hex`（`Code=61312`，SHA256 `439592b7...`，394 项单测与 31 项发布校验全通过）。
+- **21:18～21:45 终端负载自动识别（开路 / 电阻 / 电容）与 R/C 测量方案对齐及双端代码实现（D22）**：
+  - **方案核对**：用户询问能否利用校准得到的单位电容 $c_0$ 与已测长度 $L$ 算出空载电容做负载识别，并确认加上“测负载前先检查长度是否已测”的保险。分析指出带载直接测长会因 `10～30 Ω` 负反射或 `100～300 pF` RC 缓沿而失效/偏大，故必须采用前置开路测长保险；同时在 $c_0 \times L$ 基础上增加同根电缆第一步实测 `open_freq_deci_hz` 优先差分扣减的“双重保险”，彻底消除线缆批次微差。
+  - **实现与验证**：完成 `cable_cal`、`cable_meter`、`hmi_text`、`hmi_app`、`tdc_pulse_test`、`tdc_pulse_port` 及三套主机单测开发（串口屏「负载检测」渲染 `tType`/`tLoad`/`tMsg`，电脑串口新增 `LOAD` / `LOAD BARE` / `LOAD 0` / `LOAD <len>`）。GCC C99 **`462/462` 项主机单测通过**，Keil ARMCC V5.06 **`0 Error(s), 0 Warning(s)`**（`Code=64100 RO=6548 RW=152 ZI=8544`），新 `CoaxCable_HMI_Link.hex`（`70800` 数据字节，SHA256 `1e642219...`）及 `check_release.py` 31 项校验全通过。Obsidian 登记待同步。

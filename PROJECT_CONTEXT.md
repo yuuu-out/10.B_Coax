@@ -1,6 +1,16 @@
 # 项目背景与技术上下文
 
-## 2026-12-14 当前正式构建：串口屏对接 STM32 10 次同步 400 ns 单脉冲平均测长版（`COAX_TIM5_BENCH=0`，D20）
+## 2026-12-16 当前正式构建：纯 STM32 测长 + 10 m 开路校准 + 终端负载自动识别与 R/C 测量版（`COAX_TIM5_BENCH=0`，D21 + D22）
+
+- **配套交付物**：`screen/CoaxCable.HMI`、`screen/CoaxCable.tft`（`6,828,680` 字节，零改动）与 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `1e642219...`，`Code=64100`，`70800` 数据字节，默认激励脉宽 `100.00 ns`）。
+- **纯 STM32 硬件接口（已按 `STM32H743IIT6 CB V1.5_SCH.pdf` 与 `DS12110` 锁定）**：
+  - **TDC 脉冲与通信**：`PH10(P1-31)->STA`、`PH11(P1-32)->电缆/比较器->SP1`、`SPI2 + INT/RTN/DIS (P1-34..40)`。
+  - **继电器 `K1/K2`**：`PD4(P2-37)` 控制 `K1`（常闭 `NC`=TDC，常开 `NO`=接 `K2`）；`PD5(P2-36)` 控制 `K2`（常闭 `NC`=`LM393` 电容，常开 `NO`=`Rs=20Ω`）；上电及每次测量结束默认归位 `K1=OFF, K2=OFF`（TDC 通路）。
+  - **直流分压双路 ADC**：`PA5(P1-18, ADC1_INP19)` 测 $U_1$（`Rs` 上端）；`PA7(P1-20, ADC2_INP7)` 测 $U_2$（`Rs` 下端/`K2 NO`）；**必须用跳线帽短接 `P1-3 (3.3V) ↔ P1-5 (VREF)`**（PCB 上 `VREF+` 默认悬空）。
+  - **`LM393` 方波测频**：`PA15(P2-43, AF1 TIM2_ETR)` 32 位硬件外部脉冲计数 + `TIM3` 1 MHz 门控（50 ms 边沿同步，零中断）；$K_{\text{LC}} = 2.6625 \times 10^{14}\ \text{pF}\cdot\text{Hz}^2$，默认 $f_{\text{empty}} = 514\text{ kHz}$。
+- **双端全功能交互能力**：串口屏（`USART2 PA2/PA3`）三大主按钮全部就绪——「长度检测」（10 次 TDC 平均 + 自动切 `LM393` 测开路电容 $C_0$ 与 $f_{\text{open}}$）、「负载检测」（前置测长保险 → `Rs=20 Ω` 分压快判 `<150 Ω` 电阻 → `LM393` 双重基线扣 $C_0$ 以 `45.0 pF` 阈值判电容/开路，刷新 `tType`、`tLoad`、`tMsg` 并保留 `tLen`/`tCap`）、「校准」（10 m 开路校准更新 $v_p$ 与 $c_0$）；电脑串口（`USART1 PA9/PA10`，`115200 8N1`）同步支持长度（`1`/`1 10`）、负载（`LOAD`/`LOAD BARE`/`LOAD <len>`）、校准（`CAL`/`CALP1`/`CALP2`/`CALZERO`/`CALINFO`/`T0`/`C0`/`RS`/`RZERO`）及硬件诊断（`ADC`/`FREQ`/`RELAY`），双端结果实时互通上屏。
+
+## 2026-12-14 历史构建：串口屏对接 STM32 10 次同步 400 ns 单脉冲平均测长版（`COAX_TIM5_BENCH=0`，D20）
 
 - **配套交付物**：`screen/CoaxCable.HMI`、`screen/CoaxCable.tft`（`6,828,680` 字节）与 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `36de7dbb...`，`Code=40702`）。
 - **当前运行机制（D20，17:27 双端控制更新）**：**串口屏（`USART2 PA2/PA3`，`115200 8N1`）点击「长度检测」与电脑串口（`USART1 PA9/PA10`，`115200 8N1`）发指令（`1`、`1 10`、`SELF`、`CONT ON/OFF`、`EDGE FALL/RISE`、`SPEED`、`HELP` 等）同时可用**——共享同一 `TDC-GP22`（`SPI2`，默认 `SP1` 下降沿）与 `TIM5`（`P1-31 PH10 -> STA`、`P1-32 PH11 -> 电缆+比较器 -> SP1`，`400.00 ns` 同步单脉冲，无需 FPGA `SPI4`）。点击串口屏执行 10 次单脉冲均值测长并回传电脑串口；电脑发 `1` / `1 10` 测得的结果也会同步刷新到串口屏上。当前默认波速为 10 m 线实测等效值 **`192,750,648 m/s`（`~1.9275 × 10⁸ m/s`，$t_0=0$）**。负载识别、开路电容、两点校准仍保留未就绪提示待后续接入。

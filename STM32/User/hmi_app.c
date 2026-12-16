@@ -24,7 +24,7 @@ static int key_at(uint16_t x, uint16_t y)
 }
 static void apply_key(int key)
 {
-    if (meter.state == M_BUSY) return;
+    if (meter_is_busy()) return;
     meter_key(key);
     dirty = 1;
 }
@@ -81,23 +81,79 @@ static int set_text(const char *id, const char *value)
 }
 static int render(void)
 {
-    char length[24] = "-- cm", time[24] = "-- ns", count[16] = "--";
+    char length[24] = "-- cm", time[24] = "-- ns", count[16] = "--", cap[24] = "-- pF";
+    char load_val[24] = "--";
+    char msg[96];
+    const CableCal *cal = meter_get_cal();
+    const char *cal_txt = CAL_NONE;
+    const char *type_txt = "--";
+    const char *msg_txt = captions[meter.state][1];
     int ok;
+
+    if (cal->state == CAL_STATE_TWO_POINT) cal_txt = CAL_2PT;
+    else if (cal->state == CAL_STATE_SINGLE) cal_txt = CAL_SINGLE;
+
     if (meter.time_ps) {
         unsigned long ps = (unsigned long)meter.time_ps;
         unsigned long mm = (unsigned long)meter.length_mm;
         sprintf(length, "%lu.%lu cm", mm / 10UL, mm % 10UL);
         sprintf(time, "%lu.%03lu ns", ps / 1000UL, ps % 1000UL);
     }
+    if (meter.cap_valid) {
+        sprintf(cap, "%lu.%lu pF", (unsigned long)(meter.cap_deci_pf / 10UL),
+                (unsigned long)(meter.cap_deci_pf % 10UL));
+    }
+    if (meter.load_type == LOAD_TYPE_OPEN) {
+        type_txt = TYPE_OPEN;
+    } else if (meter.load_type == LOAD_TYPE_RES) {
+        unsigned long tenth_ohm = ((unsigned long)meter.load_res_mohm + 50UL) / 100UL;
+        type_txt = TYPE_RES;
+        sprintf(load_val, "%lu.%lu " UNIT_OHM, tenth_ohm / 10UL, tenth_ohm % 10UL);
+    } else if (meter.load_type == LOAD_TYPE_CAP) {
+        type_txt = TYPE_CAP;
+        sprintf(load_val, "%lu.%lu pF",
+                (unsigned long)(meter.load_cap_deci_pf / 10UL),
+                (unsigned long)(meter.load_cap_deci_pf % 10UL));
+    }
     if (meter.state != M_IDLE) sprintf(count, "%u", meter.count);
+
+    if (meter.state == M_CAL_DONE) {
+        sprintf(msg, "%s vp=%lu t0=%ldps c0=%lu.%lupF/m",
+                CAL_SINGLE, (unsigned long)cal->speed_m_s, (long)cal->t0_ps,
+                (unsigned long)(cal->c0_deci_pf_m / 10UL),
+                (unsigned long)(cal->c0_deci_pf_m % 10UL));
+        msg_txt = msg;
+    } else if (meter.state == M_DONE && cal->state != CAL_STATE_NONE) {
+        sprintf(msg, "%s vp=%lu t0=%ldps",
+                MSG_DONE_CAL, (unsigned long)cal->speed_m_s, (long)cal->t0_ps);
+        msg_txt = msg;
+    } else if (meter.state == M_LOAD_DONE) {
+        if (meter.load_type == LOAD_TYPE_RES) {
+            unsigned long tenth_ohm = ((unsigned long)meter.load_res_mohm + 50UL) / 100UL;
+            sprintf(msg, "%s RL=%lu.%lu" UNIT_OHM,
+                    MSG_LOAD_RES, tenth_ohm / 10UL, tenth_ohm % 10UL);
+            msg_txt = msg;
+        } else if (meter.load_type == LOAD_TYPE_CAP) {
+            sprintf(msg, "%s CL=%lu.%lupF (C0=%lu.%lupF)",
+                    MSG_LOAD_CAP,
+                    (unsigned long)(meter.load_cap_deci_pf / 10UL),
+                    (unsigned long)(meter.load_cap_deci_pf % 10UL),
+                    (unsigned long)(meter.load_base_cap_deci_pf / 10UL),
+                    (unsigned long)(meter.load_base_cap_deci_pf % 10UL));
+            msg_txt = msg;
+        } else {
+            msg_txt = MSG_LOAD_OPEN;
+        }
+    }
+
     ok = set_text("tLen", length);
     ok &= set_text("tTime", time);
     ok &= set_text("tCount", count);
-    ok &= set_text("tType", "--");
-    ok &= set_text("tLoad", "--");
-    ok &= set_text("tCap", "-- pF");
-    ok &= set_text("tCal", CAL_NONE);
-    ok &= set_text("tMsg", captions[meter.state][1]);
+    ok &= set_text("tType", type_txt);
+    ok &= set_text("tLoad", load_val);
+    ok &= set_text("tCap", cap);
+    ok &= set_text("tCal", cal_txt);
+    ok &= set_text("tMsg", msg_txt);
     ok &= set_text("tState", captions[meter.state][0]);
     return ok;
 }
@@ -169,7 +225,7 @@ void hmi_app_task(void)
     while (rx_tail != rx_head) {
         b = rx_queue[rx_tail]; rx_tail = (rx_tail + 1U) & RX_MASK; parse_byte(b,now);
     }
-    if (meter.state == M_BUSY && dirty) {
+    if (meter_is_busy() && dirty) {
         busy_since = now;
         dirty = !render();
         last_refresh = now;
@@ -177,11 +233,18 @@ void hmi_app_task(void)
     {
         MeterState before = meter.state;
         meter_poll(HAL_GetTick());
-        if (meter.state != before) dirty = 1;
+        if (meter.state != before) {
+            dirty = 1;
+            if (meter.state != M_DONE && meter.state != M_CAL_DONE &&
+                meter.state != M_LOAD_DONE && !meter_is_busy()) {
+                busy_since = now - 500U;
+            }
+        }
     }
     /* No periodic UART redraw while timing. Keep successful busy feedback visible. */
-    if (meter.state == M_BUSY ||
-        (meter.state == M_DONE && (uint32_t)(now - busy_since) < 350U)) return;
+    if (meter_is_busy() ||
+        ((meter.state == M_DONE || meter.state == M_CAL_DONE || meter.state == M_LOAD_DONE) &&
+         (uint32_t)(now - busy_since) < 350U)) return;
     if ((uint32_t)(now-last_config) >= 2000) {
         last_config = now;
         screen_cmd("bkcmd=0"); screen_cmd("sendxy=1");

@@ -7,7 +7,7 @@
 ..\..\output\hmi_app.o: ..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\stm32h7xx.h
 ..\..\output\hmi_app.o: ..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\stm32h743xx.h
 ..\..\output\hmi_app.o: ..\..\Drivers\CMSIS\Include\core_cm7.h
-..\..\output\hmi_app.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdint.h
+..\..\output\hmi_app.o: D:\keil2\ARM\ARMCC\Bin\..\include\stdint.h
 ..\..\output\hmi_app.o: ..\..\Drivers\CMSIS\Include\cmsis_version.h
 ..\..\output\hmi_app.o: ..\..\Drivers\CMSIS\Include\cmsis_compiler.h
 ..\..\output\hmi_app.o: ..\..\Drivers\CMSIS\Include\cmsis_armcc.h
@@ -16,8 +16,8 @@
 ..\..\output\hmi_app.o: ..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\system_stm32h7xx.h
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\Legacy/stm32_hal_legacy.h
-..\..\output\hmi_app.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stddef.h
-..\..\output\hmi_app.o: D:\Keil5\ARM\ARMCC\Bin\..\include\math.h
+..\..\output\hmi_app.o: D:\keil2\ARM\ARMCC\Bin\..\include\stddef.h
+..\..\output\hmi_app.o: D:\keil2\ARM\ARMCC\Bin\..\include\math.h
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc_ex.h
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio.h
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio_ex.h
@@ -101,5 +101,6 @@
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
 ..\..\output\hmi_app.o: ..\..\User\cable_meter.h
 ..\..\output\hmi_app.o: ..\..\User\tdc_gp22.h
-..\..\output\hmi_app.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdio.h
+..\..\output\hmi_app.o: ..\..\User\cable_cal.h
+..\..\output\hmi_app.o: D:\keil2\ARM\ARMCC\Bin\..\include\stdio.h
 ..\..\output\hmi_app.o: ..\..\User\hmi_text.h

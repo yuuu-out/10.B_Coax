@@ -1,7 +1,7 @@
 ..\..\output\fpga_spi_port.o: ..\..\User\fpga_spi_port.c
 ..\..\output\fpga_spi_port.o: ..\..\User\fpga_spi_port.h
 ..\..\output\fpga_spi_port.o: ..\..\User\fpga_spi_link.h
-..\..\output\fpga_spi_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdint.h
+..\..\output\fpga_spi_port.o: D:\keil2\ARM\ARMCC\Bin\..\include\stdint.h
 ..\..\output\fpga_spi_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h
 ..\..\output\fpga_spi_port.o: ..\..\User\stm32h7xx_hal_conf.h
 ..\..\output\fpga_spi_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h
@@ -17,8 +17,8 @@
 ..\..\output\fpga_spi_port.o: ..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\system_stm32h7xx.h
 ..\..\output\fpga_spi_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h
 ..\..\output\fpga_spi_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\Legacy/stm32_hal_legacy.h
-..\..\output\fpga_spi_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stddef.h
-..\..\output\fpga_spi_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\math.h
+..\..\output\fpga_spi_port.o: D:\keil2\ARM\ARMCC\Bin\..\include\stddef.h
+..\..\output\fpga_spi_port.o: D:\keil2\ARM\ARMCC\Bin\..\include\math.h
 ..\..\output\fpga_spi_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc_ex.h
 ..\..\output\fpga_spi_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio.h
 ..\..\output\fpga_spi_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio_ex.h

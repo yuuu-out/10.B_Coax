@@ -372,6 +372,156 @@ static TdcCmdType parse_speed_arg(const char **p, uint32_t *out_speed)
     return TDC_CMD_SET_SPEED;
 }
 
+static TdcCmdType parse_len_mm_arg(const char **p, uint32_t *out_mm, TdcCmdType ok_type)
+{
+    uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
+    uint64_t unit_mm;
+    uint64_t total_mm;
+    int is_neg = 0;
+
+    if (!parse_decimal_num(p, &ip, &fp, &fd, &is_neg)) {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    if (is_neg) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    skip_spaces(p);
+    if (match_word_ci(p, "mm")) {
+        unit_mm = 1ULL;
+    } else if (match_word_ci(p, "cm")) {
+        unit_mm = 10ULL;
+    } else if (match_word_ci(p, "m")) {
+        unit_mm = 1000ULL;
+    } else if (**p == '\0') {
+        /* Bare number: <= 50 treated as meters (e.g. 10 -> 10m), > 50 as cm (e.g. 1000 -> 1000cm) */
+        unit_mm = (ip <= 50ULL) ? 1000ULL : 10ULL;
+    } else {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    skip_spaces(p);
+    if (**p != '\0') {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    if (ip > 100000ULL) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    total_mm = ip * unit_mm + (fp * unit_mm + (fd / 2ULL)) / fd;
+    if (total_mm < 100ULL || total_mm > 50000ULL) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    *out_mm = (uint32_t)total_mm;
+    return ok_type;
+}
+
+static TdcCmdType parse_t0_ps_arg(const char **p, int64_t *out_ps)
+{
+    uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
+    uint64_t unit_ps = 1ULL;
+    uint64_t abs_ps;
+    int64_t signed_ps;
+    int is_neg = 0;
+
+    if (!parse_decimal_num(p, &ip, &fp, &fd, &is_neg)) {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    skip_spaces(p);
+    if (match_word_ci(p, "ns")) {
+        unit_ps = 1000ULL;
+    } else if (match_word_ci(p, "ps")) {
+        unit_ps = 1ULL;
+    }
+    skip_spaces(p);
+    if (**p != '\0') {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    if (ip > 1000000ULL) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    abs_ps = ip * unit_ps + (fp * unit_ps + (fd / 2ULL)) / fd;
+    if (abs_ps > 200000ULL) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    signed_ps = is_neg ? -(int64_t)abs_ps : (int64_t)abs_ps;
+    if (signed_ps < -100000LL || signed_ps > 200000LL) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    *out_ps = signed_ps;
+    return TDC_CMD_SET_T0;
+}
+
+static TdcCmdType parse_c0_arg(const char **p, uint32_t *out_deci_pf_m)
+{
+    uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
+    uint64_t total_deci;
+    int is_neg = 0;
+
+    if (!parse_decimal_num(p, &ip, &fp, &fd, &is_neg)) {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    if (is_neg) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    skip_spaces(p);
+    if (match_word_ci(p, "pf")) {
+        skip_spaces(p);
+        if (**p == '/') {
+            ++(*p);
+            skip_spaces(p);
+            if (!match_word_ci(p, "m")) {
+                return TDC_CMD_ERR_SYNTAX;
+            }
+        }
+    }
+    skip_spaces(p);
+    if (**p != '\0') {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    if (ip > 10000ULL) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    total_deci = ip * 10ULL + (fp * 10ULL + (fd / 2ULL)) / fd;
+    if (total_deci < 100ULL || total_deci > 5000ULL) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    *out_deci_pf_m = (uint32_t)total_deci;
+    return TDC_CMD_SET_C0;
+}
+
+static TdcCmdType parse_res_mohm_arg(const char **p, uint32_t *out_mohm,
+                                     uint32_t min_mohm, uint32_t max_mohm, TdcCmdType ok_type)
+{
+    uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
+    uint64_t unit_mohm = 1000ULL;
+    uint64_t total_mohm;
+    int is_neg = 0;
+
+    if (!parse_decimal_num(p, &ip, &fp, &fd, &is_neg)) {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    if (is_neg) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    skip_spaces(p);
+    if (match_word_ci(p, "mohm")) {
+        unit_mohm = 1ULL;
+    } else if (match_word_ci(p, "ohm") || match_word_ci(p, "r")) {
+        unit_mohm = 1000ULL;
+    }
+    skip_spaces(p);
+    if (**p != '\0') {
+        return TDC_CMD_ERR_SYNTAX;
+    }
+    if (ip > 1000000ULL) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    total_mohm = ip * unit_mohm + (fp * unit_mohm + (fd / 2ULL)) / fd;
+    if (total_mohm < (uint64_t)min_mohm || total_mohm > (uint64_t)max_mohm) {
+        return TDC_CMD_ERR_RANGE;
+    }
+    *out_mohm = (uint32_t)total_mohm;
+    return ok_type;
+}
+
 TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
 {
     const char *p;
@@ -580,6 +730,262 @@ TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
         return out_cmd->type;
     }
 
+    /* Calibration commands (open-circuit cable, default 10.00 m = 10000 mm) */
+    if (match_word_ci(&p, "calinfo") || match_word_ci(&p, "calstat")) {
+        skip_spaces(&p);
+        out_cmd->type = (*p == '\0') ? TDC_CMD_CAL_INFO : TDC_CMD_ERR_SYNTAX;
+        return out_cmd->type;
+    }
+    if (match_word_ci(&p, "calzero") || match_word_ci(&p, "capzero")) {
+        skip_spaces(&p);
+        out_cmd->type = (*p == '\0') ? TDC_CMD_CAL_ZERO : TDC_CMD_ERR_SYNTAX;
+        return out_cmd->type;
+    }
+    if (match_word_ci(&p, "calp1") || match_word_ci(&p, "cal1")) {
+        skip_opt_assign(&p);
+        out_cmd->type = parse_len_mm_arg(&p, &out_cmd->cal_len_mm, TDC_CMD_CAL_PT1);
+        return out_cmd->type;
+    }
+    if (match_word_ci(&p, "calp2") || match_word_ci(&p, "cal2")) {
+        skip_opt_assign(&p);
+        out_cmd->type = parse_len_mm_arg(&p, &out_cmd->cal_len_mm, TDC_CMD_CAL_PT2);
+        return out_cmd->type;
+    }
+    if (match_word_ci(&p, "cal") || match_word_ci(&p, "calibrate")) {
+        skip_opt_assign(&p);
+        if (*p == '\0') {
+            out_cmd->cal_len_mm = 10000UL; /* Default 10.00 m open cable */
+            out_cmd->type = TDC_CMD_CAL_SINGLE;
+            return TDC_CMD_CAL_SINGLE;
+        }
+        if (match_word_ci(&p, "info") || match_word_ci(&p, "stat")) {
+            skip_spaces(&p);
+            out_cmd->type = (*p == '\0') ? TDC_CMD_CAL_INFO : TDC_CMD_ERR_SYNTAX;
+            return out_cmd->type;
+        }
+        if (match_word_ci(&p, "zero")) {
+            skip_spaces(&p);
+            out_cmd->type = (*p == '\0') ? TDC_CMD_CAL_ZERO : TDC_CMD_ERR_SYNTAX;
+            return out_cmd->type;
+        }
+        out_cmd->type = parse_len_mm_arg(&p, &out_cmd->cal_len_mm, TDC_CMD_CAL_SINGLE);
+        return out_cmd->type;
+    }
+
+    /* Manual calibration parameter setters */
+    if (match_word_ci(&p, "t0") || match_word_ci(&p, "offset")) {
+        skip_opt_assign(&p);
+        out_cmd->type = parse_t0_ps_arg(&p, &out_cmd->t0_ps);
+        return out_cmd->type;
+    }
+    if (match_word_ci(&p, "c0")) {
+        skip_opt_assign(&p);
+        out_cmd->type = parse_c0_arg(&p, &out_cmd->c0_deci_pf_m);
+        return out_cmd->type;
+    }
+    if (match_word_ci(&p, "rs")) {
+        skip_opt_assign(&p);
+        out_cmd->type = parse_res_mohm_arg(&p, &out_cmd->res_mohm, 1000UL, 1000000UL, TDC_CMD_SET_RS);
+        return out_cmd->type;
+    }
+    if (match_word_ci(&p, "rzero") || match_word_ci(&p, "rz")) {
+        skip_opt_assign(&p);
+        out_cmd->type = parse_res_mohm_arg(&p, &out_cmd->res_mohm, 0UL, 20000UL, TDC_CMD_SET_RZERO);
+        return out_cmd->type;
+    }
+
+    /* Hardware diagnostic commands: ADC, FREQ, RELAY */
+    if (match_word_ci(&p, "adc")) {
+        uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
+        int is_neg = 0;
+        skip_opt_assign(&p);
+        if (*p == '\0') {
+            out_cmd->adc_samples = 16U;
+            out_cmd->type = TDC_CMD_READ_ADC;
+            return TDC_CMD_READ_ADC;
+        }
+        if (!parse_decimal_num(&p, &ip, &fp, &fd, &is_neg) || fp != 0ULL) {
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        skip_spaces(&p);
+        if (*p != '\0') {
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        if (is_neg || ip < 1ULL || ip > 64ULL) {
+            out_cmd->type = TDC_CMD_ERR_RANGE;
+            return TDC_CMD_ERR_RANGE;
+        }
+        out_cmd->adc_samples = (uint8_t)ip;
+        out_cmd->type = TDC_CMD_READ_ADC;
+        return TDC_CMD_READ_ADC;
+    }
+    if (match_word_ci(&p, "freq") || match_word_ci(&p, "cap")) {
+        uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
+        int is_neg = 0;
+        skip_opt_assign(&p);
+        if (*p == '\0') {
+            out_cmd->gate_ms = 50U;
+            out_cmd->type = TDC_CMD_READ_FREQ;
+            return TDC_CMD_READ_FREQ;
+        }
+        if (!parse_decimal_num(&p, &ip, &fp, &fd, &is_neg) || fp != 0ULL) {
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        skip_spaces(&p);
+        (void)match_word_ci(&p, "ms");
+        skip_spaces(&p);
+        if (*p != '\0') {
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        if (is_neg || ip < 10ULL || ip > 60ULL) {
+            out_cmd->type = TDC_CMD_ERR_RANGE;
+            return TDC_CMD_ERR_RANGE;
+        }
+        out_cmd->gate_ms = (uint16_t)ip;
+        out_cmd->type = TDC_CMD_READ_FREQ;
+        return TDC_CMD_READ_FREQ;
+    }
+    if (match_word_ci(&p, "relay") || match_word_ci(&p, "rel")) {
+        skip_opt_assign(&p);
+        if (*p == '\0' || match_word_ci(&p, "stat") || match_word_ci(&p, "status")) {
+            skip_spaces(&p);
+            if (*p == '\0') {
+                out_cmd->relay_act = TDC_RELAY_ACT_QUERY;
+                out_cmd->type = TDC_CMD_RELAY;
+                return TDC_CMD_RELAY;
+            }
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        if (match_word_ci(&p, "tdc") || match_word_ci(&p, "len")) {
+            skip_spaces(&p);
+            out_cmd->relay_act = TDC_RELAY_ACT_TDC;
+            out_cmd->type = (*p == '\0') ? TDC_CMD_RELAY : TDC_CMD_ERR_SYNTAX;
+            return out_cmd->type;
+        }
+        if (match_word_ci(&p, "cap") || match_word_ci(&p, "lc") || match_word_ci(&p, "c")) {
+            skip_spaces(&p);
+            out_cmd->relay_act = TDC_RELAY_ACT_CAP;
+            out_cmd->type = (*p == '\0') ? TDC_CMD_RELAY : TDC_CMD_ERR_SYNTAX;
+            return out_cmd->type;
+        }
+        if (match_word_ci(&p, "res") || match_word_ci(&p, "rs") || match_word_ci(&p, "r")) {
+            skip_spaces(&p);
+            out_cmd->relay_act = TDC_RELAY_ACT_RES;
+            out_cmd->type = (*p == '\0') ? TDC_CMD_RELAY : TDC_CMD_ERR_SYNTAX;
+            return out_cmd->type;
+        }
+        if (match_word_ci(&p, "pol")) {
+            skip_opt_assign(&p);
+            if (match_word_ci(&p, "high") || match_word_ci(&p, "h") ||
+                (*p == '1' && (p[1] == '\0' || is_space_ch(p[1])))) {
+                if (*p == '1') {
+                    ++p;
+                }
+                skip_spaces(&p);
+                if (*p == '\0') {
+                    out_cmd->relay_act = TDC_RELAY_ACT_POL;
+                    out_cmd->relay_active_high = 1U;
+                    out_cmd->type = TDC_CMD_RELAY;
+                    return TDC_CMD_RELAY;
+                }
+            } else if (match_word_ci(&p, "low") || match_word_ci(&p, "l") ||
+                       (*p == '0' && (p[1] == '\0' || is_space_ch(p[1])))) {
+                if (*p == '0') {
+                    ++p;
+                }
+                skip_spaces(&p);
+                if (*p == '\0') {
+                    out_cmd->relay_act = TDC_RELAY_ACT_POL;
+                    out_cmd->relay_active_high = 0U;
+                    out_cmd->type = TDC_CMD_RELAY;
+                    return TDC_CMD_RELAY;
+                }
+            }
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        if (match_word_ci(&p, "raw")) {
+            skip_spaces(&p);
+            if ((*p == '0' || *p == '1')) {
+                out_cmd->relay_k1 = (uint8_t)(*p - '0');
+                ++p;
+                skip_spaces(&p);
+                if (*p == ',') {
+                    ++p;
+                    skip_spaces(&p);
+                }
+                if ((*p == '0' || *p == '1')) {
+                    out_cmd->relay_k2 = (uint8_t)(*p - '0');
+                    ++p;
+                    skip_spaces(&p);
+                    if (*p == '\0') {
+                        out_cmd->relay_act = TDC_RELAY_ACT_RAW;
+                        out_cmd->type = TDC_CMD_RELAY;
+                        return TDC_CMD_RELAY;
+                    }
+                }
+            }
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        out_cmd->type = TDC_CMD_ERR_SYNTAX;
+        return TDC_CMD_ERR_SYNTAX;
+    }
+
+    /* Terminal load automatic identification & R/C measurement:
+     *   LOAD / LD / DETECT        -> mode 0 (guarded: requires pre-measured open length)
+     *   LOAD BARE / LOAD 0        -> mode 1 (bare component on BNC, L = 0, C0 = 0)
+     *   LOAD <len>[m|cm|mm]       -> mode 2 (explicit cable length)
+     */
+    if (match_word_ci(&p, "load") || match_word_ci(&p, "ld") || match_word_ci(&p, "detect")) {
+        const char *save_p;
+        uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
+        int is_neg = 0;
+
+        skip_opt_assign(&p);
+        if (*p == '\0') {
+            out_cmd->load_mode = 0U;
+            out_cmd->type = TDC_CMD_LOAD;
+            return TDC_CMD_LOAD;
+        }
+        if (match_word_ci(&p, "bare")) {
+            skip_spaces(&p);
+            if (*p == '\0') {
+                out_cmd->load_mode = 1U;
+                out_cmd->cal_len_mm = 0UL;
+                out_cmd->type = TDC_CMD_LOAD;
+                return TDC_CMD_LOAD;
+            }
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        save_p = p;
+        if (parse_decimal_num(&p, &ip, &fp, &fd, &is_neg) && !is_neg && ip == 0ULL && fp == 0ULL) {
+            skip_spaces(&p);
+            if (!match_word_ci(&p, "mm") && !match_word_ci(&p, "cm")) {
+                (void)match_word_ci(&p, "m");
+            }
+            skip_spaces(&p);
+            if (*p == '\0') {
+                out_cmd->load_mode = 1U;
+                out_cmd->cal_len_mm = 0UL;
+                out_cmd->type = TDC_CMD_LOAD;
+                return TDC_CMD_LOAD;
+            }
+        }
+        p = save_p;
+        out_cmd->type = parse_len_mm_arg(&p, &out_cmd->cal_len_mm, TDC_CMD_LOAD);
+        if (out_cmd->type == TDC_CMD_LOAD) {
+            out_cmd->load_mode = 2U;
+        }
+        return out_cmd->type;
+    }
+
     out_cmd->type = TDC_CMD_ERR_SYNTAX;
     return TDC_CMD_ERR_SYNTAX;
 }
@@ -755,6 +1161,14 @@ int tdc_sync_apply_setting(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
         return TDC_GP22_OK;
     }
 
+    if (cmd->type == TDC_CMD_SET_T0) {
+        if (cmd->t0_ps < -100000LL || cmd->t0_ps > 200000LL) {
+            return TDC_GP22_ERR_PARAM;
+        }
+        ctrl->offset_ps = cmd->t0_ps;
+        return TDC_GP22_OK;
+    }
+
     if (cmd->type == TDC_CMD_CONT_ON) {
         if (!hw->start_continuous || !hw->stop_continuous) {
             return TDC_GP22_ERR_PARAM;
@@ -838,30 +1252,23 @@ int tdc_sync_apply_setting(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
     return TDC_GP22_OK;
 }
 
-int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
-                        TdcSyncShot *out_shot)
+static void shot_delay_us(const TdcGp22 *dev, const TdcSyncHw *hw, uint32_t us)
 {
+    if (hw && hw->delay_us) {
+        hw->delay_us(hw->ctx, us);
+    } else if (dev && dev->bus.delay_us) {
+        dev->bus.delay_us(dev->bus.ctx, us);
+    }
+}
+
+static int run_single_attempt(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
+                              TdcSyncShot *out_shot, uint8_t *allow_reinit)
+{
+    uint8_t expected_hi;
+    uint8_t reg1_hi = 0U;
+    uint16_t dummy_stat = 0U;
+    uint8_t recovered_here = 0U;
     int rc;
-
-    if (!ctrl || !dev || !hw || !hw->fire_single || !out_shot) {
-        return TDC_GP22_ERR_PARAM;
-    }
-    memset(out_shot, 0, sizeof(*out_shot));
-    out_shot->plan = ctrl->shot_plan;
-
-    if (ctrl->cont_running) {
-        if (hw->stop_continuous && hw->stop_continuous(hw->ctx) != 0) {
-            ctrl->cont_running = 0U;
-            out_shot->rc = TDC_GP22_ERR_SPI;
-            return out_shot->rc;
-        }
-        ctrl->cont_running = 0U;
-        if (hw->delay_us) {
-            hw->delay_us(hw->ctx, 1000U);
-        } else if (dev->bus.delay_us) {
-            dev->bus.delay_us(dev->bus.ctx, 1000U);
-        }
-    }
 
     if (!dev->initialized) {
         if (hw->reinit_tdc) {
@@ -876,30 +1283,51 @@ int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
         }
     }
 
+    /* Pre-flight health check (0xB5 = 12 us): if GP22 suffered a transient brownout or
+     * RSTN crosstalk spike, REG1_HI reverts from 0x01 to 0x55/0x00 and REG2.EN_INT clears
+     * to 0 (causing permanent rc=-4 until reconfigured). Auto-recover immediately. */
+    expected_hi = (uint8_t)((dev->regs[1] >> 24) & 0xFFU);
+    if (*allow_reinit && hw->reinit_tdc &&
+        tdc_gp22_read_reg1_hi(dev, &reg1_hi) == TDC_GP22_OK && reg1_hi != expected_hi) {
+        *allow_reinit = 0U;
+        recovered_here = 1U;
+        rc = hw->reinit_tdc(hw->ctx, dev);
+        if (rc != TDC_GP22_OK || !dev->initialized) {
+            out_shot->rc = (rc != TDC_GP22_OK) ? rc : TDC_GP22_ERR_SELF_TEST;
+            return out_shot->rc;
+        }
+    }
+
+retry_after_reinit:
     rc = sync_gp22_reg0(ctrl, dev);
     if (rc != TDC_GP22_OK) {
         out_shot->rc = rc;
         return rc;
     }
 
+    /* Keep EN_START (DIS) LOW while issuing 0x70 INIT over SPI2 so SPI clock/MOSI
+     * edges cannot false-trigger START on adjacent ribbon wires. */
     if (dev->bus.set_en_start) {
-        dev->bus.set_en_start(dev->bus.ctx, 1U);
+        dev->bus.set_en_start(dev->bus.ctx, 0U);
     }
 
     rc = tdc_gp22_arm(dev);
     if (rc != TDC_GP22_OK) {
-        if (dev->bus.set_en_start) {
-            dev->bus.set_en_start(dev->bus.ctx, 0U);
-        }
         out_shot->rc = rc;
         return rc;
     }
 
-    if (hw->delay_us) {
-        hw->delay_us(hw->ctx, 20U);
-    } else if (dev->bus.delay_us) {
-        dev->bus.delay_us(dev->bus.ctx, 20U);
+    /* Clear any stale latched INTN LOW before opening START gate */
+    if (dev->bus.read_intn && dev->bus.read_intn(dev->bus.ctx) == 0U) {
+        (void)tdc_gp22_read_stat(dev, &dummy_stat);
+        (void)tdc_gp22_arm(dev);
     }
+
+    shot_delay_us(dev, hw, 10U);
+    if (dev->bus.set_en_start) {
+        dev->bus.set_en_start(dev->bus.ctx, 1U);
+    }
+    shot_delay_us(dev, hw, 5U);
 
     rc = hw->fire_single(hw->ctx, &ctrl->shot_plan);
     if (rc != 0) {
@@ -910,16 +1338,22 @@ int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
         return out_shot->rc;
     }
 
-    if (hw->delay_us) {
-        hw->delay_us(hw->ctx, 2U);
-    } else if (dev->bus.delay_us) {
-        dev->bus.delay_us(dev->bus.ctx, 2U);
-    }
-
+    shot_delay_us(dev, hw, 2U);
     rc = tdc_gp22_wait_and_read(dev, 15U, &out_shot->tdc);
     if (dev->bus.set_en_start) {
         dev->bus.set_en_start(dev->bus.ctx, 0U);
     }
+
+    /* Self-healing recovery on INTN timeout (-4): perform full POR + register reload
+     * (same recovery as SELF) and transparently retry this shot once. */
+    if (rc == TDC_GP22_ERR_TIMEOUT && !recovered_here && *allow_reinit && hw->reinit_tdc) {
+        *allow_reinit = 0U;
+        recovered_here = 1U;
+        if (hw->reinit_tdc(hw->ctx, dev) == TDC_GP22_OK && dev->initialized) {
+            goto retry_after_reinit;
+        }
+    }
+
     out_shot->rc = rc;
     if (rc == TDC_GP22_OK) {
         out_shot->length_mm = tdc_sync_ps_to_length_mm(out_shot->tdc.tof_ps,
@@ -927,6 +1361,30 @@ int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
                                                        ctrl->offset_ps);
     }
     return rc;
+}
+
+int tdc_sync_run_single(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
+                        TdcSyncShot *out_shot)
+{
+    uint8_t allow_reinit = 1U;
+
+    if (!ctrl || !dev || !hw || !hw->fire_single || !out_shot) {
+        return TDC_GP22_ERR_PARAM;
+    }
+    memset(out_shot, 0, sizeof(*out_shot));
+    out_shot->plan = ctrl->shot_plan;
+
+    if (ctrl->cont_running) {
+        if (hw->stop_continuous && hw->stop_continuous(hw->ctx) != 0) {
+            ctrl->cont_running = 0U;
+            out_shot->rc = TDC_GP22_ERR_SPI;
+            return out_shot->rc;
+        }
+        ctrl->cont_running = 0U;
+        shot_delay_us(dev, hw, 1000U);
+    }
+
+    return run_single_attempt(ctrl, dev, hw, out_shot, &allow_reinit);
 }
 
 int tdc_sync_run_batch(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
@@ -937,6 +1395,7 @@ int tdc_sync_run_batch(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
     uint16_t i;
     int64_t sum_tof = 0;
     int first_err = TDC_GP22_OK;
+    uint8_t allow_reinit = 1U;
 
     if (!ctrl || !dev || !hw || !hw->fire_single || !out_stats ||
         repeat_count < 1U || repeat_count > TDC_SYNC_MAX_REPEAT) {
@@ -945,24 +1404,33 @@ int tdc_sync_run_batch(TdcSyncCtrl *ctrl, TdcGp22 *dev, const TdcSyncHw *hw,
     memset(out_stats, 0, sizeof(*out_stats));
     out_stats->total_count = repeat_count;
 
+    if (ctrl->cont_running) {
+        if (hw->stop_continuous && hw->stop_continuous(hw->ctx) != 0) {
+            ctrl->cont_running = 0U;
+            return TDC_GP22_ERR_SPI;
+        }
+        ctrl->cont_running = 0U;
+        shot_delay_us(dev, hw, 1000U);
+    }
+
     for (i = 0U; i < repeat_count; ++i) {
         TdcSyncShot shot;
         int rc;
 
         if (i > 0U) {
-            if (hw->delay_us) {
-                hw->delay_us(hw->ctx, 1000U);
-            } else if (dev->bus.delay_us) {
-                dev->bus.delay_us(dev->bus.ctx, 1000U);
-            }
+            shot_delay_us(dev, hw, 1000U);
         }
 
-        rc = tdc_sync_run_single(ctrl, dev, hw, &shot);
+        memset(&shot, 0, sizeof(shot));
+        shot.plan = ctrl->shot_plan;
+        rc = run_single_attempt(ctrl, dev, hw, &shot, &allow_reinit);
         if (shots_buf && i < shots_cap) {
             shots_buf[i] = shot;
         }
 
         if (rc == TDC_GP22_OK) {
+            /* Re-arm recovery budget after a clean shot so rare sporadic glitches recover too */
+            allow_reinit = 1U;
             if (out_stats->ok_count == 0U) {
                 out_stats->min_tof_ps = shot.tdc.tof_ps;
                 out_stats->max_tof_ps = shot.tdc.tof_ps;

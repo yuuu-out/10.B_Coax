@@ -1,7 +1,7 @@
 ..\..\output\tdc_gp22_port.o: ..\..\User\tdc_gp22_port.c
 ..\..\output\tdc_gp22_port.o: ..\..\User\tdc_gp22_port.h
 ..\..\output\tdc_gp22_port.o: ..\..\User\tdc_gp22.h
-..\..\output\tdc_gp22_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stdint.h
+..\..\output\tdc_gp22_port.o: D:\keil2\ARM\ARMCC\Bin\..\include\stdint.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h
 ..\..\output\tdc_gp22_port.o: ..\..\User\stm32h7xx_hal_conf.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc.h
@@ -17,8 +17,8 @@
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\CMSIS\Device\ST\STM32H7xx\Include\system_stm32h7xx.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\Legacy/stm32_hal_legacy.h
-..\..\output\tdc_gp22_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\stddef.h
-..\..\output\tdc_gp22_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\math.h
+..\..\output\tdc_gp22_port.o: D:\keil2\ARM\ARMCC\Bin\..\include\stddef.h
+..\..\output\tdc_gp22_port.o: D:\keil2\ARM\ARMCC\Bin\..\include\math.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_rcc_ex.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_gpio_ex.h
@@ -100,4 +100,4 @@
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_ll_usb.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_pcd_ex.h
 ..\..\output\tdc_gp22_port.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
-..\..\output\tdc_gp22_port.o: D:\Keil5\ARM\ARMCC\Bin\..\include\string.h
+..\..\output\tdc_gp22_port.o: D:\keil2\ARM\ARMCC\Bin\..\include\string.h

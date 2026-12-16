@@ -1,8 +1,22 @@
 # 当前状态与接手操作
 
-## 2026-12-14 当前正式构建：串口屏对接 STM32 10 次同步 400 ns 单脉冲均值测长版（`COAX_TIM5_BENCH=0`，D20 —— 待上板点击屏幕验收）
+## 2026-12-16 当前正式构建：纯 STM32 测长 + 10 m 开路校准 + 终端负载自动识别与 R/C 测量全功能版（`COAX_TIM5_BENCH=0`，D21 + D22 —— 待上板联调实测）
 
-- **当前交付状态（2026-12-14 17:28 更新：串口屏 + 电脑串口指令双控版）**：在移除不必要自检拦截（`rc=-3`）与 `USART2` 噪声误报 `串口异常` 的基础上，已按用户要求**将电脑串口（`USART1`）发指令功能完整加回，与串口屏（`USART2`）同时可用**：
+- **当前交付状态（2026-12-16 21:45 更新）**：
+  - **终端负载自动识别与 R/C 测量（D22，串口屏「负载检测」+ 电脑串口 `LOAD` / `LOAD BARE` / `LOAD <len>`）**：
+    1. **前置开路测长保险**：先末端开路测长（屏幕「长度检测」或串口 `1 10`，同时自动采集该线实测空载频率 $f_{\text{open}}$ 与开路电容 $C_0$），再接负载测负载；未测长点「负载检测」或发 `LOAD` 立即提示 `M_NEED_LENGTH`（“请先完成长度检测”）。桌面直接测 BNC 口裸元件可用 `LOAD BARE`（或 `LOAD 0`）。
+    2. **先直流分压快判电阻、后 LC 测频双重基线判电容/开路**：先切 `COAX_PATH_RES`（`K1=1, K2=1`）采 `ADC1(PA5)/ADC2(PA7)`，若 `<150 Ω` 直接判**电阻**（扣减 $R_{\text{zero}}$ 与 $r_0 L$，屏幕显示 `0.1 Ω`、串口显示 `0.001 Ω`）并跳过 `LM393`；若直流开路再切 `COAX_PATH_CAP`（`K1=1, K2=0`）测 `PA15` 方波频率，优先扣减同根电缆实测 $f_{\text{open}}$（无实测时回退扣减 $c_0 \times L$），净增量 $\Delta C \ge 45.0\text{ pF}$ 判**电容**（输出 $C_L = \Delta C$），$<45.0\text{ pF}$ 判**开路**；结束后继电器自动归位 `COAX_PATH_TDC`（`0, 0`），全程保留已测长度与开路电容读数。
+  - **校准模块（`cable_cal.h/.c`）**：默认 10.00 m 开路电缆校准（串口屏「校准」与电脑 `CAL [10m]`），另支持 `CALP1 <len>` + `CALP2 <len>` 两点标定（同解 $t_0 + v_p + c_0$）、`CALZERO` 空口测 $f_{\text{empty}}$、`CALINFO` 及 `T0`/`C0`/`RS`/`RZERO`。
+  - **外设引脚要点（`coax_hw.h/.c`）**：**必接跳线 `P1-3 (3.3V) ↔ P1-5 (VREF)`**；`ADC1(U1)=PA5(P1-18)`；`ADC2(U2)=PA7(P1-20)`；`LM393=PA15(P2-43, TIM2_ETR + TIM3 1 MHz 门控)`；`K1=PD4(P2-37)`、`K2=PD5(P2-36)`。
+  - **构建与校验结果（21:45 更新）**：
+    - `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**462 项主机单测全部通过**（`62` 屏幕与负载状态机 + `50` 历史 SPI4 + `95` `cable_cal` + `78` GP22 + `177` 100 ns TDR/负载/校准/硬件 CLI）；
+    - `Keil ARMCC V5.06 update 5 build 528`：**`0 Error(s), 0 Warning(s)`**，`Code=64100 RO-data=6548 RW-data=152 ZI-data=8544`；
+    - `python screen/tools/check_release.py`：9 控件 / 3 字库 / `1024x600` TFT（未改动）/ HEX 有效数据 `70800` 字节（SHA256 `1e642219edb6622504c06165cec78b8f0f37caafbda1e2093bd9a7c7d697b5f4`）/ 31 项 `SHA256SUMS.txt` 全匹配。
+    - **待用户烧录新 HEX 上板验收全流程**；本机未挂载 `E:\ObsidianNote\StudyVault`，Obsidian 同步登记为待同步。
+
+## 2026-12-14 历史正式构建：串口屏对接 STM32 10 次同步 400 ns 单脉冲均值测长版（`COAX_TIM5_BENCH=0`，D20）
+
+- **历史交付状态（2026-12-14 17:28 更新：串口屏 + 电脑串口指令双控版）**：在移除不必要自检拦截（`rc=-3`）与 `USART2` 噪声误报 `串口异常` 的基础上，已按用户要求**将电脑串口（`USART1`）发指令功能完整加回，与串口屏（`USART2`）同时可用**：
   - **点串口屏「长度检测」**：自动执行 10 次双管脚同步 `400.00 ns` 单脉冲测量求平均值（默认 `SP1` 下降沿、波速 `192,750,648 m/s`），结果直接显示在串口屏上并在电脑串口打印明细与 `[MEAS] STAT` 汇总；
   - **电脑串口发指令（`115200 8N1`）**：支持 `1`、`1 10`、`SELF`、`CONT ON` / `0`、`EDGE FALL/RISE`、`SPEED <m/s>`、`WIDTH <ns>`、`RANGE 1000/2000`、`STAT`、`RESET`、`HELP`；电脑发 `1` / `1 10` 测出的结果**同样自动同步刷新到串口屏**，修改 `SPEED` / `EDGE` 等参数对屏幕点击也实时生效。
 - **构建与校验结果**：生成 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `36de7dbb...`，`Code=40702 RO=3518 RW=148 ZI=8052`，2776 行 / 44368 数据字节），GCC **280 项主机单测全部通过**，Keil **0 Error(s), 0 Warning(s)**，9 控件 / 3 字库 / `1024x600` TFT / 27 项 `SHA256SUMS.txt` 整包校验全部通过，`FPGA/` 与 `screen/` 零改动。
@@ -351,3 +365,48 @@ Set-Location -LiteralPath 'E:\task\10.B_Coax\STM32'
   3. 整包校验：HEX（2776 行 / 44368 数据字节，SHA256 `36de7dbb...`，同时包含 9 个屏幕控件与 `[TDC-1SHOT]` 电脑 CLI，且无 `SIMULATION`/`TDC-TEST`/`FPGA SPI4`）、`1024x600` TFT、`SHA256SUMS.txt` 27 项全部通过，`git status --porcelain -- FPGA screen` 为空。
 - 未完成与下一步：待用户烧录新 `CoaxCable_HMI_Link.hex`，可同时使用电脑串口指令（如 `SELF`、`1 10`、`CONT ON`）与串口屏「长度检测」按钮进行联调测试。
 - Obsidian 同步情况：已同步更新 `代码编写.md`、`测试与校准.md` 与 `讨论记录.md`（2026-12-14 17:29）。
+
+### 2026-12-16 16:25～16:45｜Google Antigravity｜纯 STM32 10 m 开路校准 + K1/K2 继电器 + ADC1/ADC2 + LM393 方波测频驱动开发
+
+- 用户任务：在已删除 FPGA 分支并合并至 `master` 的基础上，开发默认 10 m 开路校准部分，保留并更新 STM32 与电脑的长度/校准串口通信与指令，配置好 `ADC1/ADC2`（`Rs=20 Ω`）、`LM393` 方波测频管脚和 `K1/K2` 继电器控制（`K1 NC=TDC, NO=K2`；`K2 NC=电容, NO=Rs`）。
+- 原理图核对（`STM32H743IIT6 CB V1.5_SCH.pdf` & `DS12110`）：
+  - 发现并记录关键硬件前提：`P1-5 (VREF)` 板内未连 3.3 V，需短接 `P1-3 (3.3V) ↔ P1-5 (VREF)`；
+  - 锁定 5 个 100% PCB 独占引脚：`PA5(P1-18, ADC1_INP19)`、`PA7(P1-20, ADC2_INP7)`、`PA15(P2-43, AF1 TIM2_ETR)`、`PD4(P2-37, K1)`、`PD5(P2-36, K2)`。
+- 改动文件：
+  - 新增 `STM32/User/coax_hw.h/.c`、`STM32/User/cable_cal.h/.c`、`STM32/Tests/test_cable_cal.c`；
+  - 更新 `STM32/User/cable_meter.h/.c`、`hmi_text.h`、`hmi_app.c`、`tdc_pulse_test.h/.c`、`tdc_pulse_port.c`、`main.c`、`STM32/Projects/MDK-ARM/STM32H743.uvprojx`（加入新源码及 `stm32h7xx_hal_adc.c`/`adc_ex.c`）、`STM32/Tests/test_hmi_app.c`、`test_tdc_pulse_test.c`、`run_tests.ps1`、`STM32/Tests/test_results.txt`、`SHA256SUMS.txt` 及共享记忆文档。未改动 `screen/`。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**393 项主机测试全部通过**（`40` 屏幕与 10 m 校准 + `50` 历史 SPI4 + `68` `cable_cal` + `78` GP22 + `157` 同步脉冲/校准/硬件 CLI）。
+  2. `STM32\build.ps1 -Keil D:\keil2\UV4\UV4.exe`（Keil ARMCC V5.06 update 5 build 528）：**`0 Error(s), 0 Warning(s)`**，`Code=60748 RO-data=5540 RW-data=152 ZI-data=8512`。
+  3. `python screen/tools/check_release.py`：9 控件 / 3 字库 / `1024x600` TFT / HEX `66440` 数据字节（SHA256 `39b52ec4...`）/ `SHA256SUMS.txt` 31 项全部通过。
+- 未完成与下一步：尚未上板烧录与实物实测；待用户先短接 `P1-3 ↔ P1-5`，接入 `K1/K2`、`ADC1/ADC2`、`LM393` 后，用串口依次验证 `RELAY`、`ADC`、`FREQ`、`CALZERO`、`CAL`（10 m）与 `CALP1/CALP2`（两点标定 $t_0$），随后即可接入「负载检测」完整自动判别与 `BL24C16F` EEPROM 掉电保存。
+- Obsidian 同步情况：**待同步**（本机 `E:\ObsidianNote\StudyVault\...` 路径不存在，无法直接写入，待回到挂载笔记库的电脑后同步）。
+
+### 2026-12-16 20:32～20:54｜Google Antigravity｜定位并修复连发中途 `#7/10 FAIL rc=-4` 且需手发 `SELF` 才能恢复的问题
+
+- 用户反馈：连测时经常出现 `[TDC-1SHOT] #7/10 FAIL rc=-4 | INTN timeout`，之后无法继续测，必须发送 `SELF`（显示 `PASS OK`）后才能恢复测量。
+- 根因定位（结合代码逻辑与 `DB_GP22_en V0.9` 数据手册）：
+  1. **为何卡死到发 `SELF` 才好**：`CJMCU-22` 的 `RTN(RSTN)` 排针在 `P1-39`（无上拉/滤波电容），紧邻 `P1-37(SPI2_MOSI)` 与 `P1-35(SPI2_SCK)`（此前设为 `GPIO_SPEED_FREQ_HIGH` 陡边沿），且 `CJMCU-22` 无板载大容量储能电容；连发脉冲/SPI 翻转时的串扰或瞬态跌落一旦触发 GP22 内部复位，GP22 易失寄存器会回到上电默认值（`MESSB2=1` 且 **`REG2=0x00000000` 即 `EN_INT=0` 关闭全部中断**，`REG1_HI` 退回 `0x55/0x00`）。但 STM32 内存中 `dev->initialized` 仍为 `1`，后续测量只发 `0x70 INIT` 不重写 `REG0..6`，导致 `INTN` 永远不再拉低（持续 `rc=-4`），直到手动发 `SELF` 执行 `RSTN + 0x50 POR + 重写 REG0..6` 才恢复。
+  2. **门控顺序隐患**：此前单次测量先拉高 `EN_START(DIS)` 再走 `SPI2` 发送 `0x70 INIT`，SPI 通信期间 `STA` 已处于开放状态易受排线串扰抢跑。
+- 修复措施（`tdc_gp22_port.c`、`tdc_pulse_test.c`、`tdc_pulse_port.c`、`cable_meter.c`）：
+  1. 将 `1.875 MHz` `SPI2` 与 `RSTN/EN_START` GPIO 速度降为 `GPIO_SPEED_FREQ_LOW` 抑制陡沿串扰，初始化时在 `SSN=HIGH` 下空发 1 字节锁定 `SCK=LOW`，并在 `tdc_gp22_port_configure()` 内增加 `0xB5` 回读校验与最多 3 次重试；
+  2. 修正单发时序：保持 **`EN_START=0`** 完成 `0x70 INIT`（及残留 `INTN=0` 清除）并静默 `10 us` 后，再拉高 `EN_START=1` 静默 `5 us` 触发 `TIM5` 单脉冲；
+  3. **自动掉配置检测与自愈重发**：每发前 `12 us` 读 `0xB5` 核对 `REG1_HI == 0x01`，若丢失或单发仍遇 `rc=-4`，自动在底层执行与 `SELF` 等效的 `RSTN + 0x50 POR + 重写 REG0..6`（保留当前边沿与量程）并当场重发该次脉冲，不再需要人工发 `SELF`；若重发仍超时则在日志中一并打印 `reg1=0x.. stat=0x....` 区分真断线。
+- 验证：GCC **394 项单测通过**（新增 `#7/10` 寄存器丢失自动恢复 `10/10 ok` 用例），Keil **`0 Error(s), 0 Warning(s)`**（`Code=61296`，HEX SHA256 `19f926de...`），`check_release.py` 31 项校验通过。
+- **21:09～21:13 按用户要求将默认同步脉冲脉宽缩短为 `100.00 ns`**：修改 `TDC_SYNC_DEFAULT_WIDTH_PS = 100000UL`（`24 ticks @ 240 MHz`，`ARR=47`），同时保留 `WIDTH <ns>` 动态修改能力并提醒 `100 ns` 对 `≥10 m`（往返 `≥103.76 ns`）电缆台阶叠加的物理边界。GCC **394 项单测通过**，Keil **`0 Error(s), 0 Warning(s)`**（`Code=61312`，新 HEX SHA256 `439592b7...`），`check_release.py` 31 项校验通过。Obsidian 仍为**待同步**。
+
+### 2026-12-16 21:20～21:45｜Google Antigravity｜实现终端负载自动识别（开路 / 电阻 / 电容）与 R/C 参数测量及双端指令交互（D22）
+
+- 用户任务：开发电容/电阻/开路终端负载自动识别与参数测量模块，与用户核对并确认“前置检查长度是否已测保险 + 实测空载 $f_{\text{open}}$ 与校准 $c_0 \times L$ 双重基线扣减空载电容”方案，同时补齐串口屏「负载检测」渲染与电脑串口 `LOAD` 系列指令。
+- 改动文件：
+  - `STM32/User/cable_cal.h/.c`：新增 `CableLoadType`、`CableLoadInput`、`CableLoadResult` 与 `cable_cal_classify_load()`（`<150 Ω` 直流分压快判电阻；直流开路下优先用当次实测 `open_freq_deci_hz` 差分扣减 $C_0$、缺失时回退 $c_0 \times L$，按 `45.0 pF` 阈值区分电容与开路）。
+  - `STM32/User/cable_meter.h/.c`：新增 `M_LOAD_BUSY`/`M_LOAD_DONE`/`M_LOAD_ERR_ADC`/`M_LOAD_ERR_FREQ` 状态、开路 `open_freq_deci_hz` 保存、`meter_probe_open_cap_external()` 与 `meter_run_load_detect()`（模式 `0` 前置测长保险、模式 `1` `LOAD BARE` $L=0$、模式 `2` `LOAD <len>`），测量完毕必退回 `COAX_PATH_TDC` 并保留 `tLen`/`tTime`/`tCap`。
+  - `STM32/User/hmi_text.h`、`STM32/User/hmi_app.c`：补齐负载四状态 GB2312 文案与 `TYPE_OPEN`/`TYPE_RES`/`TYPE_CAP`/`UNIT_OHM`（`\xa6\xb8`），在 `render()` 输出 `tType`、`tLoad`（电阻 `0.1 Ω`、电容 `0.1 pF`、开路 `--`）与 `tMsg`，并为失败态清除 `busy_since` 避免阻塞紧随其后的电脑串口刷新。
+  - `STM32/User/tdc_pulse_test.h/.c`、`STM32/User/tdc_pulse_port.c`：新增 `TDC_CMD_LOAD`（支持 `LOAD`/`LD`/`DETECT`、`LOAD BARE`/`LOAD 0`、`LOAD <len>`），电脑端 `1` / `1 10` 测长成功后同步调用 `meter_probe_open_cap_external()` 获取 $f_{\text{open}}$ 与 $C_0$，修正 `CAL` 单点校准 `open_freq_deci_hz` 写入顺序。
+  - `STM32/Tests/test_cable_cal.c`、`test_hmi_app.c`、`test_tdc_pulse_test.c`、`test_results.txt`、`SHA256SUMS.txt` 及共享记忆文档。`screen/` 零改动。
+- 验证命令与真实结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**462 项主机测试全部通过**（`62` 屏幕与负载 + `50` 历史 SPI4 + `95` `cable_cal` + `78` GP22 + `177` 同步脉冲/负载/校准 CLI）。
+  2. `D:\keil2\UV4\UV4.exe -b`（Keil ARMCC V5.06 update 5 build 528）：**`0 Error(s), 0 Warning(s)`**，`Code=64100 RO-data=6548 RW-data=152 ZI-data=8544`。
+  3. `python screen/tools/check_release.py`：9 控件 / 3 字库 / `1024x600` TFT / HEX `70800` 数据字节（SHA256 `1e642219edb6622504c06165cec78b8f0f37caafbda1e2093bd9a7c7d697b5f4`）/ 31 项 `SHA256SUMS.txt` 全通过。
+- 未完成与下一步：待用户完成硬件接线（特别是 `P1-3 ↔ P1-5` VREF 跳线、继电器 `PD4/PD5`、`Rs=20 Ω` 分压 `PA5/PA7`、`LM393 -> PA15`）并烧录新 HEX，按“① `CALZERO` → ② 接 10 m 开路电缆发 `CAL`（或点「校准」）→ ③ 接被测开路电缆点「长度检测」/ 发 `1 10` → ④ 末端接 10～30 Ω 电阻或 100～300 pF 电容点「负载检测」/ 发 `LOAD`”实测验收精度与单次耗时（≤5 s）；若需断电保存校准系数，下一步可接入板载 `BL24C16F` I2C EEPROM。
+- Obsidian 同步情况：**待同步**（本机 `E:\ObsidianNote\StudyVault\...` 未挂载）。
