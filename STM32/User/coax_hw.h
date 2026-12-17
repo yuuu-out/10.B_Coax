@@ -25,8 +25,9 @@
 #define COAX_RELAY_K2_PIN               GPIO_PIN_5      /* Header P2-36: K2 (NC=CAP, NO=Rs) */
 #define COAX_RELAY_DEFAULT_ACTIVE_HIGH  1U              /* 1 = HIGH energizes relay; flip via RELAY POL LOW */
 
-#define COAX_RELAY_SETTLE_MS            20U             /* Relay mechanical contact settle time */
-#define COAX_CAP_SETTLE_MS              30U             /* Relay + LM393 LC oscillation settle time */
+#define COAX_RELAY_SETTLE_MS            150U            /* 150 ms relay return-to-TDC & 50-ohm 0V discharge */
+#define COAX_LOAD_RES_SETTLE_MS         350U            /* 350 ms relay K2 pull-in settle before ADC sampling */
+#define COAX_CAP_SETTLE_MS              1500U           /* 1500 ms (>6.4 tau of 47k*4.7uF) full LM393 LC settle */
 
 #define COAX_ADC1_PORT                  GPIOA
 #define COAX_ADC1_PIN                   GPIO_PIN_5      /* Header P1-18: ADC1_INP19 -> U1 (Rs top) */

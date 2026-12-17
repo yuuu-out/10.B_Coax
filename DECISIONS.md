@@ -208,3 +208,28 @@
      - **第一步（`COAX_PATH_RES`：`K1=ON, K2=ON` 接 `Rs = 20.000 Ω`）**：16 次平均读取 `ADC1 (PA5, U1)` 与 `ADC2 (PA7, U2)`。若非直流开路且 $R_{\text{raw}} < 150.000\ \Omega$（`CAL_LOAD_RES_MAX_MOHM = 150000`），立即判定为**电阻负载（`LOAD_TYPE_RES`）**，输出 $R_L = R_{\text{raw}} - R_{\text{zero}} - r_0 \cdot L$（屏幕 `tType="电阻"`、`tLoad="xx.x Ω"`，串口打印 `0.001 Ω` 精度），并**跳过 `LM393` 测频直接退回 `COAX_PATH_TDC`**（避免低阻并联阻尼停振引发无效等待）。
      - **第二步（直流开路 → `COAX_PATH_CAP`：`K1=ON, K2=OFF` 接 `LM393`）**：50 ms 门控测得 $f_{\text{load}}$ 后立即退回 `COAX_PATH_TDC`。采用**双重保险扣减电缆空载电容 $C_0$**：优先由同根电缆第一步实测的 `open_freq_deci_hz` 直接差分计算 $\Delta C = K_{\text{LC}}(1/f_{\text{load}}^2 - 1/f_{\text{open}}^2)$（彻底消除不同批次线缆 $c_0$ 微差）；若无当次 $f_{\text{open}}$ 则自动回退扣减校准电容率 $c_0 \times L$。
      - **容性 / 开路阈值**：当净增量 $\Delta C \ge 45.0\text{ pF}$（`CAL_LOAD_CAP_MIN_DECI_PF = 450`，位于开路抖动 `±3 pF` 与题目下限 `100 pF` 正中）时判定为**电容负载（`LOAD_TYPE_CAP`，$C_L = \Delta C$，屏幕 `tType="电容"`、`tLoad="xxx.x pF"`）**；当 $\Delta C < 45.0\text{ pF}$ 时判定为**开路（`LOAD_TYPE_OPEN`，屏幕 `tType="开路"`、`tLoad="--"`）**。重复点击「负载检测」全程保留已测 `tLen`、`tTime` 与开路 `tCap`。
+
+## D23 负载检测切换通路后延迟采样（2026-12-17）
+
+- 用户反馈继电器切换快、测得电容跳动大，要求适当放慢。具体延时为本轮试用值，尚未确定波动来源。
+- `coax_hw.h` 新增 `COAX_LOAD_RES_SETTLE_MS=80`，仅用于自动负载检测切入分压通路。共用的 `COAX_CAP_SETTLE_MS` 从 30 调至 150，使带载、开路参考和校准在切入 LM393 后等待同样时间。手动 `RELAY CAP` 同步生效。底层只在继电器状态实际改变时等待。
+- 保留 50 ms 测频窗口、20 ms 归位等待、负载分类阈值和电容换算。常规电容路径的配置等待与测频窗口合计由 120 ms 增至 300 ms，未包含 ADC、串口与显示开销。先单独验证时序变化对重复性的影响。
+
+## D24 负载检测改为“先从 0 V 测电容、再切 Rs 测电阻”并延长稳定等待至 500 ms + PA15 200 ns 陡沿滤波（2026-12-17）
+
+- 来源：用户实测发现同一带电容电缆用示波器看 `LM393` 稳态频率为 `360 多 kHz`（符合理论），同时 `1 10` 测得的 `f_open = 383.98 kHz`（`798.0 pF`）同样经过继电器却完全准确，唯独发 `LOAD` 时测得 `f_load = 430.8 kHz`（偏高且抖动），判断为继电器切换过快导致。
+- 物理根因核实：对比 `1 10` 与旧版 `LOAD` 的唯一差别——`1 10` 是从 `0 V` 的 `TDC (0,0)` 直接切 `CAP (1,0)`（`K2` 全程静止在常闭 `NC` 端不动作，电缆无直流偏压）；而旧版 `LOAD` 先切了 `RES (1,1)` 用 `+3.3 V` 给 `1000 pF` 电缆与负载电容充上 `3.3 V` 直流电，随后在 `150 ms` 内释放 `K2 (1->0)` 带电切入 `LM393`。由于 `LM393` 模块带 `C8=4.7 uF` 与 `R3=47 k * C5=4.7 uF`（$\tau \approx 221\text{ ms}$，$3\tau \approx 663\text{ ms}$）大时间常数偏置网络，`3.3 V` 阶跃与 `K2` 常闭触点释放回弹导致比较器偏置在 `150 ms` 内未稳态而产生额外翻转脉冲，且 `PA15` 原 `50 ns` 上升沿滤波易计入 `1 kΩ` 开集上拉缓沿毛刺。
+- 决策与修改（`coax_hw.h`、`coax_hw.c`、`cable_meter.c`）：
+  1. **翻转 `LOAD` 内部继电器采样顺序（先 `CAP` 后 `RES`，分类优先级仍为低阻优先）**：从 `0 V` 的 `TDC (0,0)` 先切 `CAP (1,0)`（`K2` 不动作、无 `+3.3 V` 预充电，与 `f_open` 路径 100% 对称），测完 `LM393` 后再切 `RES (1,1)` 采双路 `ADC`，最后归位 `TDC (0,0)` 经 `50 Ω -> PH11(0 V)` 瞬时放电；串口输出顺序仍保持 `[LOAD-ADC]` → `[LOAD-FREQ]` → `[LOAD]`。
+  2. **大幅放宽继电器与 LC 振荡稳定时间（17:08 按用户复测反馈二次延长至 `1500 ms`）**：`COAX_CAP_SETTLE_MS = 1500 ms`（`> 6.4τ`，确保 `LM393` 板载 `4.7 µF × 47 kΩ` 偏置网络衰减至 `< 0.2%` 稳态）、`COAX_LOAD_RES_SETTLE_MS = 350 ms`、`COAX_RELAY_SETTLE_MS = 150 ms`（单次测长约 `1.72 s`、单次测负载约 `2.05 s`，均远低于题目 `≤ 5 s` 上限）。
+  3. **升级 `PA15 (TIM2_ETR)` 抗毛刺配置**：改用 `TIM_CLOCKPOLARITY_INVERTED`（抓 `LM393` 主动下拉陡下降沿，避开 `1 kΩ` 缓上升沿）并将硬件数字滤波升至 `ClockFilter = 8U`（`200 ns`，滤除杜邦线与触点振铃，无损通过 `< 2 MHz` 方波）。
+  4. **实测频—容公式核验结论（17:00）**：用户用 `CAP 10` 实测整机空口 `508.7429 kHz`、`10 m` 开路 `368.2005 kHz`（`p2p = 5.3 Hz`）及末端接 `10～1000 pF` 共 9 档负载频率；现行 $K_{\text{LC}} = 2.6625 \times 10^{14}$ 在 `10～330 pF` 全范围误差均在 `±3.7%` 以内（`100 pF -> 103.4 pF`, `220 pF -> 211.8 pF`, `330 pF -> 321.9 pF`），保持该常数不变。
+
+## D25 修复 `main.c` 漏调 `delay_init(480)` 导致全部 `HAL_Delay()` 零等待返回的根本缺陷（2026-12-17）
+
+- 来源：用户烧录 `1500 ms / 350 ms / 150 ms` 版 HEX 后实测 `470 pF`（口误作 `470uF`）负载，`LOAD` 仍测得 `f_load = 349,433.0 Hz`、`f_open = 382,572.3 Hz`，而紧接着发 `CAP 10` 首发 `#1/10` 立刻稳定测得准确的 `332.3800 kHz`（`p2p = 6.7 Hz`），说明两处均写 `COAX_CAP_SETTLE_MS = 1500U` 却呈现截然不同的切换行为。
+- 根因定位（已从 `STM32/Drivers/SYSTEM/delay/delay.c` 与 `STM32/Output/CoaxCable_HMI_Link.map` 实证）：
+  1. 工程 `delay.c` 重载了 HAL 弱符号 `HAL_Delay(Delay)` → `delay_ms(Delay)` → `delay_us(Delay * 1000)`，其中 `ticks = nus * g_fac_us`。
+  2. `main.c` 从未调用 `delay_init(480)`（链接器映射 `CoaxCable_HMI_Link.map` 明确记录 `Removing delay.o(i.delay_init)`），导致静态变量 `g_fac_us` 始终为 `0`、`ticks == 0`，所有 `HAL_Delay(1500)` / `HAL_Delay(350)` / `HAL_Delay(150)` 均在 `~2 ns`（0 ms）内立即退出！
+  3. 因此 `LOAD` 与 `1 10` 切换 GPIO 后 **0 ms** 即开始 50 ms 测频门控——机械继电器前约 `5 ms` 尚在动作弹跳（`LM393` 先按空口 `~508.7 kHz` 振荡 ~5 ms 再按带缆 `332.38 / 368.20 kHz` 振荡 ~45 ms，50 ms 均值恰好混出 `~349.4 kHz` 与 `~382.6 kHz`！）；而 `CAP 10` 碰巧在测频前执行了 114 字节阻塞 `printf("[CAP] Relay=...")`（115200 bps 耗时约 `10 ms`），意外帮机械继电器完成了吸合，所以 `#1/10` 一切正常；同时 `LOAD` 切到 `RES` 也只等了 0 ms 便读 ADC。
+- 决策与修改（`STM32/User/main.c`）：在 `sys_stm32_clock_init(192, 5, 2, 4)` 之后立即调用 `delay_init(480);`（引入 `./SYSTEM/delay/delay.h`，不改原厂 `delay.c`），保持 `COAX_CAP_SETTLE_MS = 1500U`、`COAX_LOAD_RES_SETTLE_MS = 350U`、`COAX_RELAY_SETTLE_MS = 150U`。已由链接器映射确认 `main.o -> delay_init -> g_fac_us` 生效，单次测长真实耗时约 `1.72 s`、单次 `LOAD` 真实耗时约 `2.05 s`。

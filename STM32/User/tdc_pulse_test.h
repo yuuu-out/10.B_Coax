@@ -16,7 +16,7 @@
 #include "tdc_gp22.h"
 
 #define TDC_PULSE_TIM_HZ                240000000UL
-#define TDC_SYNC_DEFAULT_WIDTH_PS       100000UL    /* 100.00 ns = 24 ticks @ 240 MHz */
+#define TDC_SYNC_DEFAULT_WIDTH_PS       400000UL    /* 400.00 ns = 96 ticks @ 240 MHz */
 #define TDC_SYNC_DEFAULT_FREQ_HZ        1000UL      /* 1.000 kHz for optional CONT scope tune */
 #define TDC_SYNC_DEFAULT_SPEED_M_S      192750648UL /* 1.9275e8 m/s (10.00 m @ 103.761 ns, t0=0) */
 #define TDC_SYNC_DEFAULT_OFFSET_PS      0LL
@@ -44,7 +44,7 @@ typedef enum {
     TDC_CMD_SET_SPEED = 6,      /* SPEED <10000000..300000000> (m/s) */
     TDC_CMD_CONT_ON = 7,        /* CONT / CONT ON / CONT <Hz|kHz> (scope threshold helper) */
     TDC_CMD_STOP = 8,           /* 0 / STOP / OFF / CONT OFF */
-    TDC_CMD_RESET = 9,          /* RESET / DEFAULT (100 ns, vp=192750648, FALL, <1000 ns) */
+    TDC_CMD_RESET = 9,          /* RESET / DEFAULT (400 ns, vp=192750648, FALL, <1000 ns) */
     TDC_CMD_STATUS = 10,        /* STAT / STATUS */
     TDC_CMD_HELP = 11,          /* HELP / ? */
     TDC_CMD_CAL_SINGLE = 12,    /* CAL [10m|1000cm] (open cable single-pt cal, default 10 m) */
@@ -60,6 +60,7 @@ typedef enum {
     TDC_CMD_READ_FREQ = 22,     /* FREQ [gate_ms] (measure LM393 square wave on PA15 TIM2) */
     TDC_CMD_RELAY = 23,         /* RELAY [TDC|CAP|RES|RAW k1 k2|POL HIGH|LOW] */
     TDC_CMD_LOAD = 24,          /* LOAD | LOAD BARE | LOAD 0 | LOAD <len> (terminal load detect) */
+    TDC_CMD_TEST_CAP = 25,      /* CAP | CAP <1..64> | CAP <10..60>ms | CAP OFF (switch->LM393 & read freq) */
     TDC_CMD_ERR_SYNTAX = -1,
     TDC_CMD_ERR_RANGE = -2
 } TdcCmdType;
@@ -93,6 +94,7 @@ typedef struct {
     uint8_t  relay_k2;          /* RAW K2 logical state (0=OFF/NC, 1=ON/NO) */
     uint8_t  relay_active_high; /* POL polarity (1=HIGH active, 0=LOW active) */
     uint8_t  load_mode;         /* 0=guarded standard, 1=BARE/0 (L=0), 2=explicit cal_len_mm */
+    uint8_t  cap_off;           /* 1=CAP OFF / CAP 0 (release relay back to TDC) */
 } TdcSyncCmd;
 
 typedef struct {

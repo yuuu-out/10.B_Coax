@@ -156,6 +156,7 @@ int meter_run_load_detect(uint8_t mode, uint32_t custom_len_mm)
     uint32_t r_raw = 0UL, r_net = 0UL;
     uint8_t is_open = 0U;
     int arc;
+    int frc;
     int rc;
 
     /* Mode 0 (Screen [Load] & PC "LOAD"): enforce open-circuit length pre-check guard! */
@@ -178,21 +179,72 @@ int meter_run_load_detect(uint8_t mode, uint32_t custom_len_mm)
 
     clear_load_reading();
 
-    /* Step 1: Switch K1=ON, K2=ON -> Rs (20 ohm) DC divider & sample ADC1(U1), ADC2(U2) */
-    coax_hw_relay_set_path(COAX_PATH_RES, COAX_RELAY_SETTLE_MS);
+    /* Step 1 (CAP FIRST from 0V TDC): Switch K1=ON, K2=OFF -> LM393 frequency counter.
+     * Measuring CAP before RES avoids pre-charging the cable/capacitor to +3.3 V via Rs
+     * (which otherwise shocks LM393's 4.7 uF bias network, tau = 221 ms) and keeps K2
+     * stationary on NC, matching the exact 0V TDC -> CAP transition used for f_open. */
+    coax_hw_relay_set_path(COAX_PATH_CAP, COAX_CAP_SETTLE_MS);
+    memset(&fs, 0, sizeof(fs));
+    frc = coax_hw_freq_measure(COAX_FREQ_DEFAULT_GATE_MS, &fs);
+
+    /* Step 2 (RES SECOND): Switch K1=ON, K2=ON -> Rs (20 ohm) DC divider & sample ADC1/ADC2 */
+    coax_hw_relay_set_path(COAX_PATH_RES, COAX_LOAD_RES_SETTLE_MS);
     memset(&adc, 0, sizeof(adc));
     arc = coax_hw_adc_read(COAX_ADC_DEFAULT_SAMPLES, &adc);
+
+    /* Step 3: Always park back to TDC (0,0) -> discharges cable to 0 V via 50 ohm -> PH11(LOW) */
+    coax_hw_relay_set_path(COAX_PATH_TDC, COAX_RELAY_SETTLE_MS);
+
     if (arc != 0) {
-        coax_hw_relay_set_path(COAX_PATH_TDC, COAX_RELAY_SETTLE_MS);
+        printf("[LOAD-ADC] ERR: hardware read failed rc=%d\r\n", arc);
+    } else {
+        rc = cable_cal_adc_to_res_mohm(&g_cal, adc.adc1_raw, adc.adc2_raw, len_mm,
+                                       &r_raw, &r_net, &is_open);
+        if (rc != CAL_OK) {
+            printf("[LOAD-ADC] N=%u | ADC1(PA5 U1)=%lu (%lu mV) | ADC2(PA7 U2)=%lu (%lu mV) | ERR: U1<500mV\r\n",
+                   (unsigned)adc.samples,
+                   (unsigned long)adc.adc1_raw, (unsigned long)adc.u1_mv,
+                   (unsigned long)adc.adc2_raw, (unsigned long)adc.u2_mv);
+        } else if (is_open) {
+            printf("[LOAD-ADC] N=%u | ADC1(PA5 U1)=%lu (%lu mV) | ADC2(PA7 U2)=%lu (%lu mV) | DC=OPEN/CAP (Rs=%lu.%03lu ohm)\r\n",
+                   (unsigned)adc.samples,
+                   (unsigned long)adc.adc1_raw, (unsigned long)adc.u1_mv,
+                   (unsigned long)adc.adc2_raw, (unsigned long)adc.u2_mv,
+                   (unsigned long)(g_cal.rs_mohm / 1000UL), (unsigned long)(g_cal.rs_mohm % 1000UL));
+        } else {
+            printf("[LOAD-ADC] N=%u | ADC1(PA5 U1)=%lu (%lu mV) | ADC2(PA7 U2)=%lu (%lu mV) | R_raw=%lu.%03lu ohm (Rs=%lu.%03lu ohm)\r\n",
+                   (unsigned)adc.samples,
+                   (unsigned long)adc.adc1_raw, (unsigned long)adc.u1_mv,
+                   (unsigned long)adc.adc2_raw, (unsigned long)adc.u2_mv,
+                   (unsigned long)(r_raw / 1000UL), (unsigned long)(r_raw % 1000UL),
+                   (unsigned long)(g_cal.rs_mohm / 1000UL), (unsigned long)(g_cal.rs_mohm % 1000UL));
+        }
+    }
+
+    if (fs.valid) {
+        if (open_f_deci > 0UL) {
+            printf("[LOAD-FREQ] LM393(PA15) f_load=%lu.%lu Hz (%lu pulses / %lu us) | f_open=%lu.%lu Hz | f_empty=%lu.%lu Hz\r\n",
+                   (unsigned long)(fs.freq_deci_hz / 10UL), (unsigned long)(fs.freq_deci_hz % 10UL),
+                   (unsigned long)fs.pulses, (unsigned long)fs.gate_us,
+                   (unsigned long)(open_f_deci / 10UL), (unsigned long)(open_f_deci % 10UL),
+                   (unsigned long)(g_cal.f_empty_deci_hz / 10UL), (unsigned long)(g_cal.f_empty_deci_hz % 10UL));
+        } else {
+            printf("[LOAD-FREQ] LM393(PA15) f_load=%lu.%lu Hz (%lu pulses / %lu us) | f_open=--(c0*L) | f_empty=%lu.%lu Hz\r\n",
+                   (unsigned long)(fs.freq_deci_hz / 10UL), (unsigned long)(fs.freq_deci_hz % 10UL),
+                   (unsigned long)fs.pulses, (unsigned long)fs.gate_us,
+                   (unsigned long)(g_cal.f_empty_deci_hz / 10UL), (unsigned long)(g_cal.f_empty_deci_hz % 10UL));
+        }
+    } else {
+        printf("[LOAD-FREQ] LM393(PA15) NO SIGNAL (frc=%d, pulses=%lu / %lu us)\r\n",
+               frc, (unsigned long)fs.pulses, (unsigned long)fs.gate_us);
+    }
+
+    if (arc != 0) {
         meter.state = M_LOAD_ERR_ADC;
         printf("[LOAD] FAIL: ADC hardware read error rc=%d\r\n", arc);
         return CAL_ERR_NO_SIGNAL;
     }
-
-    rc = cable_cal_adc_to_res_mohm(&g_cal, adc.adc1_raw, adc.adc2_raw, len_mm,
-                                   &r_raw, &r_net, &is_open);
     if (rc != CAL_OK) {
-        coax_hw_relay_set_path(COAX_PATH_TDC, COAX_RELAY_SETTLE_MS);
         meter.state = M_LOAD_ERR_ADC;
         printf("[LOAD] FAIL: ADC1(PA5 U1)=%lu mV too low (check P1-3<->P1-5 VREF jumper & 3.3V)\r\n",
                (unsigned long)adc.u1_mv);
@@ -204,42 +256,31 @@ int meter_run_load_detect(uint8_t mode, uint32_t custom_len_mm)
     in.open_freq_deci_hz = open_f_deci;
     in.adc1_raw = adc.adc1_raw;
     in.adc2_raw = adc.adc2_raw;
-
-    /* Fast path: if DC divider already detects < 150 ohm resistor, skip LM393 (damped by RL) */
-    if (!is_open && r_raw < CAL_LOAD_RES_MAX_MOHM) {
-        coax_hw_relay_set_path(COAX_PATH_TDC, COAX_RELAY_SETTLE_MS);
-        rc = cable_cal_classify_load(&g_cal, &in, &res);
-        if (rc == CAL_OK && res.type == LOAD_TYPE_RES) {
-            unsigned long tenth_ohm = ((unsigned long)res.res_net_mohm + 50UL) / 100UL;
-            meter.load_type = LOAD_TYPE_RES;
-            meter.load_res_mohm = res.res_net_mohm;
-            meter.load_res_raw_mohm = res.res_raw_mohm;
-            meter.state = M_LOAD_DONE;
-            printf("[LOAD] OK | Type=RES | RL=%lu.%03lu ohm (screen %lu.%lu ohm, raw=%lu.%03lu ohm) | U1=%lu mV U2=%lu mV | L=%lu.%lu cm\r\n",
-                   (unsigned long)(res.res_net_mohm / 1000UL),
-                   (unsigned long)(res.res_net_mohm % 1000UL),
-                   tenth_ohm / 10UL, tenth_ohm % 10UL,
-                   (unsigned long)(res.res_raw_mohm / 1000UL),
-                   (unsigned long)(res.res_raw_mohm % 1000UL),
-                   (unsigned long)adc.u1_mv, (unsigned long)adc.u2_mv,
-                   (unsigned long)(len_mm / 10UL), (unsigned long)(len_mm % 10UL));
-            return CAL_OK;
-        }
-    }
-
-    /* Step 2: DC open -> Switch K1=ON, K2=OFF -> LM393 capacitance frequency counter */
-    coax_hw_relay_set_path(COAX_PATH_CAP, COAX_CAP_SETTLE_MS);
-    memset(&fs, 0, sizeof(fs));
-    (void)coax_hw_freq_measure(COAX_FREQ_DEFAULT_GATE_MS, &fs);
-    coax_hw_relay_set_path(COAX_PATH_TDC, COAX_RELAY_SETTLE_MS);
-
     in.load_freq_valid = fs.valid;
     in.load_freq_deci_hz = fs.freq_deci_hz;
+
     rc = cable_cal_classify_load(&g_cal, &in, &res);
     if (rc != CAL_OK) {
         meter.state = M_LOAD_ERR_FREQ;
         printf("[LOAD] FAIL: LM393 capacitance measure failed rc=%d (check PA15/P2-43 & LM393 power)\r\n", rc);
         return rc;
+    }
+
+    if (res.type == LOAD_TYPE_RES) {
+        unsigned long tenth_ohm = ((unsigned long)res.res_net_mohm + 50UL) / 100UL;
+        meter.load_type = LOAD_TYPE_RES;
+        meter.load_res_mohm = res.res_net_mohm;
+        meter.load_res_raw_mohm = res.res_raw_mohm;
+        meter.state = M_LOAD_DONE;
+        printf("[LOAD] OK | Type=RES | RL=%lu.%03lu ohm (screen %lu.%lu ohm, raw=%lu.%03lu ohm) | U1=%lu mV U2=%lu mV | L=%lu.%lu cm\r\n",
+               (unsigned long)(res.res_net_mohm / 1000UL),
+               (unsigned long)(res.res_net_mohm % 1000UL),
+               tenth_ohm / 10UL, tenth_ohm % 10UL,
+               (unsigned long)(res.res_raw_mohm / 1000UL),
+               (unsigned long)(res.res_raw_mohm % 1000UL),
+               (unsigned long)adc.u1_mv, (unsigned long)adc.u2_mv,
+               (unsigned long)(len_mm / 10UL), (unsigned long)(len_mm % 10UL));
+        return CAL_OK;
     }
 
     meter.load_type = res.type;

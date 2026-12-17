@@ -336,13 +336,17 @@ static void test_one_shot_plan_math(void)
 {
     TdcOneShotPlan p;
 
-    /* Default 100.00 ns @ 240 MHz: exact 24 ticks, CCR1 == CCR2 == 24 (0 skew), ARR == 47 */
+    /* Default 400.00 ns @ 240 MHz: exact 96 ticks, CCR1 == CCR2 == 24 (0 skew), ARR == 119 */
     CHECK(tdc_sync_calc_one_shot_plan(TDC_SYNC_DEFAULT_WIDTH_PS, TDC_PULSE_TIM_HZ, &p) == TDC_GP22_OK);
-    CHECK(p.width_ticks == 24UL);
-    CHECK(p.actual_width_ps == 100000UL);
+    CHECK(p.width_ticks == 96UL);
+    CHECK(p.actual_width_ps == 400000UL);
     CHECK(p.ccr1 == 24UL && p.ccr2 == 24UL);
-    CHECK(p.arr == 47UL);
-    CHECK((p.arr - p.ccr1 + 1UL) == 24UL);
+    CHECK(p.arr == 119UL);
+    CHECK((p.arr - p.ccr1 + 1UL) == 96UL);
+
+    /* Custom 100.00 ns via WIDTH 100: exact 24 ticks, ARR == 47 */
+    CHECK(tdc_sync_calc_one_shot_plan(100000UL, TDC_PULSE_TIM_HZ, &p) == TDC_GP22_OK);
+    CHECK(p.width_ticks == 24UL && p.actual_width_ps == 100000UL && p.arr == 47UL);
 
     CHECK(tdc_sync_calc_one_shot_plan(3000UL, TDC_PULSE_TIM_HZ, &p) == TDC_GP22_ERR_PARAM);
     CHECK(tdc_sync_calc_one_shot_plan(12000000UL, TDC_PULSE_TIM_HZ, &p) == TDC_GP22_ERR_PARAM);
@@ -391,7 +395,7 @@ static void test_closed_loop_single_pulse_tdc(void)
     CHECK(((vb.regs[0] >> 9) & 0x01U) == 1U && ((vb.regs[0] >> 8) & 0x01U) == 0U);
     CHECK(vb.single_fire_count == 1);
     CHECK(vb.last_shot_plan.ccr1 == 24UL && vb.last_shot_plan.ccr2 == 24UL);
-    CHECK(vb.last_shot_plan.width_ticks == 24UL);
+    CHECK(vb.last_shot_plan.width_ticks == 96UL);
     CHECK(shot.tdc.tof_ps >= 103753LL && shot.tdc.tof_ps <= 103769LL);
     CHECK(shot.length_mm >= 9999UL && shot.length_mm <= 10001UL);
     CHECK(shot.tdc.hits_ch1 == 1U && shot.tdc.status == 0x0009U);
@@ -544,6 +548,22 @@ static void test_cal_and_hw_cli_parser(void)
     CHECK(tdc_sync_parse_cmd("LOAD -2m", &cmd) == TDC_CMD_ERR_RANGE);
     CHECK(tdc_sync_parse_cmd("LOAD BARE extra", &cmd) == TDC_CMD_ERR_SYNTAX);
     CHECK(tdc_sync_parse_cmd("LOAD foo", &cmd) == TDC_CMD_ERR_SYNTAX);
+
+    /* Direct LM393 capacitance relay + frequency test commands (CAP / MCAP / FCAP / CAP OFF) */
+    CHECK(tdc_sync_parse_cmd("CAP", &cmd) == TDC_CMD_TEST_CAP &&
+          cmd.cap_off == 0U && cmd.repeat_count == 1U && cmd.gate_ms == 50U);
+    CHECK(tdc_sync_parse_cmd("mcap", &cmd) == TDC_CMD_TEST_CAP &&
+          cmd.cap_off == 0U && cmd.repeat_count == 1U && cmd.gate_ms == 50U);
+    CHECK(tdc_sync_parse_cmd("FCAP 10", &cmd) == TDC_CMD_TEST_CAP &&
+          cmd.cap_off == 0U && cmd.repeat_count == 10U && cmd.gate_ms == 50U);
+    CHECK(tdc_sync_parse_cmd("CAP 40ms", &cmd) == TDC_CMD_TEST_CAP &&
+          cmd.cap_off == 0U && cmd.repeat_count == 1U && cmd.gate_ms == 40U);
+    CHECK(tdc_sync_parse_cmd("CAP OFF", &cmd) == TDC_CMD_TEST_CAP && cmd.cap_off == 1U);
+    CHECK(tdc_sync_parse_cmd("CAP 0", &cmd) == TDC_CMD_TEST_CAP && cmd.cap_off == 1U);
+    CHECK(tdc_sync_parse_cmd("CAP TDC", &cmd) == TDC_CMD_TEST_CAP && cmd.cap_off == 1U);
+    CHECK(tdc_sync_parse_cmd("CAP 80ms", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("CAP 100", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("CAP foo", &cmd) == TDC_CMD_ERR_SYNTAX);
 }
 
 int main(void)
@@ -553,6 +573,6 @@ int main(void)
     test_cal_and_hw_cli_parser();
     test_one_shot_plan_math();
     test_closed_loop_single_pulse_tdc();
-    printf("PASS: %d STM32 sync 1-shot 100ns TDR, load R/C, calibration & HW CLI checks.\n", checks);
+    printf("PASS: %d STM32 sync 1-shot 400ns TDR, load R/C, calibration & HW CLI checks.\n", checks);
     return 0;
 }

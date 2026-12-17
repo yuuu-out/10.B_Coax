@@ -242,10 +242,10 @@ int tdc_pulse_hw_fire_one(void)
     }
     plan.req_width_ps = TDC_SYNC_DEFAULT_WIDTH_PS;
     plan.actual_width_ps = TDC_SYNC_DEFAULT_WIDTH_PS;
-    plan.width_ticks = 24UL; /* Exact 100.00 ns @ 240 MHz */
+    plan.width_ticks = 96UL; /* Exact 400.00 ns @ 240 MHz */
     plan.ccr1 = TDC_SYNC_LEAD_TICKS;
     plan.ccr2 = TDC_SYNC_LEAD_TICKS;
-    plan.arr = TDC_SYNC_LEAD_TICKS + 24UL - 1UL;
+    plan.arr = TDC_SYNC_LEAD_TICKS + 96UL - 1UL;
     return port_fire_single(NULL, &plan);
 }
 
@@ -366,7 +366,7 @@ static void print_help_banner(void)
     printf("[TDC-1SHOT] Wiring : P1-31(PH10)->STA(RISE), P1-32(PH11)->Cable/Comp->SP1(FALL)\r\n");
     printf("[TDC-1SHOT] HW     : K1=PD4(P2-37 NC=TDC,NO=K2) K2=PD5(P2-36 NC=CAP,NO=Rs) | ADC1=PA5(P1-18) ADC2=PA7(P1-20) FREQ=PA15(P2-43)\r\n");
     printf("[TDC-1SHOT] Length : 1 | 1 10 | SELF | SPEED <m/s> | EDGE FALL/RISE | RANGE 1000/2000 | CONT ON/OFF | 0 | STAT | RESET\r\n");
-    printf("[TDC-1SHOT] Load   : LOAD (after open length) | LOAD BARE (L=0 on BNC) | LOAD <len> (explicit cable length)\r\n");
+    printf("[TDC-1SHOT] Load   : LOAD (after open length) | LOAD BARE (L=0 on BNC) | LOAD <len> | CAP [1..64|OFF] (switch->LM393 & test freq)\r\n");
     printf("[TDC-1SHOT] Cal    : CAL [10m] | CALP1 <len> + CALP2 <len> | CALZERO | CALINFO | T0 <ps|ns> | C0 <pF/m> | RS <ohm> | RZERO <ohm>\r\n");
     printf("[TDC-1SHOT] Diag   : ADC [1..64] | FREQ [10..60ms] | RELAY [TDC|CAP|RES|RAW k1 k2|POL HIGH|LOW] | HELP\r\n");
 }
@@ -496,7 +496,7 @@ static void handle_command_line(const char *cmd_str)
         return;
     }
     if (type == TDC_CMD_ERR_SYNTAX) {
-        printf("[TDC-1SHOT] ERR cmd \"%s\": try 1, 1 10, LOAD, LOAD BARE, CAL, CALP1 1m, CALP2 10m, CALZERO, CALINFO, ADC, FREQ, RELAY, HELP\r\n",
+        printf("[TDC-1SHOT] ERR cmd \"%s\": try 1, 1 10, LOAD, CAP, CAP 10, CAP OFF, CAL, CALZERO, CALINFO, ADC, FREQ, RELAY, HELP\r\n",
                cmd_str);
         return;
     }
@@ -580,6 +580,107 @@ static void handle_command_line(const char *cmd_str)
         } else {
             printf(" | Cx=out-of-range (vs f_empty=%lu Hz)\r\n",
                    (unsigned long)cal->f_empty_hz);
+        }
+        return;
+    }
+    if (type == TDC_CMD_TEST_CAP) {
+        const CableCal *cal = meter_get_cal();
+        uint8_t k1 = 0U, k2 = 0U;
+        uint8_t was_cap;
+        uint16_t ok_cnt = 0U;
+        uint64_t sum_f_deci = 0ULL;
+        uint32_t min_f_deci = 0UL, max_f_deci = 0UL;
+
+        if (cmd.cap_off) {
+            coax_hw_relay_set_path(COAX_PATH_TDC, COAX_RELAY_SETTLE_MS);
+            coax_hw_relay_get_raw(&k1, &k2);
+            printf("[CAP] OFF -> Relay parked back to TDC | K1(PD4)=%s K2(PD5)=%s\r\n",
+                   k1 ? "ON(NO)" : "OFF(NC)", k2 ? "ON(NO)" : "OFF(NC)");
+            return;
+        }
+
+        if (g_sync_ctrl.cont_running) {
+            (void)port_stop_continuous(NULL);
+            g_sync_ctrl.cont_running = 0U;
+        }
+        was_cap = (coax_hw_relay_get_path() == COAX_PATH_CAP) ? 1U : 0U;
+        coax_hw_relay_set_path(COAX_PATH_CAP, COAX_CAP_SETTLE_MS);
+        coax_hw_relay_get_raw(&k1, &k2);
+        if (was_cap) {
+            printf("[CAP] Relay=CAP(LM393 HELD) | K1(PD4)=%s K2(PD5)=%s | send \"CAP OFF\" to return TDC\r\n",
+                   k1 ? "ON(NO)" : "OFF(NC)", k2 ? "ON(NO)" : "OFF(NC)");
+        } else {
+            printf("[CAP] Relay=CAP(LM393 HELD) | K1(PD4)=%s K2(PD5)=%s (settled %u ms) | send \"CAP OFF\" to return TDC\r\n",
+                   k1 ? "ON(NO)" : "OFF(NC)", k2 ? "ON(NO)" : "OFF(NC)",
+                   (unsigned)COAX_CAP_SETTLE_MS);
+        }
+
+        for (i = 0U; i < cmd.repeat_count; ++i) {
+            CoaxFreqSample fs;
+            uint32_t cap_dpf = 0UL;
+            int frc = coax_hw_freq_measure(cmd.gate_ms, &fs);
+
+            if (cmd.repeat_count > 1U) {
+                printf("[CAP] #%u/%u ", (unsigned)(i + 1U), (unsigned)cmd.repeat_count);
+            } else {
+                printf("[CAP] ");
+            }
+
+            if (frc != 0 || !fs.valid) {
+                printf("FAIL rc=%d | NO SIGNAL on PA15(P2-43 / silkscreen A15) - check LM393 power & output wire\r\n", frc);
+            } else {
+                if (ok_cnt == 0U) {
+                    min_f_deci = max_f_deci = fs.freq_deci_hz;
+                } else {
+                    if (fs.freq_deci_hz < min_f_deci) min_f_deci = fs.freq_deci_hz;
+                    if (fs.freq_deci_hz > max_f_deci) max_f_deci = fs.freq_deci_hz;
+                }
+                sum_f_deci += fs.freq_deci_hz;
+                ok_cnt++;
+
+                printf("OK | f=%lu.%04lu kHz (%lu.%lu Hz) | pulses=%lu / %lu us",
+                       (unsigned long)(fs.freq_deci_hz / 10000UL),
+                       (unsigned long)(fs.freq_deci_hz % 10000UL),
+                       (unsigned long)(fs.freq_deci_hz / 10UL),
+                       (unsigned long)(fs.freq_deci_hz % 10UL),
+                       (unsigned long)fs.pulses, (unsigned long)fs.gate_us);
+                if (cable_cal_freq_to_cap_deci_pf(cal, fs.freq_deci_hz, &cap_dpf) == CAL_OK) {
+                    printf(" | Cx=%lu.%lu pF (vs f_empty=%lu.%lu kHz)\r\n",
+                           (unsigned long)(cap_dpf / 10UL), (unsigned long)(cap_dpf % 10UL),
+                           (unsigned long)(cal->f_empty_deci_hz / 10000UL),
+                           (unsigned long)((cal->f_empty_deci_hz % 10000UL) / 1000UL));
+                } else if (fs.freq_deci_hz > cal->f_empty_deci_hz) {
+                    printf(" | Cx=0.0 pF (f > f_empty=%lu.%lu kHz, send CALZERO on empty port)\r\n",
+                           (unsigned long)(cal->f_empty_deci_hz / 10000UL),
+                           (unsigned long)((cal->f_empty_deci_hz % 10000UL) / 1000UL));
+                } else {
+                    printf(" | Cx=out-of-range (vs f_empty=%lu Hz)\r\n",
+                           (unsigned long)cal->f_empty_hz);
+                }
+            }
+            if ((uint16_t)(i + 1U) < cmd.repeat_count) {
+                HAL_Delay(10U);
+            }
+        }
+
+        if (cmd.repeat_count > 1U && ok_cnt > 0U) {
+            uint32_t avg_f_deci = (uint32_t)((sum_f_deci + (uint64_t)(ok_cnt / 2U)) / (uint64_t)ok_cnt);
+            uint32_t p2p_f_deci = max_f_deci - min_f_deci;
+            uint32_t avg_cap_dpf = 0UL;
+            printf("[CAP] STAT (%u/%u ok) | f_avg=%lu.%04lu kHz (%lu.%lu Hz) | f_p2p=%lu.%lu Hz",
+                   (unsigned)ok_cnt, (unsigned)cmd.repeat_count,
+                   (unsigned long)(avg_f_deci / 10000UL),
+                   (unsigned long)(avg_f_deci % 10000UL),
+                   (unsigned long)(avg_f_deci / 10UL),
+                   (unsigned long)(avg_f_deci % 10UL),
+                   (unsigned long)(p2p_f_deci / 10UL),
+                   (unsigned long)(p2p_f_deci % 10UL));
+            if (cable_cal_freq_to_cap_deci_pf(cal, avg_f_deci, &avg_cap_dpf) == CAL_OK) {
+                printf(" | Cx_avg=%lu.%lu pF\r\n",
+                       (unsigned long)(avg_cap_dpf / 10UL), (unsigned long)(avg_cap_dpf % 10UL));
+            } else {
+                printf("\r\n");
+            }
         }
         return;
     }

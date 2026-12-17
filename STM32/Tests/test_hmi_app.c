@@ -59,6 +59,7 @@ static int shot_rc_mode; /* 0 = normal sequence, -4 = INTN timeout, -5 = TDC tim
 static unsigned valid_quota;
 static int64_t shot_seq_ps[10];
 static CoaxRelayPath mock_relay_path;
+static uint32_t mock_settle_ms;
 static unsigned relay_cap_visits, relay_res_visits, relay_tdc_visits;
 static uint32_t mock_freq_deci_hz;
 static uint8_t mock_freq_valid;
@@ -67,7 +68,7 @@ static int mock_adc_rc = 0;
 
 void coax_hw_relay_set_path(CoaxRelayPath path, uint32_t settle_ms)
 {
-    (void)settle_ms;
+    mock_settle_ms = settle_ms;
     mock_relay_path = path;
     if (path == COAX_PATH_CAP) ++relay_cap_visits;
     if (path == COAX_PATH_RES) ++relay_res_visits;
@@ -76,6 +77,8 @@ void coax_hw_relay_set_path(CoaxRelayPath path, uint32_t settle_ms)
 CoaxRelayPath coax_hw_relay_get_path(void) { return mock_relay_path; }
 int coax_hw_adc_read(uint8_t samples, CoaxAdcSample *out)
 {
+    /* CAP must already have been measured BEFORE charging the cable via COAX_PATH_RES (+3.3V)! */
+    CHECK(mock_relay_path == COAX_PATH_RES && mock_settle_ms == 350U && relay_cap_visits >= 1U);
     memset(out, 0, sizeof(*out));
     if (mock_adc_rc != 0) return mock_adc_rc;
     out->adc1_raw = mock_adc1_raw;
@@ -87,7 +90,9 @@ int coax_hw_adc_read(uint8_t samples, CoaxAdcSample *out)
 }
 int coax_hw_freq_measure(uint16_t gate_ms, CoaxFreqSample *out)
 {
-    (void)gate_ms;
+    /* Both open reference and loaded cable start from 0V TDC -> CAP and wait 1500 ms. */
+    CHECK(mock_relay_path == COAX_PATH_CAP && mock_settle_ms == 1500U);
+    CHECK(gate_ms == 50U);
     memset(out, 0, sizeof(*out));
     if (!mock_freq_valid) return -2;
     out->freq_deci_hz = mock_freq_deci_hz;
@@ -252,6 +257,7 @@ int main(void)
     key(1);
     CHECK(strstr(tx_log, captions[M_LOAD_BUSY][0]) != NULL);
     CHECK(meter.state == M_LOAD_ERR_FREQ && meter.time_ps == 103761U && meter.length_mm == 10000U);
+    CHECK(mock_relay_path == COAX_PATH_TDC && mock_settle_ms == 150U);
 
     /* External PC UART command (`1` / `1 10`) result syncs directly onto serial screen */
     clear_tx();
@@ -338,17 +344,17 @@ int main(void)
     CHECK(strstr(tx_log, "tLen.txt=\"1000.0 cm\"") != NULL);
     CHECK(strstr(tx_log, "pF\"") != NULL && !strstr(tx_log, "-- pF\""));
 
-    /* Screen [Load] button (key 1) Scenario A: 20.0 ohm resistor (fast-path skips CAP relay, preserves length & C0) */
+    /* Screen [Load] button (key 1) Scenario A: 20.0 ohm resistor (CAP runs first from 0V, RES classifies RL even with LM393 damped) */
     mock_adc1_raw = 60000UL;
     mock_adc2_raw = 30000UL; /* Rs = 20 ohm -> RL = 20.000 ohm */
-    mock_freq_valid = 0U;    /* Even with LM393 damped, resistor fast-path succeeds */
+    mock_freq_valid = 0U;    /* Even with LM393 damped, resistor classification succeeds */
     relay_res_visits = 0U;
     relay_cap_visits = 0U;
     clear_tx();
     key(1);
     CHECK(strstr(tx_log, captions[M_LOAD_BUSY][0]) != NULL);
     CHECK(meter.state == M_LOAD_DONE && meter.load_type == LOAD_TYPE_RES && meter.load_res_mohm == 20000UL);
-    CHECK(relay_res_visits == 1U && relay_cap_visits == 0U && mock_relay_path == COAX_PATH_TDC);
+    CHECK(relay_cap_visits == 1U && relay_res_visits == 1U && mock_relay_path == COAX_PATH_TDC);
     clear_tx();
     advance(400);
     CHECK(strstr(tx_log, "tType.txt=\"" TYPE_RES "\"") != NULL);
@@ -366,7 +372,8 @@ int main(void)
     key(1);
     CHECK(meter.state == M_LOAD_DONE && meter.load_type == LOAD_TYPE_CAP && meter.load_used_meas_c0 == 1U);
     CHECK(meter.load_cap_deci_pf >= 2190UL && meter.load_cap_deci_pf <= 2215UL);
-    CHECK(relay_res_visits == 1U && relay_cap_visits == 1U && mock_relay_path == COAX_PATH_TDC);
+    CHECK(relay_cap_visits == 1U && relay_res_visits == 1U && mock_relay_path == COAX_PATH_TDC);
+    CHECK(mock_settle_ms == 150U);
     clear_tx();
     advance(400);
     CHECK(strstr(tx_log, "tType.txt=\"" TYPE_CAP "\"") != NULL);

@@ -1,6 +1,10 @@
 # 当前状态与接手操作
 
-## 2026-12-16 当前正式构建：纯 STM32 测长 + 10 m 开路校准 + 终端负载自动识别与 R/C 测量全功能版（`COAX_TIM5_BENCH=0`，D21 + D22 —— 待上板联调实测）
+## 2026-12-17 当前正式构建（D25：修复 `main.c` 漏调 `delay_init(480)` 使 `1500 ms / 350 ms / 150 ms` 继电器延时真正生效，待烧录复测）
+
+在 `STM32/User/main.c` 的 `sys_stm32_clock_init(192, 5, 2, 4)` 之后补入 **`delay_init(480);`**，彻底解决 `delay.c` 中 `g_fac_us == 0` 导致所有 `HAL_Delay()` 几乎 0 ns 返回的历史缺陷；保留 D24 的 `COAX_CAP_SETTLE_MS = 1500 ms`、`COAX_LOAD_RES_SETTLE_MS = 350 ms`、`COAX_RELAY_SETTLE_MS = 150 ms`（此时将真实阻塞等待 `1.50 s / 0.35 s / 0.15 s`，单次测长 `~1.72 s`、单次测负载 `~2.05 s`，均远低于 `≤ 5 s` 要求）、`LOAD` 先从 `0 V` 测容后测阻顺序、`PA15` 陡下降沿 + `200 ns` 数字滤波及默认 `400.00 ns` 脉宽。当前 [MCU 固件](STM32/Output/CoaxCable_HMI_Link.hex) 的 SHA256 为 `c78427fdca07756ef812cb5b6fb5589541e7a276bc475f8998bf7b729e2d0e80`（`Code=66172 RO=7588 RW=152 ZI=8544`，有效数据 `73912` 字节）。主机 **506 项检查**、Keil 编译（`0 Error(s), 0 Warning(s)`）和发布校验（31 项 SHA256）均通过。
+
+## 2026-12-16 历史构建（D21 + D22）
 
 - **当前交付状态（2026-12-16 21:45 更新）**：
   - **终端负载自动识别与 R/C 测量（D22，串口屏「负载检测」+ 电脑串口 `LOAD` / `LOAD BARE` / `LOAD <len>`）**：
@@ -410,3 +414,92 @@ Set-Location -LiteralPath 'E:\task\10.B_Coax\STM32'
   3. `python screen/tools/check_release.py`：9 控件 / 3 字库 / `1024x600` TFT / HEX `70800` 数据字节（SHA256 `1e642219edb6622504c06165cec78b8f0f37caafbda1e2093bd9a7c7d697b5f4`）/ 31 项 `SHA256SUMS.txt` 全通过。
 - 未完成与下一步：待用户完成硬件接线（特别是 `P1-3 ↔ P1-5` VREF 跳线、继电器 `PD4/PD5`、`Rs=20 Ω` 分压 `PA5/PA7`、`LM393 -> PA15`）并烧录新 HEX，按“① `CALZERO` → ② 接 10 m 开路电缆发 `CAL`（或点「校准」）→ ③ 接被测开路电缆点「长度检测」/ 发 `1 10` → ④ 末端接 10～30 Ω 电阻或 100～300 pF 电容点「负载检测」/ 发 `LOAD`”实测验收精度与单次耗时（≤5 s）；若需断电保存校准系数，下一步可接入板载 `BL24C16F` I2C EEPROM。
 - Obsidian 同步情况：**待同步**（本机 `E:\ObsidianNote\StudyVault\...` 未挂载）。
+
+### 2026-12-17｜OpenAI Codex｜开发前熟悉工程
+
+- 用户要求先浏览当前工程，为后续开发做准备。接手时本机工作区为 `C:\Users\yuuu\Desktop\task\10.B_Coax`，`master` 指向 `627736b`，`git status --short` 为空。规范中的 `E:\task\10.B_Coax` 在本机不存在。
+- 本轮只核对共享记忆、代码、日志和交付物，写入范围限根目录交接记录、进度与对话归档。
+- 已读根规范和五份共享记忆（含接手时全部 1181 行对话归档）、根及子目录说明。对照 Keil 工程、应用层、串口收发、测试脚本与日志，核实 D21、D22 在当前源码中生效。根目录及 screen 的 README 仍含模拟或 FPGA 方案，STM32 的 README 和 VALIDATION 仍描述 400 ns 旧版。本机 Keil 路径为 `D:\keil2\UV4\UV4.exe`，后续构建可用 `STM32\build.ps1 -Keil D:\keil2\UV4\UV4.exe`。
+- 屏幕经 `meter_poll()` 分次测长，电脑经 `tdc_sync_run_batch()` 成批测长，共享 GP22、校准参数和读数。普通负载检测检查时间与长度是否非零，开路校准成功也会写入参考，换线后须重新开路测长。
+- 静态检查待复测：已有有效开路电容时，若 `CALP2` 测时成功、测频或容值换算失败，`tdc_pulse_port.c:730–740` 未清旧容值，`cable_meter.c:396–417` 的成功分支保留 `cap_valid`，`hmi_app.c:102` 可能继续显示旧电容。未改代码，未做运行复现。
+- 本次 `screen/tools/check_release.py` 通过，31 项 SHA256 全部匹配。462 项主机检查和 Keil 零错误、零警告来自 12 月 16 日的日志。本轮未重建、未重跑 C 测试、未烧录。后续按用户指定任务继续，100 ns 版整机仍待实测。指定 Obsidian 目录本机不存在，待同步。
+
+### 2026-12-17｜OpenAI Codex｜核对两路 ADC 的接地方式
+
+- 用户询问 ADC 旁边的 GND 是否需要与测量线路共地。本轮核对 CB V1.5 原理图和现行分压采样配置，仅追加交接、进度和对话记录。
+- 原理图第 1 页 GPIO 区显示 P1-17 与 P1-19 直接相连，均为 GND。MCU 区的 VSSA（37 脚）同接 GND。`coax_hw.c` 使用 `ADC_SINGLE_ENDED`，PA5、PA7 采集 20 Ω 分压电阻两端相对同一地的电压。
+- 测阻电路的 0 V 与 STM32 需要共地。若没有现成公共地，断电后可用一根短线将该 0 V 接到 P1-17 或 P1-19。已可靠共地可省去额外连接。PA7 所接分压点不能直接接地。仅核对资料，未检查实物接线、未改代码。指定 Obsidian 目录不可用，待同步。
+
+### 2026-12-17｜OpenAI Codex｜核对当前测容流程
+
+- 用户询问现有电容检测逻辑。本轮对照测量、校准、显示和主机测试用例，仅追加共享记录。
+- 现行 `probe_open_cap()` 在开路测长成功后采集 LM393 的频率和电缆电容。普通 `LOAD` 检查参考并先读双 ADC，符合低阻条件时跳过测频，其他情况下切到 K1 吸合、K2 释放，经 PA15、TIM2 和 TIM3 默认测频 50 ms。ADC 失败会中断负载检测。
+- `cable_cal_classify_load()` 优先用同一根线带载与开路的频率计算净增量，缺少开路频率才用总电容减去单位电容乘长度。有效增量四舍五入至 0.1 pF 后至少 45.0 pF 判电容，否则判开路。带载测频无效时报错。`FREQ` 仅按当前通路相对空口换算。
+- 对照 `test_cable_cal.c` 中的示例频率复算，364100 Hz 到 345627.1 Hz 对应增量约 220.4 pF。仅为测试数据算例，未上板或重跑测试。未改源码，指定 Obsidian 目录不可用，待同步。
+
+### 2026-12-17｜OpenAI Codex｜放慢负载检测继电器切换
+
+- 用户反馈电容读数跳动大、继电器切换快。计划调整 STM32 采样前等待、增加主机检查，更新固件 HEX、校验清单及验证和交接记录。接手时仅有前几次交接的三份文档变动。
+- 已改 `STM32/User/coax_hw.h`、`cable_meter.c` 和 `STM32/Tests/test_hmi_app.c`，见 D23。旧代码未通过新增的 150 ms 断言，更新后 `STM32/Tests/run_tests.ps1` 五组共 490 项通过。主机检查验证等待参数和采样通路，无法证明实物已稳定。
+- 构建过程：独立目录全量构建通过。正式目录前两次重建出现 C4051E、L6449E 目标文件写入失败和 L6002U 链接缺文件。将本轮失败生成的 .o 暂存到临时目录后，重新运行 `STM32/build.ps1 -Keil D:\keil2\UV4\UV4.exe` 全量编译通过，零错误、零警告。两处 HEX 完全一致。Keil 窗口布局文件也出现差异，未手动改写或回退。
+- 已更新构建和测试产物、验证记录与清单。`screen/tools/check_release.py` 通过，31 项文件哈希匹配。未修改 HMI/TFT、测量算法或脉宽，未烧录。实物复测方法见 [验证记录](STM32/VALIDATION.md)。指定 Obsidian 路径不可用，待同步。
+
+### 2026-12-17 14:45～14:49｜Google Antigravity｜`LOAD` 指令前置打印 ADC 采样数据与 LM393 测频明细
+
+- 用户要求：“现在在电脑串口上面加上我发 LOAD 之后要先显示 ADC 采集到的数据，以及 LM393 测得的频率”。
+- 接手核查：先检查 `git status` 与 `git diff`，确认并完整保留了 OpenAI Codex 的 D23 改动（`COAX_LOAD_RES_SETTLE_MS=80U`、`COAX_CAP_SETTLE_MS=150U` 及 `test_hmi_app.c` 490 项测试断言）。同时补记前序与用户的实测问答（`7.8 m` 校准 `33.40 ns` 超光速保护解释、接入 `PD4/PD5` 继电器控制脚后 `10 m` 单点校准 `vp=160,485,308 m/s` + `C0=775.9 pF` 实测跑通、提醒 `WIDTH 40` 对长线台阶叠加的边界）。
+- 改动文件：
+  - `STM32/User/cable_meter.c`：在 `meter_run_load_detect()` 中，采样完双路 ADC 后立即输出 `[LOAD-ADC] N=16 | ADC1(PA5 U1)=... (... mV) | ADC2(PA7 U2)=... (... mV) | ...`；测完 `LM393` 方波后（或电阻快判分支跳过时）立即输出 `[LOAD-FREQ] LM393(PA15) f_load=... Hz (... pulses / ... us) | f_open=... | f_empty=...`（或无信号/低阻跳过说明），最后再输出 `[LOAD] OK/FAIL` 判定行。
+  - 更新编译产物 `STM32/Output/CoaxCable_HMI_Link.hex`、`STM32/build.log`、`SHA256SUMS.txt`、`STM32/Tests/test_results.txt`、`STM32/VALIDATION.md` 及共享记忆文档。未修改 `screen/`。
+- 验证结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**490/490 项主机测试全部通过**；
+  2. `D:\keil2\UV4\UV4.exe -b`（Keil ARMCC V5.06 update 5）：**`0 Error(s), 0 Warning(s)`**，`Code=64700 RO-data=7224 RW-data=152 ZI-data=8544`；
+  3. `python screen/tools/check_release.py`：PASS（9 控件 / 3 字库 / `1024x600` TFT / HEX `72076` 数据字节，SHA256 `cce0770aa611042637a85db38e3129d17da03eba98d438ffc0292112bc237d7a` / 31 项 SHA256 全匹配）。
+- 未验证与下一步：待用户烧录新 HEX 后发送 `LOAD` 观察三段式实时数据（`[LOAD-ADC]` → `[LOAD-FREQ]` → `[LOAD]`）。本机未挂载 Obsidian 目录，登记为**待同步**。
+
+### 2026-12-17 14:52～15:20｜Google Antigravity｜定位 `VREF(P1-5)` 悬空致双路 ADC 满偏 `65535` + 新增 `CAP` 一键切小电容模块测频串口功能
+
+- 实测诊断（14:52～15:05）：用户烧录后发 `LOAD` 反馈接了电阻仍显示 `ADC1(PA5 U1)=65535 (3300 mV) | ADC2(PA7 U2)=65535 (3300 mV)` 且 `f_load` 由开路 `383.1 kHz` 升至 `432～452 kHz`。定位出：末端电阻实际已导通（旁路了电缆电容使频率升高），而双路 ADC 同时满偏 `65535` 是因为核心板 `P1-5 (丝印 VREF)` 出厂默认悬空未接到 `P1-3 (3.3V)`；已详细说明 `P1-3(3.3V) ↔ P1-5(VREF)` 短接位置与 `Rs` 供电开尔文接法。
+- 用户新任务（15:15）：“现在加一个串口功能，把继电器打到小电容模块的一路我看看频率测得对不对”。
+- 改动文件：`STM32/User/tdc_pulse_test.h/.c`、`STM32/User/tdc_pulse_port.c`、`STM32/Tests/test_tdc_pulse_test.c`、`STM32/Tests/test_results.txt`、`STM32/Output/CoaxCable_HMI_Link.hex`、`SHA256SUMS.txt`、`STM32/VALIDATION.md` 及共享记忆文档。新增 `CAP`（支持 `CAP 10` 连测、`CAP 40ms`、`CAP OFF`/`CAP 0` 归位）一键把继电器切至并保持在 `LM393` 电容模块通路测频（输出 `kHz` + `Hz`、脉冲数及 `Cx`）。
+- 验证结果：GCC C99 **500/500 项主机测试全部通过**；Keil ARMCC V5.06 **`0 Error(s), 0 Warning(s)`**（`Code=66184`）；`check_release.py` PASS（HEX `73896` 数据字节，SHA256 `4ca680e75174e57844bad4deb16525b0b6142e15ce6f56ebef588be0192978d0`，31 项 SHA256 全匹配）。Obsidian **待同步**。
+- **15:26～15:29 按用户要求将默认脉冲宽度设为 `400.00 ns`**：更新 `STM32/User/tdc_pulse_test.h`（`TDC_SYNC_DEFAULT_WIDTH_PS = 400000UL`，`96 ticks @ 240 MHz`）、`tdc_pulse_port.c`、`main.c` 及 `STM32/Tests/test_tdc_pulse_test.c`。GCC C99 **502/502 项主机测试全部通过**，Keil ARMCC V5.06 **`0 Error(s), 0 Warning(s)`**（`Code=66188 RO=7560 RW=152 ZI=8544`，最新 HEX `73900` 数据字节，SHA256 `bb9d7d85835337f4dbed8190f8740397d28ce8242822ec716ffe6e8b6917118a`），`check_release.py` 31 项校验通过。Obsidian **待同步**。
+
+### 2026-12-17 15:43～16:18｜Google Antigravity｜修复 `LOAD` 继电器快切及 `+3.3 V` 预充电冲击导致 `LM393` 频率由 `360 多 kHz` 飘成 `430 kHz`（D24）
+
+- 用户反馈：接电容时示波器看频率是 `360 多 kHz`（且同一日志中 `1 10` 经过同一对继电器测出的开路 `f_open = 383980.0 Hz` / `798.0 pF` 完全正常），但 `LOAD` 测出 `f_load = 430842.8 Hz`（`dC = -371.5 pF`），认为由继电器切换太快导致。
+- 根因确认：用户判断完全准确——`1 10` 是从 `0 V` 的 `TDC (0,0)` 直接切 `CAP (1,0)`（`K2` 不动作、无直流充电），而旧版 `LOAD` 先切 `RES (1,1)` 给 `1000 pF` 电缆与电容充上 `+3.3 V`，`150 ms` 后释放 `K2 (1->0)` 带电切入 `LM393`；`LM393` 模块上的 `4.7 µF` 偏置网络（`47 kΩ × 4.7 µF ≈ 221 ms`）受 `3.3 V` 冲击且 `K2` 常闭释放未稳，叠加 `PA15` 仅 `50 ns` 滤波计入缓上升沿毛刺，导致计频偏高至 `430 kHz`。
+- 改动文件（D24）：`STM32/User/cable_meter.c`（改为先从 `0 V` 切 `COAX_PATH_CAP` 测频，再切 `COAX_PATH_RES` 测 ADC，最后回 `COAX_PATH_TDC` 放电；分类仍优先判 `<150 Ω` 电阻，串口打印顺序保持 `[LOAD-ADC]` → `[LOAD-FREQ]` → `[LOAD]`）、`STM32/User/coax_hw.h`（`COAX_CAP_SETTLE_MS=500ms`、`COAX_LOAD_RES_SETTLE_MS=200ms`、`COAX_RELAY_SETTLE_MS=80ms`）、`STM32/User/coax_hw.c`（`PA15` 陡下降沿触发 + `200 ns` 数字滤波）、`STM32/Tests/test_hmi_app.c`、`test_results.txt`、`CoaxCable_HMI_Link.hex`、`SHA256SUMS.txt`、`STM32/VALIDATION.md` 及共享记忆文档。
+- 验证结果：GCC C99 **506/506 项主机检查通过**；Keil ARMCC V5.06 **`0 Error(s), 0 Warning(s)`**（`Code=66132`）；`check_release.py` PASS（HEX `73768` 数据字节，SHA256 `dfdd52036173c8387ba94866d114e354323bf4e1b8321424634a59812d113334`，31 项 SHA256 全匹配）。Obsidian **待同步**。
+
+### 2026-12-17｜OpenAI Codex｜核对电缆自身电容的来源
+
+- 本轮只查阅测量流程并追加共享记录。空口 CALZERO 测基准频率，未校零时默认 514 kHz。电缆远端开路，测长成功后切到 LM393，等待 150 ms 并测频一次（50 ms）。开路频率与空口频率用于换算线缆电容。1 10 的十次平均仅用于测长。
+- 核对时 cable_meter.c 有新增负载串口日志，main.c 有空白差异，两份源码与上一版校验清单不一致，HEX 哈希前缀仍为 0af17cce。上述差异未涉及开路换算。保留现有改动，未构建或上板。指定 Obsidian 路径不可用，待同步。
+
+### 2026-12-17｜OpenAI Codex（gpt-6.1-sol）｜解释 ADC 工作方式
+
+- 用户询问板上 ADC 的工作方式。本轮范围为核对现行采样与分压测阻代码、ST RM0433 和新增交接，仅追加三份共享记录，保留工作区既有修改。
+- 当前 PA5/P1-18 与 PA7/P1-20 分别由 ADC1_INP19、ADC2_INP7 采集 Rs 两端对地电压。两路独立 16 位单端、软件逐次启动并轮询，每路默认 16 次平均，显示按码值乘 3300 再除 65535 换算 mV。实际参考和公共地须接好。
+- LOAD 切测阻通路后等 80 ms。Rraw=Rs×ADC2/(ADC1−ADC2)，再扣 Rzero+r0×L，两项默认均为零。ADC 指令只读取当前通路，手动测阻可先 RELAY RES 再 ADC 16。两路满码本身不能唯一证明 VREF 悬空，也不能代替实测输入电压。
+- 代码核对发现 LOAD 失败日志写 U1<500mV，但 cable_cal_adc_to_res_mohm 的判据是 ADC1 原始码小于 1000（按标称参考约 50 mV）。独立 ADC 指令另有 500 mV 警告门槛，本轮未修改。
+- 仅查阅源码和资料，未运行构建、测试或上板。指定 Obsidian 路径仍不可用，待同步。
+
+### 2026-12-17｜OpenAI Codex（gpt-6.1-sol）｜确认 Rs 实物取样接法
+
+- 用户上传小洞洞板照片并指定为 Rs 组件，随后说明 ADC 线与 VCC 到继电器的线路使用同一排针。经追问，用户明确确认每端的针脚已焊接导通。
+- 依用户确认，同一 Rs 引脚的多个针脚共用一个电气节点，可供主电流线和 ADC 取样线分别连接。预期供电端为 3.3V 与 PA5/P1-18，负载端为 K2 常开端与 PA7/P1-20。照片和确认尚不能验证远端接线、实际阻值、焊点接触电阻或带电电压，程序仍按 Rs=20Ω 默认值计算。
+- 本轮只查看会话图片、核对现行引脚定义并追加共享记录，未编辑固件或进行实物测量。指定 Obsidian 目录仍不可用，待同步。
+
+### 2026-12-17 17:20～17:30｜Google Antigravity（Gemini 4 Hydrogen）｜定位并修复 `main.c` 漏调 `delay_init(480)` 致 `HAL_Delay()` 零等待返回的根因（D25）
+
+- 用户反馈：已烧录 `(settled 1500 ms)` 固件并在 `10 m` 电缆接 `470 pF`（口误作 `470uF`）负载测试：`LOAD` 测得 `f_load=349433.0 Hz`（参考 `f_open=382572.3 Hz`，偏大 `CL=361.4 pF`），而紧接着发送 `CAP 10` 首发 `#1/10` 即稳定在 **`332.3800 kHz`**（10 次极差仅 `6.7 Hz`），判断在继电器切换条件下仍切得太快。
+- 根因定位与核实：
+  1. 排查 `STM32/Drivers/SYSTEM/delay/delay.c` 与 `STM32/Output/CoaxCable_HMI_Link.map`：工程内 `delay.c` 覆盖了 HAL 弱符号 `HAL_Delay()`（经 `delay_ms()` → `delay_us()`），依赖静态变量 `g_fac_us` 计算 `ticks = nus * g_fac_us`；但 `STM32/User/main.c` 从未调用 `delay_init(480)`，`CoaxCable_HMI_Link.map` 直接显示 `Removing delay.o(i.delay_init)`，导致 `g_fac_us == 0`，全系统所有 `HAL_Delay(1500)` / `HAL_Delay(350)` / `HAL_Delay(150)` 全部在 `~2 ns`（`0 ms`）瞬间退出！
+  2. 因此 `LOAD` 与 `1 10` 在继电器刚翻脚 `0 ms` 时便立刻启动 50 ms 测频门控，前 ~5 ms 机械继电器尚未完成吸合，将 `508.7 kHz` 空口振荡混入前段（精确解释了 `349.4 kHz` 与 `382.6 kHz` 的系统性偏高），同时 `LOAD` 切到 `RES` 也只等了 `0 ms` 就读 `ADC`；而 `CAP 10` 在 `coax_hw_freq_measure()` 前多执行了一句 114 字节串口 `printf`（115200 bps 阻塞 `~10 ms`），恰好替机械继电器补上了吸合等待。
+- 改动文件：`STM32/User/main.c`（包含 `./SYSTEM/delay/delay.h`，在 `sys_stm32_clock_init(192, 5, 2, 4)` 后调用 `delay_init(480);`）、`STM32/Output/CoaxCable_HMI_Link.hex`、`SHA256SUMS.txt`、`STM32/Tests/test_results.txt`、`STM32/VALIDATION.md` 及共享记忆文档。未修改 `screen/` 与 `FPGA/`。
+- 验证结果：
+  1. `STM32\Tests\run_tests.ps1`（GCC C99 `-Wall -Wextra -Werror`）：**506/506 项主机单测全部通过**；
+  2. `D:\keil2\UV4\UV4.exe -b`（Keil ARMCC V5.06 update 5）：**`0 Error(s), 0 Warning(s)`**，`Code=66172 RO-data=7588 RW-data=152 ZI-data=8544`，且 `CoaxCable_HMI_Link.map` 确认 `main.o(i.main) refers to delay.o(i.delay_init)`；
+  3. `python screen/tools/check_release.py`：PASS（9 控件 / 3 字库 / `1024x600` TFT / HEX `73912` 数据字节，SHA256 `c78427fdca07756ef812cb5b6fb5589541e7a276bc475f8998bf7b729e2d0e80` / 31 项 SHA256 全匹配）。
+- 未验证与下一步：待用户烧录最新 HEX 上板先对开路 10 m 电缆重新运行 `1 10`（获取真 `1500 ms` 稳态下的 `f_open` 基准 ~`368.2 kHz`），再接 470 pF / 100～300 pF / 10～30 Ω 负载运行 `LOAD` 验证。本机未挂载 Obsidian 目录，登记为**待同步**。

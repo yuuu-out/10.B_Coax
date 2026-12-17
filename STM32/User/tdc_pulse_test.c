@@ -821,7 +821,7 @@ TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
         out_cmd->type = TDC_CMD_READ_ADC;
         return TDC_CMD_READ_ADC;
     }
-    if (match_word_ci(&p, "freq") || match_word_ci(&p, "cap")) {
+    if (match_word_ci(&p, "freq")) {
         uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
         int is_neg = 0;
         skip_opt_assign(&p);
@@ -848,6 +848,65 @@ TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
         out_cmd->gate_ms = (uint16_t)ip;
         out_cmd->type = TDC_CMD_READ_FREQ;
         return TDC_CMD_READ_FREQ;
+    }
+    if (match_word_ci(&p, "cap") || match_word_ci(&p, "mcap") ||
+        match_word_ci(&p, "fcap") || match_word_ci(&p, "captest")) {
+        const char *save_p;
+        uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
+        int is_neg = 0;
+        TdcCmdType rep_rc;
+
+        out_cmd->gate_ms = 50U;
+        out_cmd->repeat_count = 1U;
+        out_cmd->cap_off = 0U;
+        skip_opt_assign(&p);
+        if (*p == '\0') {
+            out_cmd->type = TDC_CMD_TEST_CAP;
+            return TDC_CMD_TEST_CAP;
+        }
+        if (match_word_ci(&p, "off") || match_word_ci(&p, "stop") || match_word_ci(&p, "tdc")) {
+            skip_spaces(&p);
+            if (*p == '\0') {
+                out_cmd->cap_off = 1U;
+                out_cmd->type = TDC_CMD_TEST_CAP;
+                return TDC_CMD_TEST_CAP;
+            }
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        if (*p == '0' && (p[1] == '\0' || is_space_ch(p[1]))) {
+            ++p;
+            skip_spaces(&p);
+            if (*p == '\0') {
+                out_cmd->cap_off = 1U;
+                out_cmd->type = TDC_CMD_TEST_CAP;
+                return TDC_CMD_TEST_CAP;
+            }
+            out_cmd->type = TDC_CMD_ERR_SYNTAX;
+            return TDC_CMD_ERR_SYNTAX;
+        }
+        save_p = p;
+        if (parse_decimal_num(&p, &ip, &fp, &fd, &is_neg) && fp == 0ULL) {
+            skip_spaces(&p);
+            if (match_word_ci(&p, "ms")) {
+                skip_spaces(&p);
+                if (*p != '\0') {
+                    out_cmd->type = TDC_CMD_ERR_SYNTAX;
+                    return TDC_CMD_ERR_SYNTAX;
+                }
+                if (is_neg || ip < 10ULL || ip > 60ULL) {
+                    out_cmd->type = TDC_CMD_ERR_RANGE;
+                    return TDC_CMD_ERR_RANGE;
+                }
+                out_cmd->gate_ms = (uint16_t)ip;
+                out_cmd->type = TDC_CMD_TEST_CAP;
+                return TDC_CMD_TEST_CAP;
+            }
+        }
+        p = save_p;
+        rep_rc = parse_opt_repeat(&p, &out_cmd->repeat_count);
+        out_cmd->type = (rep_rc == TDC_CMD_MEASURE) ? TDC_CMD_TEST_CAP : rep_rc;
+        return out_cmd->type;
     }
     if (match_word_ci(&p, "relay") || match_word_ci(&p, "rel")) {
         skip_opt_assign(&p);

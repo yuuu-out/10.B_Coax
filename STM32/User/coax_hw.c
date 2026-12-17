@@ -154,9 +154,9 @@ static int init_freq_counter(void)
         return -2;
     }
     clk.ClockSource = TIM_CLOCKSOURCE_ETRMODE2;
-    clk.ClockPolarity = TIM_CLOCKPOLARITY_NONINVERTED;
+    clk.ClockPolarity = TIM_CLOCKPOLARITY_INVERTED; /* Trigger on sharp active-NPN falling edge of LM393 */
     clk.ClockPrescaler = TIM_CLOCKPRESCALER_DIV1;
-    clk.ClockFilter = 4U; /* f_DTS/2 (120 MHz), N=6 -> 50 ns glitch rejection, passes >10 MHz */
+    clk.ClockFilter = 8U; /* f_DTS/8 (30 MHz), N=6 -> 200 ns glitch filter, rejects DuPont/relay edge bounce */
     if (HAL_TIM_ConfigClockSource(&g_freq_tim2, &clk) != HAL_OK) {
         return -3;
     }

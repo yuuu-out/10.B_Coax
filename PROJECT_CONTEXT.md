@@ -1,8 +1,9 @@
 # 项目背景与技术上下文
 
-## 2026-12-16 当前正式构建：纯 STM32 测长 + 10 m 开路校准 + 终端负载自动识别与 R/C 测量版（`COAX_TIM5_BENCH=0`，D21 + D22）
+## 2026-12-17 当前正式构建（纯 STM32，`COAX_TIM5_BENCH=0`，D21～D23）
 
-- **配套交付物**：`screen/CoaxCable.HMI`、`screen/CoaxCable.tft`（`6,828,680` 字节，零改动）与 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `1e642219...`，`Code=64100`，`70800` 数据字节，默认激励脉宽 `100.00 ns`）。
+- **配套交付物**：`screen/CoaxCable.HMI`、`screen/CoaxCable.tft`（`6,828,680` 字节，零改动）与 `STM32/Output/CoaxCable_HMI_Link.hex`（SHA256 `0af17cce...`，`Code=64100`，`70800` 数据字节，默认激励脉宽 `100.00 ns`）。
+- **负载检测时序**：切入分压通路后等 80 ms 采样。切入 LM393 通路后等 150 ms 再测频，开路参考与校准沿用这一等待时间。测频窗口仍为 50 ms，归位等待仍为 20 ms。稳定性待上板复测。
 - **纯 STM32 硬件接口（已按 `STM32H743IIT6 CB V1.5_SCH.pdf` 与 `DS12110` 锁定）**：
   - **TDC 脉冲与通信**：`PH10(P1-31)->STA`、`PH11(P1-32)->电缆/比较器->SP1`、`SPI2 + INT/RTN/DIS (P1-34..40)`。
   - **继电器 `K1/K2`**：`PD4(P2-37)` 控制 `K1`（常闭 `NC`=TDC，常开 `NO`=接 `K2`）；`PD5(P2-36)` 控制 `K2`（常闭 `NC`=`LM393` 电容，常开 `NO`=`Rs=20Ω`）；上电及每次测量结束默认归位 `K1=OFF, K2=OFF`（TDC 通路）。
