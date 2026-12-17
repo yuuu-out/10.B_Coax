@@ -1,11 +1,11 @@
 # 正式固件验证
 
-## 2026-12-17 修复 `main.c` 漏调 `delay_init(480)` 使 `1500 ms / 350 ms / 150 ms` 继电器延时真正生效（D25）
+## 2026-12-17 修复 `delay_init(480)` + 固化电阻零点默认补偿 `R_zero = 2.120 Ω`（D25 + D26）
 
-- 针对用户反馈“接 `470 pF` 负载 `LOAD` 仍受继电器切换影响（`349.4 kHz`），但紧接 `CAP 10` 首个即准确（`332.3800 kHz`）”，通过 `delay.c` 与 `CoaxCable_HMI_Link.map` 定位出 `main.c` 漏调 `delay_init(480)` 致使 `g_fac_us = 0`、全工程 `HAL_Delay()` 仅等 `~2 ns` 即返回的根因；已在 [main.c](User/main.c) 的 `sys_stm32_clock_init(192, 5, 2, 4)` 之后补入 `delay_init(480);`，并通过 `.map` 确认 `main.o -> delay_init -> g_fac_us` 已链接生效（此前为 `Removing delay.o(i.delay_init)`）。
-- 保持 D24 实测验证结论：用户此前用 `CAP 10` 实测整机空口 `508.7429 kHz`、`10 m` 开路 `368.2005 kHz`（`f_p2p = 5.3 Hz`）及 `10～1000 pF` 9 组负载表，现有 $K_{\text{LC}} = 2.6625 \times 10^{14}$ 在 `100～330 pF` 误差仅 `±2.5%～±3.7%`；真实延时生效后 `COAX_CAP_SETTLE_MS = 1500 ms`（`1.5 s`, `> 6.4τ`）、`COAX_LOAD_RES_SETTLE_MS = 350 ms`、`COAX_RELAY_SETTLE_MS = 150 ms`（单次测长 `~1.72 s`、单次 `LOAD` `~2.05 s`，均 `< 5 s` 一半）。
-- 五组 GCC C99 主机检查共 **506 项全部通过**（`94 + 50 + 95 + 78 + 189`）。
-- Keil ARMCC V5.06 编译 **`0 Error(s), 0 Warning(s)`**（`Code=66172 RO-data=7588 RW-data=152 ZI-data=8544`，HEX `73,912` 数据字节，SHA256 `c78427fd...`）。`screen/tools/check_release.py` 校验通过，31 项 SHA256 一致，屏幕文件未改。待烧录复测。
+- **D25 真延时修复与硬件验证**：在 [main.c](User/main.c) 的 `sys_stm32_clock_init(192, 5, 2, 4)` 后补入 `delay_init(480);`，解决 `g_fac_us = 0` 致 `HAL_Delay()` 零等待返回的根因。用户烧录上板后确认电容测量已恢复正常，并接 `15 / 10 / 22 Ω` 三档标准电阻跑通 `LOAD` 分压检测（实测 `16.959/16.992 Ω`、`12.263/12.314 Ω`、`24.145/24.083 Ω`，恒定偏高 `+2.126 Ω`）。
+- **D26 固化电阻零点默认补偿**：按用户要求在 [cable_cal.h](User/cable_cal.h) 将 `CAL_DEFAULT_R_ZERO_MOHM` 固化为 `2120UL`（`2.120 Ω`），同步更新 `test_cable_cal.c` 与 `test_hmi_app.c`。
+- 五组 GCC C99 主机检查共 **510 项全部通过**（`94 + 50 + 99 + 78 + 189`）。
+- Keil ARMCC V5.06 编译 **`0 Error(s), 0 Warning(s)`**（`Code=66176 RO-data=7588 RW-data=152 ZI-data=8544`，HEX `73,916` 数据字节，SHA256 `c079ec9c...`）。`screen/tools/check_release.py` 校验通过，31 项 SHA256 一致，屏幕文件未改。待烧录复测。
 
 ## 2026-12-14 历史双控版
 

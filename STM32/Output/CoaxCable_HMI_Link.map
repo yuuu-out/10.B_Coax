@@ -2709,231 +2709,231 @@ Image Symbol Table
     i.cable_cal_freq_diff_to_cap_deci_pf     0x08008a68   Section        0  cable_cal.o(i.cable_cal_freq_diff_to_cap_deci_pf)
     i.cable_cal_freq_to_cap_deci_pf          0x08008b4c   Section        0  cable_cal.o(i.cable_cal_freq_to_cap_deci_pf)
     i.cable_cal_init                         0x08008b6c   Section        0  cable_cal.o(i.cable_cal_init)
-    i.cable_cal_ps_to_length_mm              0x08008bcc   Section        0  cable_cal.o(i.cable_cal_ps_to_length_mm)
-    i.cable_cal_set_c0                       0x08008c28   Section        0  cable_cal.o(i.cable_cal_set_c0)
-    i.cable_cal_set_empty_freq               0x08008c4e   Section        0  cable_cal.o(i.cable_cal_set_empty_freq)
-    i.cable_cal_set_point1                   0x08008c7e   Section        0  cable_cal.o(i.cable_cal_set_point1)
-    i.cable_cal_set_r_zero                   0x08008cd4   Section        0  cable_cal.o(i.cable_cal_set_r_zero)
-    i.cable_cal_set_rs                       0x08008cf4   Section        0  cable_cal.o(i.cable_cal_set_rs)
-    i.cable_cal_set_speed                    0x08008d1c   Section        0  cable_cal.o(i.cable_cal_set_speed)
-    i.cable_cal_set_t0                       0x08008d48   Section        0  cable_cal.o(i.cable_cal_set_t0)
-    i.cal_state_name                         0x08008d80   Section        0  tdc_pulse_port.o(i.cal_state_name)
-    cal_state_name                           0x08008d81   Thumb Code    22  tdc_pulse_port.o(i.cal_state_name)
-    i.clear_load_reading                     0x08008db0   Section        0  cable_meter.o(i.clear_load_reading)
-    clear_load_reading                       0x08008db1   Thumb Code    26  cable_meter.o(i.clear_load_reading)
-    i.coax_hw_adc_read                       0x08008dd0   Section        0  coax_hw.o(i.coax_hw_adc_read)
-    i.coax_hw_freq_measure                   0x08008ed0   Section        0  coax_hw.o(i.coax_hw_freq_measure)
-    i.coax_hw_get_status                     0x0800903c   Section        0  coax_hw.o(i.coax_hw_get_status)
-    i.coax_hw_init                           0x0800904c   Section        0  coax_hw.o(i.coax_hw_init)
-    i.coax_hw_relay_get_path                 0x0800907c   Section        0  coax_hw.o(i.coax_hw_relay_get_path)
-    i.coax_hw_relay_get_polarity             0x0800909c   Section        0  coax_hw.o(i.coax_hw_relay_get_polarity)
-    i.coax_hw_relay_get_raw                  0x080090a8   Section        0  coax_hw.o(i.coax_hw_relay_get_raw)
-    i.coax_hw_relay_set_path                 0x080090c4   Section        0  coax_hw.o(i.coax_hw_relay_set_path)
-    i.coax_hw_relay_set_polarity             0x080090f4   Section        0  coax_hw.o(i.coax_hw_relay_set_polarity)
-    i.coax_hw_relay_set_raw                  0x08009114   Section        0  coax_hw.o(i.coax_hw_relay_set_raw)
-    i.delay_init                             0x0800917c   Section        0  delay.o(i.delay_init)
-    i.delay_ms                               0x08009188   Section        0  delay.o(i.delay_ms)
-    i.delay_us                               0x0800919c   Section        0  delay.o(i.delay_us)
-    i.disable_start                          0x080091e4   Section        0  cable_meter.o(i.disable_start)
-    disable_start                            0x080091e5   Thumb Code    20  cable_meter.o(i.disable_start)
-    i.fill_board_bus_and_cfg                 0x080091fc   Section        0  tdc_gp22_port.o(i.fill_board_bus_and_cfg)
-    fill_board_bus_and_cfg                   0x080091fd   Thumb Code    54  tdc_gp22_port.o(i.fill_board_bus_and_cfg)
-    i.finish                                 0x0800924c   Section        0  cable_meter.o(i.finish)
-    finish                                   0x0800924d   Thumb Code   372  cable_meter.o(i.finish)
-    i.fire_and_read_once                     0x08009440   Section        0  cable_meter.o(i.fire_and_read_once)
-    fire_and_read_once                       0x08009441   Thumb Code   120  cable_meter.o(i.fire_and_read_once)
-    i.flush_line_buf                         0x080094bc   Section        0  tdc_pulse_test.o(i.flush_line_buf)
-    flush_line_buf                           0x080094bd   Thumb Code    90  tdc_pulse_test.o(i.flush_line_buf)
-    i.format_mm_as_cm_m                      0x08009518   Section        0  tdc_pulse_port.o(i.format_mm_as_cm_m)
-    format_mm_as_cm_m                        0x08009519   Thumb Code    68  tdc_pulse_port.o(i.format_mm_as_cm_m)
-    i.format_ps_as_ns                        0x08009570   Section        0  tdc_pulse_port.o(i.format_ps_as_ns)
-    format_ps_as_ns                          0x08009571   Thumb Code   112  tdc_pulse_port.o(i.format_ps_as_ns)
-    i.fputc                                  0x080095f4   Section        0  usart.o(i.fputc)
-    i.freq_deci_valid                        0x08009610   Section        0  cable_cal.o(i.freq_deci_valid)
-    freq_deci_valid                          0x08009611   Thumb Code    30  cable_cal.o(i.freq_deci_valid)
-    i.handle_command_line                    0x08009634   Section        0  tdc_pulse_port.o(i.handle_command_line)
-    handle_command_line                      0x08009635   Thumb Code  5100  tdc_pulse_port.o(i.handle_command_line)
-    i.hmi_app_init                           0x0800aaf8   Section        0  hmi_app.o(i.hmi_app_init)
-    i.hmi_app_mark_dirty                     0x0800ac50   Section        0  hmi_app.o(i.hmi_app_mark_dirty)
-    i.hmi_app_rx_complete                    0x0800ac5c   Section        0  hmi_app.o(i.hmi_app_rx_complete)
-    i.hmi_app_task                           0x0800acd8   Section        0  hmi_app.o(i.hmi_app_task)
-    i.hmi_app_uart_error                     0x0800aea4   Section        0  hmi_app.o(i.hmi_app_uart_error)
-    i.init_adcs                              0x0800aecc   Section        0  coax_hw.o(i.init_adcs)
-    init_adcs                                0x0800aecd   Thumb Code   214  coax_hw.o(i.init_adcs)
-    i.init_freq_counter                      0x0800afcc   Section        0  coax_hw.o(i.init_freq_counter)
-    init_freq_counter                        0x0800afcd   Thumb Code   324  coax_hw.o(i.init_freq_counter)
-    i.init_relays                            0x0800b128   Section        0  coax_hw.o(i.init_relays)
-    init_relays                              0x0800b129   Thumb Code    92  coax_hw.o(i.init_relays)
-    i.init_single_adc                        0x0800b198   Section        0  coax_hw.o(i.init_single_adc)
-    init_single_adc                          0x0800b199   Thumb Code   158  coax_hw.o(i.init_single_adc)
-    i.is_space_ch                            0x0800b236   Section        0  tdc_pulse_test.o(i.is_space_ch)
-    is_space_ch                              0x0800b237   Thumb Code    18  tdc_pulse_test.o(i.is_space_ch)
-    i.key_at                                 0x0800b248   Section        0  hmi_app.o(i.key_at)
-    key_at                                   0x0800b249   Thumb Code    72  hmi_app.o(i.key_at)
-    i.led_init                               0x0800b290   Section        0  led.o(i.led_init)
-    i.main                                   0x0800b318   Section        0  main.o(i.main)
-    i.match_word_ci                          0x0800b3b8   Section        0  tdc_pulse_test.o(i.match_word_ci)
-    match_word_ci                            0x0800b3b9   Thumb Code    82  tdc_pulse_test.o(i.match_word_ci)
-    i.meter_get_cal                          0x0800b40c   Section        0  cable_meter.o(i.meter_get_cal)
-    i.meter_get_tdc                          0x0800b414   Section        0  cable_meter.o(i.meter_get_tdc)
-    i.meter_init                             0x0800b41c   Section        0  cable_meter.o(i.meter_init)
-    i.meter_is_busy                          0x0800b4cc   Section        0  cable_meter.o(i.meter_is_busy)
-    i.meter_key                              0x0800b4f0   Section        0  cable_meter.o(i.meter_key)
-    i.meter_poll                             0x0800b578   Section        0  cable_meter.o(i.meter_poll)
-    i.meter_probe_open_cap_external          0x0800b604   Section        0  cable_meter.o(i.meter_probe_open_cap_external)
-    i.meter_run_load_detect                  0x0800b628   Section        0  cable_meter.o(i.meter_run_load_detect)
-    i.meter_set_external_cap                 0x0800bc20   Section        0  cable_meter.o(i.meter_set_external_cap)
-    i.meter_set_external_result              0x0800bc68   Section        0  cable_meter.o(i.meter_set_external_result)
-    i.meter_set_speed                        0x0800bcbc   Section        0  cable_meter.o(i.meter_set_speed)
-    i.meter_set_t0                           0x0800bcd0   Section        0  cable_meter.o(i.meter_set_t0)
-    i.parse_byte                             0x0800bce8   Section        0  hmi_app.o(i.parse_byte)
-    parse_byte                               0x0800bce9   Thumb Code   280  hmi_app.o(i.parse_byte)
-    i.parse_c0_arg                           0x0800be14   Section        0  tdc_pulse_test.o(i.parse_c0_arg)
-    parse_c0_arg                             0x0800be15   Thumb Code   280  tdc_pulse_test.o(i.parse_c0_arg)
-    i.parse_decimal_num                      0x0800bf34   Section        0  tdc_pulse_test.o(i.parse_decimal_num)
-    parse_decimal_num                        0x0800bf35   Thumb Code   278  tdc_pulse_test.o(i.parse_decimal_num)
-    i.parse_freq_arg                         0x0800c054   Section        0  tdc_pulse_test.o(i.parse_freq_arg)
-    parse_freq_arg                           0x0800c055   Thumb Code   284  tdc_pulse_test.o(i.parse_freq_arg)
-    i.parse_len_mm_arg                       0x0800c180   Section        0  tdc_pulse_test.o(i.parse_len_mm_arg)
-    parse_len_mm_arg                         0x0800c181   Thumb Code   318  tdc_pulse_test.o(i.parse_len_mm_arg)
-    i.parse_opt_repeat                       0x0800c2d0   Section        0  tdc_pulse_test.o(i.parse_opt_repeat)
-    parse_opt_repeat                         0x0800c2d1   Thumb Code   222  tdc_pulse_test.o(i.parse_opt_repeat)
-    i.parse_res_mohm_arg                     0x0800c3b4   Section        0  tdc_pulse_test.o(i.parse_res_mohm_arg)
-    parse_res_mohm_arg                       0x0800c3b5   Thumb Code   266  tdc_pulse_test.o(i.parse_res_mohm_arg)
-    i.parse_speed_arg                        0x0800c4d4   Section        0  tdc_pulse_test.o(i.parse_speed_arg)
-    parse_speed_arg                          0x0800c4d5   Thumb Code   374  tdc_pulse_test.o(i.parse_speed_arg)
-    i.parse_t0_ps_arg                        0x0800c658   Section        0  tdc_pulse_test.o(i.parse_t0_ps_arg)
-    parse_t0_ps_arg                          0x0800c659   Thumb Code   286  tdc_pulse_test.o(i.parse_t0_ps_arg)
-    i.parse_width_arg                        0x0800c78c   Section        0  tdc_pulse_test.o(i.parse_width_arg)
-    parse_width_arg                          0x0800c78d   Thumb Code   304  tdc_pulse_test.o(i.parse_width_arg)
-    i.port_delay_us                          0x0800c8d4   Section        0  tdc_gp22_port.o(i.port_delay_us)
-    port_delay_us                            0x0800c8d5   Thumb Code    56  tdc_gp22_port.o(i.port_delay_us)
-    i.port_delay_us                          0x0800c90c   Section        0  tdc_pulse_port.o(i.port_delay_us)
-    port_delay_us                            0x0800c90d   Thumb Code    56  tdc_pulse_port.o(i.port_delay_us)
-    i.port_fire_single                       0x0800c944   Section        0  tdc_pulse_port.o(i.port_fire_single)
-    port_fire_single                         0x0800c945   Thumb Code   128  tdc_pulse_port.o(i.port_fire_single)
-    i.port_get_tick_ms                       0x0800c9cc   Section        0  tdc_gp22_port.o(i.port_get_tick_ms)
-    port_get_tick_ms                         0x0800c9cd   Thumb Code    10  tdc_gp22_port.o(i.port_get_tick_ms)
-    i.port_hw_init                           0x0800c9d8   Section        0  tdc_gp22_port.o(i.port_hw_init)
-    port_hw_init                             0x0800c9d9   Thumb Code   406  tdc_gp22_port.o(i.port_hw_init)
-    i.port_read_intn                         0x0800cb88   Section        0  tdc_gp22_port.o(i.port_read_intn)
-    port_read_intn                           0x0800cb89   Thumb Code    24  tdc_gp22_port.o(i.port_read_intn)
-    i.port_reinit_tdc                        0x0800cba4   Section        0  tdc_pulse_port.o(i.port_reinit_tdc)
-    port_reinit_tdc                          0x0800cba5   Thumb Code    72  tdc_pulse_port.o(i.port_reinit_tdc)
-    i.port_set_en_start                      0x0800cbf0   Section        0  tdc_gp22_port.o(i.port_set_en_start)
-    port_set_en_start                        0x0800cbf1   Thumb Code    28  tdc_gp22_port.o(i.port_set_en_start)
-    i.port_set_rstn                          0x0800cc10   Section        0  tdc_gp22_port.o(i.port_set_rstn)
-    port_set_rstn                            0x0800cc11   Thumb Code    28  tdc_gp22_port.o(i.port_set_rstn)
-    i.port_spi_frame                         0x0800cc30   Section        0  tdc_gp22_port.o(i.port_spi_frame)
-    port_spi_frame                           0x0800cc31   Thumb Code    90  tdc_gp22_port.o(i.port_spi_frame)
-    i.port_start_continuous                  0x0800cc94   Section        0  tdc_pulse_port.o(i.port_start_continuous)
-    port_start_continuous                    0x0800cc95   Thumb Code    80  tdc_pulse_port.o(i.port_start_continuous)
-    i.port_stop_continuous                   0x0800cce8   Section        0  tdc_pulse_port.o(i.port_stop_continuous)
-    port_stop_continuous                     0x0800cce9   Thumb Code   222  tdc_pulse_port.o(i.port_stop_continuous)
-    i.port_tim5_init                         0x0800cdd0   Section        0  tdc_pulse_port.o(i.port_tim5_init)
-    port_tim5_init                           0x0800cdd1   Thumb Code   348  tdc_pulse_port.o(i.port_tim5_init)
-    i.print_batch_report                     0x0800cf40   Section        0  cable_meter.o(i.print_batch_report)
-    print_batch_report                       0x0800cf41   Thumb Code   446  cable_meter.o(i.print_batch_report)
-    i.print_cal_info                         0x0800d168   Section        0  tdc_pulse_port.o(i.print_cal_info)
-    print_cal_info                           0x0800d169   Thumb Code   328  tdc_pulse_port.o(i.print_cal_info)
-    i.print_help_banner                      0x0800d2e0   Section        0  tdc_pulse_port.o(i.print_help_banner)
-    print_help_banner                        0x0800d2e1   Thumb Code    44  tdc_pulse_port.o(i.print_help_banner)
-    i.print_shot_failure                     0x0800d324   Section        0  tdc_pulse_port.o(i.print_shot_failure)
-    print_shot_failure                       0x0800d325   Thumb Code   188  tdc_pulse_port.o(i.print_shot_failure)
-    i.print_status_line                      0x0800d448   Section        0  tdc_pulse_port.o(i.print_status_line)
-    print_status_line                        0x0800d449   Thumb Code   144  tdc_pulse_port.o(i.print_status_line)
-    i.probe_open_cap                         0x0800d500   Section        0  cable_meter.o(i.probe_open_cap)
-    probe_open_cap                           0x0800d501   Thumb Code   136  cable_meter.o(i.probe_open_cap)
-    i.ps_to_mm                               0x0800d590   Section        0  cable_meter.o(i.ps_to_mm)
-    ps_to_mm                                 0x0800d591   Thumb Code    16  cable_meter.o(i.ps_to_mm)
-    i.reinit_tdc_preserve_cfg                0x0800d5a4   Section        0  cable_meter.o(i.reinit_tdc_preserve_cfg)
-    reinit_tdc_preserve_cfg                  0x0800d5a5   Thumb Code    40  cable_meter.o(i.reinit_tdc_preserve_cfg)
-    i.relay_apply_outputs                    0x0800d5d0   Section        0  coax_hw.o(i.relay_apply_outputs)
-    relay_apply_outputs                      0x0800d5d1   Thumb Code    44  coax_hw.o(i.relay_apply_outputs)
-    i.relay_path_name                        0x0800d608   Section        0  tdc_pulse_port.o(i.relay_path_name)
-    relay_path_name                          0x0800d609   Thumb Code    22  tdc_pulse_port.o(i.relay_path_name)
-    i.relay_pin_level                        0x0800d644   Section        0  coax_hw.o(i.relay_pin_level)
-    relay_pin_level                          0x0800d645   Thumb Code    38  coax_hw.o(i.relay_pin_level)
-    i.render                                 0x0800d670   Section        0  hmi_app.o(i.render)
-    render                                   0x0800d671   Thumb Code   678  hmi_app.o(i.render)
-    i.run_and_print_self_test                0x0800dab4   Section        0  tdc_pulse_port.o(i.run_and_print_self_test)
-    run_and_print_self_test                  0x0800dab5   Thumb Code   176  tdc_pulse_port.o(i.run_and_print_self_test)
-    i.run_one_shot                           0x0800db74   Section        0  cable_meter.o(i.run_one_shot)
-    run_one_shot                             0x0800db75   Thumb Code   410  cable_meter.o(i.run_one_shot)
-    i.run_single_attempt                     0x0800dd50   Section        0  tdc_pulse_test.o(i.run_single_attempt)
-    run_single_attempt                       0x0800dd51   Thumb Code   418  tdc_pulse_test.o(i.run_single_attempt)
-    i.screen_cmd                             0x0800def4   Section        0  hmi_app.o(i.screen_cmd)
-    screen_cmd                               0x0800def5   Thumb Code    58  hmi_app.o(i.screen_cmd)
-    i.send_opcode                            0x0800df38   Section        0  tdc_gp22.o(i.send_opcode)
-    send_opcode                              0x0800df39   Thumb Code    46  tdc_gp22.o(i.send_opcode)
-    i.set_text                               0x0800df68   Section        0  hmi_app.o(i.set_text)
-    set_text                                 0x0800df69   Thumb Code    30  hmi_app.o(i.set_text)
-    i.shot_delay_us                          0x0800df94   Section        0  tdc_pulse_test.o(i.shot_delay_us)
-    shot_delay_us                            0x0800df95   Thumb Code    40  tdc_pulse_test.o(i.shot_delay_us)
-    i.skip_opt_assign                        0x0800dfbc   Section        0  tdc_pulse_test.o(i.skip_opt_assign)
-    skip_opt_assign                          0x0800dfbd   Thumb Code    40  tdc_pulse_test.o(i.skip_opt_assign)
-    i.skip_spaces                            0x0800dfe4   Section        0  tdc_pulse_test.o(i.skip_spaces)
-    skip_spaces                              0x0800dfe5   Thumb Code    26  tdc_pulse_test.o(i.skip_spaces)
-    i.sync_ctrl_from_cal                     0x0800e000   Section        0  tdc_pulse_port.o(i.sync_ctrl_from_cal)
-    sync_ctrl_from_cal                       0x0800e001   Thumb Code    28  tdc_pulse_port.o(i.sync_ctrl_from_cal)
-    i.sync_gp22_reg0                         0x0800e020   Section        0  tdc_pulse_test.o(i.sync_gp22_reg0)
-    sync_gp22_reg0                           0x0800e021   Thumb Code   146  tdc_pulse_test.o(i.sync_gp22_reg0)
-    i.sys_cache_enable                       0x0800e0b4   Section        0  sys.o(i.sys_cache_enable)
-    i.sys_stm32_clock_init                   0x0800e17c   Section        0  sys.o(i.sys_stm32_clock_init)
-    i.tdc_cmd_line_init                      0x0800e2d8   Section        0  tdc_pulse_test.o(i.tdc_cmd_line_init)
-    i.tdc_cmd_line_poll_timeout              0x0800e2ec   Section        0  tdc_pulse_test.o(i.tdc_cmd_line_poll_timeout)
-    i.tdc_cmd_line_push_byte                 0x0800e32a   Section        0  tdc_pulse_test.o(i.tdc_cmd_line_push_byte)
-    i.tdc_gp22_arm                           0x0800e3d2   Section        0  tdc_gp22.o(i.tdc_gp22_arm)
-    i.tdc_gp22_build_regs                    0x0800e3e0   Section        0  tdc_gp22.o(i.tdc_gp22_build_regs)
-    i.tdc_gp22_config_default                0x0800e4e4   Section        0  tdc_gp22.o(i.tdc_gp22_config_default)
-    i.tdc_gp22_init                          0x0800e508   Section        0  tdc_gp22.o(i.tdc_gp22_init)
-    i.tdc_gp22_port_configure                0x0800e614   Section        0  tdc_gp22_port.o(i.tdc_gp22_port_configure)
-    i.tdc_gp22_port_init                     0x0800e732   Section        0  tdc_gp22_port.o(i.tdc_gp22_port_init)
-    i.tdc_gp22_q16_to_ps                     0x0800e764   Section        0  tdc_gp22.o(i.tdc_gp22_q16_to_ps)
-    i.tdc_gp22_read_reg1_hi                  0x0800e844   Section        0  tdc_gp22.o(i.tdc_gp22_read_reg1_hi)
-    i.tdc_gp22_read_res0                     0x0800e88a   Section        0  tdc_gp22.o(i.tdc_gp22_read_res0)
-    i.tdc_gp22_read_stat                     0x0800e8e6   Section        0  tdc_gp22.o(i.tdc_gp22_read_stat)
-    i.tdc_gp22_self_test                     0x0800e934   Section        0  tdc_gp22.o(i.tdc_gp22_self_test)
-    i.tdc_gp22_wait_and_read                 0x0800e9b4   Section        0  tdc_gp22.o(i.tdc_gp22_wait_and_read)
-    i.tdc_gp22_write_reg                     0x0800eab0   Section        0  tdc_gp22.o(i.tdc_gp22_write_reg)
-    i.tdc_pulse_hw_delay_us                  0x0800eb0c   Section        0  tdc_pulse_port.o(i.tdc_pulse_hw_delay_us)
-    i.tdc_pulse_hw_fire_one                  0x0800eb1c   Section        0  tdc_pulse_port.o(i.tdc_pulse_hw_fire_one)
-    i.tdc_pulse_hw_init                      0x0800eb7c   Section        0  tdc_pulse_port.o(i.tdc_pulse_hw_init)
-    i.tdc_pulse_hw_stop                      0x0800eba4   Section        0  tdc_pulse_port.o(i.tdc_pulse_hw_stop)
-    i.tdc_pulse_port_init                    0x0800ebd4   Section        0  tdc_pulse_port.o(i.tdc_pulse_port_init)
-    i.tdc_pulse_port_task                    0x0800ec88   Section        0  tdc_pulse_port.o(i.tdc_pulse_port_task)
-    i.tdc_pulse_port_uart_rx_byte            0x0800ed84   Section        0  tdc_pulse_port.o(i.tdc_pulse_port_uart_rx_byte)
-    i.tdc_sync_apply_setting                 0x0800edb4   Section        0  tdc_pulse_test.o(i.tdc_sync_apply_setting)
-    i.tdc_sync_calc_cont_plan                0x0800effc   Section        0  tdc_pulse_test.o(i.tdc_sync_calc_cont_plan)
-    i.tdc_sync_calc_one_shot_plan            0x0800f148   Section        0  tdc_pulse_test.o(i.tdc_sync_calc_one_shot_plan)
-    i.tdc_sync_ctrl_init                     0x0800f1d8   Section        0  tdc_pulse_test.o(i.tdc_sync_ctrl_init)
-    i.tdc_sync_parse_cmd                     0x0800f23c   Section        0  tdc_pulse_test.o(i.tdc_sync_parse_cmd)
-    i.tdc_sync_ps_to_length_mm               0x080101b4   Section        0  tdc_pulse_test.o(i.tdc_sync_ps_to_length_mm)
-    i.tdc_sync_run_batch                     0x08010208   Section        0  tdc_pulse_test.o(i.tdc_sync_run_batch)
-    i.to_lower_ch                            0x08010418   Section        0  tdc_pulse_test.o(i.to_lower_ch)
-    to_lower_ch                              0x08010419   Thumb Code    22  tdc_pulse_test.o(i.to_lower_ch)
-    i.usart_init                             0x08010430   Section        0  usart.o(i.usart_init)
-    x$fpl$dfltll                             0x08010468   Section      162  dfltll_clz.o(x$fpl$dfltll)
-    $v0                                      0x08010468   Number         0  dfltll_clz.o(x$fpl$dfltll)
-    x$fpl$fpinit                             0x0801050a   Section       10  fpinit.o(x$fpl$fpinit)
-    $v0                                      0x0801050a   Number         0  fpinit.o(x$fpl$fpinit)
-    .constdata                               0x08010514   Section       16  system_stm32h7xx.o(.constdata)
-    x$fpl$usenofp                            0x08010514   Section        0  usenofp.o(x$fpl$usenofp)
-    .constdata                               0x08010524   Section      268  hmi_app.o(.constdata)
-    captions                                 0x08010524   Data         152  hmi_app.o(.constdata)
-    end                                      0x080105bc   Data           3  hmi_app.o(.constdata)
-    .constdata                               0x08010630   Section        2  tdc_gp22.o(.constdata)
-    patterns                                 0x08010630   Data           2  tdc_gp22.o(.constdata)
-    .constdata                               0x08010632   Section       24  stm32h7xx_hal_uart.o(.constdata)
-    .constdata                               0x0801064a   Section       40  _printf_hex_int.o(.constdata)
-    uc_hextab                                0x0801064a   Data          20  _printf_hex_int.o(.constdata)
-    lc_hextab                                0x0801065e   Data          20  _printf_hex_int.o(.constdata)
-    .constdata                               0x08010672   Section       17  __printf_flags_ss_wp.o(.constdata)
-    maptable                                 0x08010672   Data          17  __printf_flags_ss_wp.o(.constdata)
-    .conststring                             0x08010684   Section      230  main.o(.conststring)
-    .conststring                             0x0801076c   Section      819  hmi_app.o(.conststring)
-    .conststring                             0x08010aa0   Section     1805  cable_meter.o(.conststring)
-    .conststring                             0x080111b0   Section     3664  tdc_pulse_port.o(.conststring)
+    i.cable_cal_ps_to_length_mm              0x08008bd0   Section        0  cable_cal.o(i.cable_cal_ps_to_length_mm)
+    i.cable_cal_set_c0                       0x08008c2c   Section        0  cable_cal.o(i.cable_cal_set_c0)
+    i.cable_cal_set_empty_freq               0x08008c52   Section        0  cable_cal.o(i.cable_cal_set_empty_freq)
+    i.cable_cal_set_point1                   0x08008c82   Section        0  cable_cal.o(i.cable_cal_set_point1)
+    i.cable_cal_set_r_zero                   0x08008cd8   Section        0  cable_cal.o(i.cable_cal_set_r_zero)
+    i.cable_cal_set_rs                       0x08008cf8   Section        0  cable_cal.o(i.cable_cal_set_rs)
+    i.cable_cal_set_speed                    0x08008d20   Section        0  cable_cal.o(i.cable_cal_set_speed)
+    i.cable_cal_set_t0                       0x08008d4c   Section        0  cable_cal.o(i.cable_cal_set_t0)
+    i.cal_state_name                         0x08008d84   Section        0  tdc_pulse_port.o(i.cal_state_name)
+    cal_state_name                           0x08008d85   Thumb Code    22  tdc_pulse_port.o(i.cal_state_name)
+    i.clear_load_reading                     0x08008db4   Section        0  cable_meter.o(i.clear_load_reading)
+    clear_load_reading                       0x08008db5   Thumb Code    26  cable_meter.o(i.clear_load_reading)
+    i.coax_hw_adc_read                       0x08008dd4   Section        0  coax_hw.o(i.coax_hw_adc_read)
+    i.coax_hw_freq_measure                   0x08008ed4   Section        0  coax_hw.o(i.coax_hw_freq_measure)
+    i.coax_hw_get_status                     0x08009040   Section        0  coax_hw.o(i.coax_hw_get_status)
+    i.coax_hw_init                           0x08009050   Section        0  coax_hw.o(i.coax_hw_init)
+    i.coax_hw_relay_get_path                 0x08009080   Section        0  coax_hw.o(i.coax_hw_relay_get_path)
+    i.coax_hw_relay_get_polarity             0x080090a0   Section        0  coax_hw.o(i.coax_hw_relay_get_polarity)
+    i.coax_hw_relay_get_raw                  0x080090ac   Section        0  coax_hw.o(i.coax_hw_relay_get_raw)
+    i.coax_hw_relay_set_path                 0x080090c8   Section        0  coax_hw.o(i.coax_hw_relay_set_path)
+    i.coax_hw_relay_set_polarity             0x080090f8   Section        0  coax_hw.o(i.coax_hw_relay_set_polarity)
+    i.coax_hw_relay_set_raw                  0x08009118   Section        0  coax_hw.o(i.coax_hw_relay_set_raw)
+    i.delay_init                             0x08009180   Section        0  delay.o(i.delay_init)
+    i.delay_ms                               0x0800918c   Section        0  delay.o(i.delay_ms)
+    i.delay_us                               0x080091a0   Section        0  delay.o(i.delay_us)
+    i.disable_start                          0x080091e8   Section        0  cable_meter.o(i.disable_start)
+    disable_start                            0x080091e9   Thumb Code    20  cable_meter.o(i.disable_start)
+    i.fill_board_bus_and_cfg                 0x08009200   Section        0  tdc_gp22_port.o(i.fill_board_bus_and_cfg)
+    fill_board_bus_and_cfg                   0x08009201   Thumb Code    54  tdc_gp22_port.o(i.fill_board_bus_and_cfg)
+    i.finish                                 0x08009250   Section        0  cable_meter.o(i.finish)
+    finish                                   0x08009251   Thumb Code   372  cable_meter.o(i.finish)
+    i.fire_and_read_once                     0x08009444   Section        0  cable_meter.o(i.fire_and_read_once)
+    fire_and_read_once                       0x08009445   Thumb Code   120  cable_meter.o(i.fire_and_read_once)
+    i.flush_line_buf                         0x080094c0   Section        0  tdc_pulse_test.o(i.flush_line_buf)
+    flush_line_buf                           0x080094c1   Thumb Code    90  tdc_pulse_test.o(i.flush_line_buf)
+    i.format_mm_as_cm_m                      0x0800951c   Section        0  tdc_pulse_port.o(i.format_mm_as_cm_m)
+    format_mm_as_cm_m                        0x0800951d   Thumb Code    68  tdc_pulse_port.o(i.format_mm_as_cm_m)
+    i.format_ps_as_ns                        0x08009574   Section        0  tdc_pulse_port.o(i.format_ps_as_ns)
+    format_ps_as_ns                          0x08009575   Thumb Code   112  tdc_pulse_port.o(i.format_ps_as_ns)
+    i.fputc                                  0x080095f8   Section        0  usart.o(i.fputc)
+    i.freq_deci_valid                        0x08009614   Section        0  cable_cal.o(i.freq_deci_valid)
+    freq_deci_valid                          0x08009615   Thumb Code    30  cable_cal.o(i.freq_deci_valid)
+    i.handle_command_line                    0x08009638   Section        0  tdc_pulse_port.o(i.handle_command_line)
+    handle_command_line                      0x08009639   Thumb Code  5100  tdc_pulse_port.o(i.handle_command_line)
+    i.hmi_app_init                           0x0800aafc   Section        0  hmi_app.o(i.hmi_app_init)
+    i.hmi_app_mark_dirty                     0x0800ac54   Section        0  hmi_app.o(i.hmi_app_mark_dirty)
+    i.hmi_app_rx_complete                    0x0800ac60   Section        0  hmi_app.o(i.hmi_app_rx_complete)
+    i.hmi_app_task                           0x0800acdc   Section        0  hmi_app.o(i.hmi_app_task)
+    i.hmi_app_uart_error                     0x0800aea8   Section        0  hmi_app.o(i.hmi_app_uart_error)
+    i.init_adcs                              0x0800aed0   Section        0  coax_hw.o(i.init_adcs)
+    init_adcs                                0x0800aed1   Thumb Code   214  coax_hw.o(i.init_adcs)
+    i.init_freq_counter                      0x0800afd0   Section        0  coax_hw.o(i.init_freq_counter)
+    init_freq_counter                        0x0800afd1   Thumb Code   324  coax_hw.o(i.init_freq_counter)
+    i.init_relays                            0x0800b12c   Section        0  coax_hw.o(i.init_relays)
+    init_relays                              0x0800b12d   Thumb Code    92  coax_hw.o(i.init_relays)
+    i.init_single_adc                        0x0800b19c   Section        0  coax_hw.o(i.init_single_adc)
+    init_single_adc                          0x0800b19d   Thumb Code   158  coax_hw.o(i.init_single_adc)
+    i.is_space_ch                            0x0800b23a   Section        0  tdc_pulse_test.o(i.is_space_ch)
+    is_space_ch                              0x0800b23b   Thumb Code    18  tdc_pulse_test.o(i.is_space_ch)
+    i.key_at                                 0x0800b24c   Section        0  hmi_app.o(i.key_at)
+    key_at                                   0x0800b24d   Thumb Code    72  hmi_app.o(i.key_at)
+    i.led_init                               0x0800b294   Section        0  led.o(i.led_init)
+    i.main                                   0x0800b31c   Section        0  main.o(i.main)
+    i.match_word_ci                          0x0800b3bc   Section        0  tdc_pulse_test.o(i.match_word_ci)
+    match_word_ci                            0x0800b3bd   Thumb Code    82  tdc_pulse_test.o(i.match_word_ci)
+    i.meter_get_cal                          0x0800b410   Section        0  cable_meter.o(i.meter_get_cal)
+    i.meter_get_tdc                          0x0800b418   Section        0  cable_meter.o(i.meter_get_tdc)
+    i.meter_init                             0x0800b420   Section        0  cable_meter.o(i.meter_init)
+    i.meter_is_busy                          0x0800b4d0   Section        0  cable_meter.o(i.meter_is_busy)
+    i.meter_key                              0x0800b4f4   Section        0  cable_meter.o(i.meter_key)
+    i.meter_poll                             0x0800b57c   Section        0  cable_meter.o(i.meter_poll)
+    i.meter_probe_open_cap_external          0x0800b608   Section        0  cable_meter.o(i.meter_probe_open_cap_external)
+    i.meter_run_load_detect                  0x0800b62c   Section        0  cable_meter.o(i.meter_run_load_detect)
+    i.meter_set_external_cap                 0x0800bc24   Section        0  cable_meter.o(i.meter_set_external_cap)
+    i.meter_set_external_result              0x0800bc6c   Section        0  cable_meter.o(i.meter_set_external_result)
+    i.meter_set_speed                        0x0800bcc0   Section        0  cable_meter.o(i.meter_set_speed)
+    i.meter_set_t0                           0x0800bcd4   Section        0  cable_meter.o(i.meter_set_t0)
+    i.parse_byte                             0x0800bcec   Section        0  hmi_app.o(i.parse_byte)
+    parse_byte                               0x0800bced   Thumb Code   280  hmi_app.o(i.parse_byte)
+    i.parse_c0_arg                           0x0800be18   Section        0  tdc_pulse_test.o(i.parse_c0_arg)
+    parse_c0_arg                             0x0800be19   Thumb Code   280  tdc_pulse_test.o(i.parse_c0_arg)
+    i.parse_decimal_num                      0x0800bf38   Section        0  tdc_pulse_test.o(i.parse_decimal_num)
+    parse_decimal_num                        0x0800bf39   Thumb Code   278  tdc_pulse_test.o(i.parse_decimal_num)
+    i.parse_freq_arg                         0x0800c058   Section        0  tdc_pulse_test.o(i.parse_freq_arg)
+    parse_freq_arg                           0x0800c059   Thumb Code   284  tdc_pulse_test.o(i.parse_freq_arg)
+    i.parse_len_mm_arg                       0x0800c184   Section        0  tdc_pulse_test.o(i.parse_len_mm_arg)
+    parse_len_mm_arg                         0x0800c185   Thumb Code   318  tdc_pulse_test.o(i.parse_len_mm_arg)
+    i.parse_opt_repeat                       0x0800c2d4   Section        0  tdc_pulse_test.o(i.parse_opt_repeat)
+    parse_opt_repeat                         0x0800c2d5   Thumb Code   222  tdc_pulse_test.o(i.parse_opt_repeat)
+    i.parse_res_mohm_arg                     0x0800c3b8   Section        0  tdc_pulse_test.o(i.parse_res_mohm_arg)
+    parse_res_mohm_arg                       0x0800c3b9   Thumb Code   266  tdc_pulse_test.o(i.parse_res_mohm_arg)
+    i.parse_speed_arg                        0x0800c4d8   Section        0  tdc_pulse_test.o(i.parse_speed_arg)
+    parse_speed_arg                          0x0800c4d9   Thumb Code   374  tdc_pulse_test.o(i.parse_speed_arg)
+    i.parse_t0_ps_arg                        0x0800c65c   Section        0  tdc_pulse_test.o(i.parse_t0_ps_arg)
+    parse_t0_ps_arg                          0x0800c65d   Thumb Code   286  tdc_pulse_test.o(i.parse_t0_ps_arg)
+    i.parse_width_arg                        0x0800c790   Section        0  tdc_pulse_test.o(i.parse_width_arg)
+    parse_width_arg                          0x0800c791   Thumb Code   304  tdc_pulse_test.o(i.parse_width_arg)
+    i.port_delay_us                          0x0800c8d8   Section        0  tdc_gp22_port.o(i.port_delay_us)
+    port_delay_us                            0x0800c8d9   Thumb Code    56  tdc_gp22_port.o(i.port_delay_us)
+    i.port_delay_us                          0x0800c910   Section        0  tdc_pulse_port.o(i.port_delay_us)
+    port_delay_us                            0x0800c911   Thumb Code    56  tdc_pulse_port.o(i.port_delay_us)
+    i.port_fire_single                       0x0800c948   Section        0  tdc_pulse_port.o(i.port_fire_single)
+    port_fire_single                         0x0800c949   Thumb Code   128  tdc_pulse_port.o(i.port_fire_single)
+    i.port_get_tick_ms                       0x0800c9d0   Section        0  tdc_gp22_port.o(i.port_get_tick_ms)
+    port_get_tick_ms                         0x0800c9d1   Thumb Code    10  tdc_gp22_port.o(i.port_get_tick_ms)
+    i.port_hw_init                           0x0800c9dc   Section        0  tdc_gp22_port.o(i.port_hw_init)
+    port_hw_init                             0x0800c9dd   Thumb Code   406  tdc_gp22_port.o(i.port_hw_init)
+    i.port_read_intn                         0x0800cb8c   Section        0  tdc_gp22_port.o(i.port_read_intn)
+    port_read_intn                           0x0800cb8d   Thumb Code    24  tdc_gp22_port.o(i.port_read_intn)
+    i.port_reinit_tdc                        0x0800cba8   Section        0  tdc_pulse_port.o(i.port_reinit_tdc)
+    port_reinit_tdc                          0x0800cba9   Thumb Code    72  tdc_pulse_port.o(i.port_reinit_tdc)
+    i.port_set_en_start                      0x0800cbf4   Section        0  tdc_gp22_port.o(i.port_set_en_start)
+    port_set_en_start                        0x0800cbf5   Thumb Code    28  tdc_gp22_port.o(i.port_set_en_start)
+    i.port_set_rstn                          0x0800cc14   Section        0  tdc_gp22_port.o(i.port_set_rstn)
+    port_set_rstn                            0x0800cc15   Thumb Code    28  tdc_gp22_port.o(i.port_set_rstn)
+    i.port_spi_frame                         0x0800cc34   Section        0  tdc_gp22_port.o(i.port_spi_frame)
+    port_spi_frame                           0x0800cc35   Thumb Code    90  tdc_gp22_port.o(i.port_spi_frame)
+    i.port_start_continuous                  0x0800cc98   Section        0  tdc_pulse_port.o(i.port_start_continuous)
+    port_start_continuous                    0x0800cc99   Thumb Code    80  tdc_pulse_port.o(i.port_start_continuous)
+    i.port_stop_continuous                   0x0800ccec   Section        0  tdc_pulse_port.o(i.port_stop_continuous)
+    port_stop_continuous                     0x0800cced   Thumb Code   222  tdc_pulse_port.o(i.port_stop_continuous)
+    i.port_tim5_init                         0x0800cdd4   Section        0  tdc_pulse_port.o(i.port_tim5_init)
+    port_tim5_init                           0x0800cdd5   Thumb Code   348  tdc_pulse_port.o(i.port_tim5_init)
+    i.print_batch_report                     0x0800cf44   Section        0  cable_meter.o(i.print_batch_report)
+    print_batch_report                       0x0800cf45   Thumb Code   446  cable_meter.o(i.print_batch_report)
+    i.print_cal_info                         0x0800d16c   Section        0  tdc_pulse_port.o(i.print_cal_info)
+    print_cal_info                           0x0800d16d   Thumb Code   328  tdc_pulse_port.o(i.print_cal_info)
+    i.print_help_banner                      0x0800d2e4   Section        0  tdc_pulse_port.o(i.print_help_banner)
+    print_help_banner                        0x0800d2e5   Thumb Code    44  tdc_pulse_port.o(i.print_help_banner)
+    i.print_shot_failure                     0x0800d328   Section        0  tdc_pulse_port.o(i.print_shot_failure)
+    print_shot_failure                       0x0800d329   Thumb Code   188  tdc_pulse_port.o(i.print_shot_failure)
+    i.print_status_line                      0x0800d44c   Section        0  tdc_pulse_port.o(i.print_status_line)
+    print_status_line                        0x0800d44d   Thumb Code   144  tdc_pulse_port.o(i.print_status_line)
+    i.probe_open_cap                         0x0800d504   Section        0  cable_meter.o(i.probe_open_cap)
+    probe_open_cap                           0x0800d505   Thumb Code   136  cable_meter.o(i.probe_open_cap)
+    i.ps_to_mm                               0x0800d594   Section        0  cable_meter.o(i.ps_to_mm)
+    ps_to_mm                                 0x0800d595   Thumb Code    16  cable_meter.o(i.ps_to_mm)
+    i.reinit_tdc_preserve_cfg                0x0800d5a8   Section        0  cable_meter.o(i.reinit_tdc_preserve_cfg)
+    reinit_tdc_preserve_cfg                  0x0800d5a9   Thumb Code    40  cable_meter.o(i.reinit_tdc_preserve_cfg)
+    i.relay_apply_outputs                    0x0800d5d4   Section        0  coax_hw.o(i.relay_apply_outputs)
+    relay_apply_outputs                      0x0800d5d5   Thumb Code    44  coax_hw.o(i.relay_apply_outputs)
+    i.relay_path_name                        0x0800d60c   Section        0  tdc_pulse_port.o(i.relay_path_name)
+    relay_path_name                          0x0800d60d   Thumb Code    22  tdc_pulse_port.o(i.relay_path_name)
+    i.relay_pin_level                        0x0800d648   Section        0  coax_hw.o(i.relay_pin_level)
+    relay_pin_level                          0x0800d649   Thumb Code    38  coax_hw.o(i.relay_pin_level)
+    i.render                                 0x0800d674   Section        0  hmi_app.o(i.render)
+    render                                   0x0800d675   Thumb Code   678  hmi_app.o(i.render)
+    i.run_and_print_self_test                0x0800dab8   Section        0  tdc_pulse_port.o(i.run_and_print_self_test)
+    run_and_print_self_test                  0x0800dab9   Thumb Code   176  tdc_pulse_port.o(i.run_and_print_self_test)
+    i.run_one_shot                           0x0800db78   Section        0  cable_meter.o(i.run_one_shot)
+    run_one_shot                             0x0800db79   Thumb Code   410  cable_meter.o(i.run_one_shot)
+    i.run_single_attempt                     0x0800dd54   Section        0  tdc_pulse_test.o(i.run_single_attempt)
+    run_single_attempt                       0x0800dd55   Thumb Code   418  tdc_pulse_test.o(i.run_single_attempt)
+    i.screen_cmd                             0x0800def8   Section        0  hmi_app.o(i.screen_cmd)
+    screen_cmd                               0x0800def9   Thumb Code    58  hmi_app.o(i.screen_cmd)
+    i.send_opcode                            0x0800df3c   Section        0  tdc_gp22.o(i.send_opcode)
+    send_opcode                              0x0800df3d   Thumb Code    46  tdc_gp22.o(i.send_opcode)
+    i.set_text                               0x0800df6c   Section        0  hmi_app.o(i.set_text)
+    set_text                                 0x0800df6d   Thumb Code    30  hmi_app.o(i.set_text)
+    i.shot_delay_us                          0x0800df98   Section        0  tdc_pulse_test.o(i.shot_delay_us)
+    shot_delay_us                            0x0800df99   Thumb Code    40  tdc_pulse_test.o(i.shot_delay_us)
+    i.skip_opt_assign                        0x0800dfc0   Section        0  tdc_pulse_test.o(i.skip_opt_assign)
+    skip_opt_assign                          0x0800dfc1   Thumb Code    40  tdc_pulse_test.o(i.skip_opt_assign)
+    i.skip_spaces                            0x0800dfe8   Section        0  tdc_pulse_test.o(i.skip_spaces)
+    skip_spaces                              0x0800dfe9   Thumb Code    26  tdc_pulse_test.o(i.skip_spaces)
+    i.sync_ctrl_from_cal                     0x0800e004   Section        0  tdc_pulse_port.o(i.sync_ctrl_from_cal)
+    sync_ctrl_from_cal                       0x0800e005   Thumb Code    28  tdc_pulse_port.o(i.sync_ctrl_from_cal)
+    i.sync_gp22_reg0                         0x0800e024   Section        0  tdc_pulse_test.o(i.sync_gp22_reg0)
+    sync_gp22_reg0                           0x0800e025   Thumb Code   146  tdc_pulse_test.o(i.sync_gp22_reg0)
+    i.sys_cache_enable                       0x0800e0b8   Section        0  sys.o(i.sys_cache_enable)
+    i.sys_stm32_clock_init                   0x0800e180   Section        0  sys.o(i.sys_stm32_clock_init)
+    i.tdc_cmd_line_init                      0x0800e2dc   Section        0  tdc_pulse_test.o(i.tdc_cmd_line_init)
+    i.tdc_cmd_line_poll_timeout              0x0800e2f0   Section        0  tdc_pulse_test.o(i.tdc_cmd_line_poll_timeout)
+    i.tdc_cmd_line_push_byte                 0x0800e32e   Section        0  tdc_pulse_test.o(i.tdc_cmd_line_push_byte)
+    i.tdc_gp22_arm                           0x0800e3d6   Section        0  tdc_gp22.o(i.tdc_gp22_arm)
+    i.tdc_gp22_build_regs                    0x0800e3e4   Section        0  tdc_gp22.o(i.tdc_gp22_build_regs)
+    i.tdc_gp22_config_default                0x0800e4e8   Section        0  tdc_gp22.o(i.tdc_gp22_config_default)
+    i.tdc_gp22_init                          0x0800e50c   Section        0  tdc_gp22.o(i.tdc_gp22_init)
+    i.tdc_gp22_port_configure                0x0800e618   Section        0  tdc_gp22_port.o(i.tdc_gp22_port_configure)
+    i.tdc_gp22_port_init                     0x0800e736   Section        0  tdc_gp22_port.o(i.tdc_gp22_port_init)
+    i.tdc_gp22_q16_to_ps                     0x0800e768   Section        0  tdc_gp22.o(i.tdc_gp22_q16_to_ps)
+    i.tdc_gp22_read_reg1_hi                  0x0800e848   Section        0  tdc_gp22.o(i.tdc_gp22_read_reg1_hi)
+    i.tdc_gp22_read_res0                     0x0800e88e   Section        0  tdc_gp22.o(i.tdc_gp22_read_res0)
+    i.tdc_gp22_read_stat                     0x0800e8ea   Section        0  tdc_gp22.o(i.tdc_gp22_read_stat)
+    i.tdc_gp22_self_test                     0x0800e938   Section        0  tdc_gp22.o(i.tdc_gp22_self_test)
+    i.tdc_gp22_wait_and_read                 0x0800e9b8   Section        0  tdc_gp22.o(i.tdc_gp22_wait_and_read)
+    i.tdc_gp22_write_reg                     0x0800eab4   Section        0  tdc_gp22.o(i.tdc_gp22_write_reg)
+    i.tdc_pulse_hw_delay_us                  0x0800eb10   Section        0  tdc_pulse_port.o(i.tdc_pulse_hw_delay_us)
+    i.tdc_pulse_hw_fire_one                  0x0800eb20   Section        0  tdc_pulse_port.o(i.tdc_pulse_hw_fire_one)
+    i.tdc_pulse_hw_init                      0x0800eb80   Section        0  tdc_pulse_port.o(i.tdc_pulse_hw_init)
+    i.tdc_pulse_hw_stop                      0x0800eba8   Section        0  tdc_pulse_port.o(i.tdc_pulse_hw_stop)
+    i.tdc_pulse_port_init                    0x0800ebd8   Section        0  tdc_pulse_port.o(i.tdc_pulse_port_init)
+    i.tdc_pulse_port_task                    0x0800ec8c   Section        0  tdc_pulse_port.o(i.tdc_pulse_port_task)
+    i.tdc_pulse_port_uart_rx_byte            0x0800ed88   Section        0  tdc_pulse_port.o(i.tdc_pulse_port_uart_rx_byte)
+    i.tdc_sync_apply_setting                 0x0800edb8   Section        0  tdc_pulse_test.o(i.tdc_sync_apply_setting)
+    i.tdc_sync_calc_cont_plan                0x0800f000   Section        0  tdc_pulse_test.o(i.tdc_sync_calc_cont_plan)
+    i.tdc_sync_calc_one_shot_plan            0x0800f14c   Section        0  tdc_pulse_test.o(i.tdc_sync_calc_one_shot_plan)
+    i.tdc_sync_ctrl_init                     0x0800f1dc   Section        0  tdc_pulse_test.o(i.tdc_sync_ctrl_init)
+    i.tdc_sync_parse_cmd                     0x0800f240   Section        0  tdc_pulse_test.o(i.tdc_sync_parse_cmd)
+    i.tdc_sync_ps_to_length_mm               0x080101b8   Section        0  tdc_pulse_test.o(i.tdc_sync_ps_to_length_mm)
+    i.tdc_sync_run_batch                     0x0801020c   Section        0  tdc_pulse_test.o(i.tdc_sync_run_batch)
+    i.to_lower_ch                            0x0801041c   Section        0  tdc_pulse_test.o(i.to_lower_ch)
+    to_lower_ch                              0x0801041d   Thumb Code    22  tdc_pulse_test.o(i.to_lower_ch)
+    i.usart_init                             0x08010434   Section        0  usart.o(i.usart_init)
+    x$fpl$dfltll                             0x0801046c   Section      162  dfltll_clz.o(x$fpl$dfltll)
+    $v0                                      0x0801046c   Number         0  dfltll_clz.o(x$fpl$dfltll)
+    x$fpl$fpinit                             0x0801050e   Section       10  fpinit.o(x$fpl$fpinit)
+    $v0                                      0x0801050e   Number         0  fpinit.o(x$fpl$fpinit)
+    .constdata                               0x08010518   Section       16  system_stm32h7xx.o(.constdata)
+    x$fpl$usenofp                            0x08010518   Section        0  usenofp.o(x$fpl$usenofp)
+    .constdata                               0x08010528   Section      268  hmi_app.o(.constdata)
+    captions                                 0x08010528   Data         152  hmi_app.o(.constdata)
+    end                                      0x080105c0   Data           3  hmi_app.o(.constdata)
+    .constdata                               0x08010634   Section        2  tdc_gp22.o(.constdata)
+    patterns                                 0x08010634   Data           2  tdc_gp22.o(.constdata)
+    .constdata                               0x08010636   Section       24  stm32h7xx_hal_uart.o(.constdata)
+    .constdata                               0x0801064e   Section       40  _printf_hex_int.o(.constdata)
+    uc_hextab                                0x0801064e   Data          20  _printf_hex_int.o(.constdata)
+    lc_hextab                                0x08010662   Data          20  _printf_hex_int.o(.constdata)
+    .constdata                               0x08010676   Section       17  __printf_flags_ss_wp.o(.constdata)
+    maptable                                 0x08010676   Data          17  __printf_flags_ss_wp.o(.constdata)
+    .conststring                             0x08010688   Section      230  main.o(.conststring)
+    .conststring                             0x08010770   Section      819  hmi_app.o(.conststring)
+    .conststring                             0x08010aa4   Section     1805  cable_meter.o(.conststring)
+    .conststring                             0x080111b4   Section     3664  tdc_pulse_port.o(.conststring)
     .data                                    0x24000000   Section        8  system_stm32h7xx.o(.data)
     .data                                    0x24000008   Section       48  hmi_app.o(.data)
     rx_byte                                  0x24000008   Data           1  hmi_app.o(.data)
@@ -3393,91 +3393,91 @@ Image Symbol Table
     cable_cal_finish_two_point               0x08008705   Thumb Code   822  cable_cal.o(i.cable_cal_finish_two_point)
     cable_cal_freq_diff_to_cap_deci_pf       0x08008a69   Thumb Code   204  cable_cal.o(i.cable_cal_freq_diff_to_cap_deci_pf)
     cable_cal_freq_to_cap_deci_pf            0x08008b4d   Thumb Code    30  cable_cal.o(i.cable_cal_freq_to_cap_deci_pf)
-    cable_cal_init                           0x08008b6d   Thumb Code    74  cable_cal.o(i.cable_cal_init)
-    cable_cal_ps_to_length_mm                0x08008bcd   Thumb Code    88  cable_cal.o(i.cable_cal_ps_to_length_mm)
-    cable_cal_set_c0                         0x08008c29   Thumb Code    38  cable_cal.o(i.cable_cal_set_c0)
-    cable_cal_set_empty_freq                 0x08008c4f   Thumb Code    48  cable_cal.o(i.cable_cal_set_empty_freq)
-    cable_cal_set_point1                     0x08008c7f   Thumb Code    86  cable_cal.o(i.cable_cal_set_point1)
-    cable_cal_set_r_zero                     0x08008cd5   Thumb Code    30  cable_cal.o(i.cable_cal_set_r_zero)
-    cable_cal_set_rs                         0x08008cf5   Thumb Code    34  cable_cal.o(i.cable_cal_set_rs)
-    cable_cal_set_speed                      0x08008d1d   Thumb Code    34  cable_cal.o(i.cable_cal_set_speed)
-    cable_cal_set_t0                         0x08008d49   Thumb Code    46  cable_cal.o(i.cable_cal_set_t0)
-    coax_hw_adc_read                         0x08008dd1   Thumb Code   244  coax_hw.o(i.coax_hw_adc_read)
-    coax_hw_freq_measure                     0x08008ed1   Thumb Code   352  coax_hw.o(i.coax_hw_freq_measure)
-    coax_hw_get_status                       0x0800903d   Thumb Code    10  coax_hw.o(i.coax_hw_get_status)
-    coax_hw_init                             0x0800904d   Thumb Code    44  coax_hw.o(i.coax_hw_init)
-    coax_hw_relay_get_path                   0x0800907d   Thumb Code    24  coax_hw.o(i.coax_hw_relay_get_path)
-    coax_hw_relay_get_polarity               0x0800909d   Thumb Code     6  coax_hw.o(i.coax_hw_relay_get_polarity)
-    coax_hw_relay_get_raw                    0x080090a9   Thumb Code    18  coax_hw.o(i.coax_hw_relay_get_raw)
-    coax_hw_relay_set_path                   0x080090c5   Thumb Code    48  coax_hw.o(i.coax_hw_relay_set_path)
-    coax_hw_relay_set_polarity               0x080090f5   Thumb Code    28  coax_hw.o(i.coax_hw_relay_set_polarity)
-    coax_hw_relay_set_raw                    0x08009115   Thumb Code    92  coax_hw.o(i.coax_hw_relay_set_raw)
-    delay_init                               0x0800917d   Thumb Code     6  delay.o(i.delay_init)
-    delay_ms                                 0x08009189   Thumb Code    18  delay.o(i.delay_ms)
-    delay_us                                 0x0800919d   Thumb Code    68  delay.o(i.delay_us)
-    fputc                                    0x080095f5   Thumb Code    22  usart.o(i.fputc)
-    hmi_app_init                             0x0800aaf9   Thumb Code   252  hmi_app.o(i.hmi_app_init)
-    hmi_app_mark_dirty                       0x0800ac51   Thumb Code     8  hmi_app.o(i.hmi_app_mark_dirty)
-    hmi_app_rx_complete                      0x0800ac5d   Thumb Code    90  hmi_app.o(i.hmi_app_rx_complete)
-    hmi_app_task                             0x0800acd9   Thumb Code   382  hmi_app.o(i.hmi_app_task)
-    hmi_app_uart_error                       0x0800aea5   Thumb Code    26  hmi_app.o(i.hmi_app_uart_error)
-    led_init                                 0x0800b291   Thumb Code   128  led.o(i.led_init)
-    main                                     0x0800b319   Thumb Code   134  main.o(i.main)
-    meter_get_cal                            0x0800b40d   Thumb Code     4  cable_meter.o(i.meter_get_cal)
-    meter_get_tdc                            0x0800b415   Thumb Code     4  cable_meter.o(i.meter_get_tdc)
-    meter_init                               0x0800b41d   Thumb Code   138  cable_meter.o(i.meter_init)
-    meter_is_busy                            0x0800b4cd   Thumb Code    32  cable_meter.o(i.meter_is_busy)
-    meter_key                                0x0800b4f1   Thumb Code   120  cable_meter.o(i.meter_key)
-    meter_poll                               0x0800b579   Thumb Code   116  cable_meter.o(i.meter_poll)
-    meter_probe_open_cap_external            0x0800b605   Thumb Code    30  cable_meter.o(i.meter_probe_open_cap_external)
-    meter_run_load_detect                    0x0800b629   Thumb Code  1496  cable_meter.o(i.meter_run_load_detect)
-    meter_set_external_cap                   0x0800bc21   Thumb Code    68  cable_meter.o(i.meter_set_external_cap)
-    meter_set_external_result                0x0800bc69   Thumb Code    80  cable_meter.o(i.meter_set_external_result)
-    meter_set_speed                          0x0800bcbd   Thumb Code    14  cable_meter.o(i.meter_set_speed)
-    meter_set_t0                             0x0800bcd1   Thumb Code    18  cable_meter.o(i.meter_set_t0)
-    sys_cache_enable                         0x0800e0b5   Thumb Code   190  sys.o(i.sys_cache_enable)
-    sys_stm32_clock_init                     0x0800e17d   Thumb Code   336  sys.o(i.sys_stm32_clock_init)
-    tdc_cmd_line_init                        0x0800e2d9   Thumb Code    20  tdc_pulse_test.o(i.tdc_cmd_line_init)
-    tdc_cmd_line_poll_timeout                0x0800e2ed   Thumb Code    62  tdc_pulse_test.o(i.tdc_cmd_line_poll_timeout)
-    tdc_cmd_line_push_byte                   0x0800e32b   Thumb Code   168  tdc_pulse_test.o(i.tdc_cmd_line_push_byte)
-    tdc_gp22_arm                             0x0800e3d3   Thumb Code    14  tdc_gp22.o(i.tdc_gp22_arm)
-    tdc_gp22_build_regs                      0x0800e3e1   Thumb Code   244  tdc_gp22.o(i.tdc_gp22_build_regs)
-    tdc_gp22_config_default                  0x0800e4e5   Thumb Code    30  tdc_gp22.o(i.tdc_gp22_config_default)
-    tdc_gp22_init                            0x0800e509   Thumb Code   268  tdc_gp22.o(i.tdc_gp22_init)
-    tdc_gp22_port_configure                  0x0800e615   Thumb Code   286  tdc_gp22_port.o(i.tdc_gp22_port_configure)
-    tdc_gp22_port_init                       0x0800e733   Thumb Code    50  tdc_gp22_port.o(i.tdc_gp22_port_init)
-    tdc_gp22_q16_to_ps                       0x0800e765   Thumb Code   214  tdc_gp22.o(i.tdc_gp22_q16_to_ps)
-    tdc_gp22_read_reg1_hi                    0x0800e845   Thumb Code    70  tdc_gp22.o(i.tdc_gp22_read_reg1_hi)
-    tdc_gp22_read_res0                       0x0800e88b   Thumb Code    92  tdc_gp22.o(i.tdc_gp22_read_res0)
-    tdc_gp22_read_stat                       0x0800e8e7   Thumb Code    76  tdc_gp22.o(i.tdc_gp22_read_stat)
-    tdc_gp22_self_test                       0x0800e935   Thumb Code   122  tdc_gp22.o(i.tdc_gp22_self_test)
-    tdc_gp22_wait_and_read                   0x0800e9b5   Thumb Code   252  tdc_gp22.o(i.tdc_gp22_wait_and_read)
-    tdc_gp22_write_reg                       0x0800eab1   Thumb Code    92  tdc_gp22.o(i.tdc_gp22_write_reg)
-    tdc_pulse_hw_delay_us                    0x0800eb0d   Thumb Code    14  tdc_pulse_port.o(i.tdc_pulse_hw_delay_us)
-    tdc_pulse_hw_fire_one                    0x0800eb1d   Thumb Code    86  tdc_pulse_port.o(i.tdc_pulse_hw_fire_one)
-    tdc_pulse_hw_init                        0x0800eb7d   Thumb Code    32  tdc_pulse_port.o(i.tdc_pulse_hw_init)
-    tdc_pulse_hw_stop                        0x0800eba5   Thumb Code    38  tdc_pulse_port.o(i.tdc_pulse_hw_stop)
-    tdc_pulse_port_init                      0x0800ebd5   Thumb Code    92  tdc_pulse_port.o(i.tdc_pulse_port_init)
-    tdc_pulse_port_task                      0x0800ec89   Thumb Code   176  tdc_pulse_port.o(i.tdc_pulse_port_task)
-    tdc_pulse_port_uart_rx_byte              0x0800ed85   Thumb Code    34  tdc_pulse_port.o(i.tdc_pulse_port_uart_rx_byte)
-    tdc_sync_apply_setting                   0x0800edb5   Thumb Code   560  tdc_pulse_test.o(i.tdc_sync_apply_setting)
-    tdc_sync_calc_cont_plan                  0x0800effd   Thumb Code   308  tdc_pulse_test.o(i.tdc_sync_calc_cont_plan)
-    tdc_sync_calc_one_shot_plan              0x0800f149   Thumb Code   126  tdc_pulse_test.o(i.tdc_sync_calc_one_shot_plan)
-    tdc_sync_ctrl_init                       0x0800f1d9   Thumb Code    88  tdc_pulse_test.o(i.tdc_sync_ctrl_init)
-    tdc_sync_parse_cmd                       0x0800f23d   Thumb Code  3866  tdc_pulse_test.o(i.tdc_sync_parse_cmd)
-    tdc_sync_ps_to_length_mm                 0x080101b5   Thumb Code    78  tdc_pulse_test.o(i.tdc_sync_ps_to_length_mm)
-    tdc_sync_run_batch                       0x08010209   Thumb Code   528  tdc_pulse_test.o(i.tdc_sync_run_batch)
-    usart_init                               0x08010431   Thumb Code    44  usart.o(i.usart_init)
-    __aeabi_l2d                              0x08010469   Thumb Code     0  dfltll_clz.o(x$fpl$dfltll)
-    _ll_sto_d                                0x08010469   Thumb Code   162  dfltll_clz.o(x$fpl$dfltll)
-    _fp_init                                 0x0801050b   Thumb Code    10  fpinit.o(x$fpl$fpinit)
-    __fplib_config_fpu_vfp                   0x08010513   Thumb Code     0  fpinit.o(x$fpl$fpinit)
-    __fplib_config_pureend_doubles           0x08010513   Thumb Code     0  fpinit.o(x$fpl$fpinit)
-    D1CorePrescTable                         0x08010514   Data          16  system_stm32h7xx.o(.constdata)
-    __I$use$fp                               0x08010514   Number         0  usenofp.o(x$fpl$usenofp)
-    UARTPrescTable                           0x08010632   Data          24  stm32h7xx_hal_uart.o(.constdata)
-    Region$$Table$$Base                      0x08012000   Number         0  anon$$obj.o(Region$$Table)
-    Region$$Table$$Limit                     0x08012020   Number         0  anon$$obj.o(Region$$Table)
+    cable_cal_init                           0x08008b6d   Thumb Code    78  cable_cal.o(i.cable_cal_init)
+    cable_cal_ps_to_length_mm                0x08008bd1   Thumb Code    88  cable_cal.o(i.cable_cal_ps_to_length_mm)
+    cable_cal_set_c0                         0x08008c2d   Thumb Code    38  cable_cal.o(i.cable_cal_set_c0)
+    cable_cal_set_empty_freq                 0x08008c53   Thumb Code    48  cable_cal.o(i.cable_cal_set_empty_freq)
+    cable_cal_set_point1                     0x08008c83   Thumb Code    86  cable_cal.o(i.cable_cal_set_point1)
+    cable_cal_set_r_zero                     0x08008cd9   Thumb Code    30  cable_cal.o(i.cable_cal_set_r_zero)
+    cable_cal_set_rs                         0x08008cf9   Thumb Code    34  cable_cal.o(i.cable_cal_set_rs)
+    cable_cal_set_speed                      0x08008d21   Thumb Code    34  cable_cal.o(i.cable_cal_set_speed)
+    cable_cal_set_t0                         0x08008d4d   Thumb Code    46  cable_cal.o(i.cable_cal_set_t0)
+    coax_hw_adc_read                         0x08008dd5   Thumb Code   244  coax_hw.o(i.coax_hw_adc_read)
+    coax_hw_freq_measure                     0x08008ed5   Thumb Code   352  coax_hw.o(i.coax_hw_freq_measure)
+    coax_hw_get_status                       0x08009041   Thumb Code    10  coax_hw.o(i.coax_hw_get_status)
+    coax_hw_init                             0x08009051   Thumb Code    44  coax_hw.o(i.coax_hw_init)
+    coax_hw_relay_get_path                   0x08009081   Thumb Code    24  coax_hw.o(i.coax_hw_relay_get_path)
+    coax_hw_relay_get_polarity               0x080090a1   Thumb Code     6  coax_hw.o(i.coax_hw_relay_get_polarity)
+    coax_hw_relay_get_raw                    0x080090ad   Thumb Code    18  coax_hw.o(i.coax_hw_relay_get_raw)
+    coax_hw_relay_set_path                   0x080090c9   Thumb Code    48  coax_hw.o(i.coax_hw_relay_set_path)
+    coax_hw_relay_set_polarity               0x080090f9   Thumb Code    28  coax_hw.o(i.coax_hw_relay_set_polarity)
+    coax_hw_relay_set_raw                    0x08009119   Thumb Code    92  coax_hw.o(i.coax_hw_relay_set_raw)
+    delay_init                               0x08009181   Thumb Code     6  delay.o(i.delay_init)
+    delay_ms                                 0x0800918d   Thumb Code    18  delay.o(i.delay_ms)
+    delay_us                                 0x080091a1   Thumb Code    68  delay.o(i.delay_us)
+    fputc                                    0x080095f9   Thumb Code    22  usart.o(i.fputc)
+    hmi_app_init                             0x0800aafd   Thumb Code   252  hmi_app.o(i.hmi_app_init)
+    hmi_app_mark_dirty                       0x0800ac55   Thumb Code     8  hmi_app.o(i.hmi_app_mark_dirty)
+    hmi_app_rx_complete                      0x0800ac61   Thumb Code    90  hmi_app.o(i.hmi_app_rx_complete)
+    hmi_app_task                             0x0800acdd   Thumb Code   382  hmi_app.o(i.hmi_app_task)
+    hmi_app_uart_error                       0x0800aea9   Thumb Code    26  hmi_app.o(i.hmi_app_uart_error)
+    led_init                                 0x0800b295   Thumb Code   128  led.o(i.led_init)
+    main                                     0x0800b31d   Thumb Code   134  main.o(i.main)
+    meter_get_cal                            0x0800b411   Thumb Code     4  cable_meter.o(i.meter_get_cal)
+    meter_get_tdc                            0x0800b419   Thumb Code     4  cable_meter.o(i.meter_get_tdc)
+    meter_init                               0x0800b421   Thumb Code   138  cable_meter.o(i.meter_init)
+    meter_is_busy                            0x0800b4d1   Thumb Code    32  cable_meter.o(i.meter_is_busy)
+    meter_key                                0x0800b4f5   Thumb Code   120  cable_meter.o(i.meter_key)
+    meter_poll                               0x0800b57d   Thumb Code   116  cable_meter.o(i.meter_poll)
+    meter_probe_open_cap_external            0x0800b609   Thumb Code    30  cable_meter.o(i.meter_probe_open_cap_external)
+    meter_run_load_detect                    0x0800b62d   Thumb Code  1496  cable_meter.o(i.meter_run_load_detect)
+    meter_set_external_cap                   0x0800bc25   Thumb Code    68  cable_meter.o(i.meter_set_external_cap)
+    meter_set_external_result                0x0800bc6d   Thumb Code    80  cable_meter.o(i.meter_set_external_result)
+    meter_set_speed                          0x0800bcc1   Thumb Code    14  cable_meter.o(i.meter_set_speed)
+    meter_set_t0                             0x0800bcd5   Thumb Code    18  cable_meter.o(i.meter_set_t0)
+    sys_cache_enable                         0x0800e0b9   Thumb Code   190  sys.o(i.sys_cache_enable)
+    sys_stm32_clock_init                     0x0800e181   Thumb Code   336  sys.o(i.sys_stm32_clock_init)
+    tdc_cmd_line_init                        0x0800e2dd   Thumb Code    20  tdc_pulse_test.o(i.tdc_cmd_line_init)
+    tdc_cmd_line_poll_timeout                0x0800e2f1   Thumb Code    62  tdc_pulse_test.o(i.tdc_cmd_line_poll_timeout)
+    tdc_cmd_line_push_byte                   0x0800e32f   Thumb Code   168  tdc_pulse_test.o(i.tdc_cmd_line_push_byte)
+    tdc_gp22_arm                             0x0800e3d7   Thumb Code    14  tdc_gp22.o(i.tdc_gp22_arm)
+    tdc_gp22_build_regs                      0x0800e3e5   Thumb Code   244  tdc_gp22.o(i.tdc_gp22_build_regs)
+    tdc_gp22_config_default                  0x0800e4e9   Thumb Code    30  tdc_gp22.o(i.tdc_gp22_config_default)
+    tdc_gp22_init                            0x0800e50d   Thumb Code   268  tdc_gp22.o(i.tdc_gp22_init)
+    tdc_gp22_port_configure                  0x0800e619   Thumb Code   286  tdc_gp22_port.o(i.tdc_gp22_port_configure)
+    tdc_gp22_port_init                       0x0800e737   Thumb Code    50  tdc_gp22_port.o(i.tdc_gp22_port_init)
+    tdc_gp22_q16_to_ps                       0x0800e769   Thumb Code   214  tdc_gp22.o(i.tdc_gp22_q16_to_ps)
+    tdc_gp22_read_reg1_hi                    0x0800e849   Thumb Code    70  tdc_gp22.o(i.tdc_gp22_read_reg1_hi)
+    tdc_gp22_read_res0                       0x0800e88f   Thumb Code    92  tdc_gp22.o(i.tdc_gp22_read_res0)
+    tdc_gp22_read_stat                       0x0800e8eb   Thumb Code    76  tdc_gp22.o(i.tdc_gp22_read_stat)
+    tdc_gp22_self_test                       0x0800e939   Thumb Code   122  tdc_gp22.o(i.tdc_gp22_self_test)
+    tdc_gp22_wait_and_read                   0x0800e9b9   Thumb Code   252  tdc_gp22.o(i.tdc_gp22_wait_and_read)
+    tdc_gp22_write_reg                       0x0800eab5   Thumb Code    92  tdc_gp22.o(i.tdc_gp22_write_reg)
+    tdc_pulse_hw_delay_us                    0x0800eb11   Thumb Code    14  tdc_pulse_port.o(i.tdc_pulse_hw_delay_us)
+    tdc_pulse_hw_fire_one                    0x0800eb21   Thumb Code    86  tdc_pulse_port.o(i.tdc_pulse_hw_fire_one)
+    tdc_pulse_hw_init                        0x0800eb81   Thumb Code    32  tdc_pulse_port.o(i.tdc_pulse_hw_init)
+    tdc_pulse_hw_stop                        0x0800eba9   Thumb Code    38  tdc_pulse_port.o(i.tdc_pulse_hw_stop)
+    tdc_pulse_port_init                      0x0800ebd9   Thumb Code    92  tdc_pulse_port.o(i.tdc_pulse_port_init)
+    tdc_pulse_port_task                      0x0800ec8d   Thumb Code   176  tdc_pulse_port.o(i.tdc_pulse_port_task)
+    tdc_pulse_port_uart_rx_byte              0x0800ed89   Thumb Code    34  tdc_pulse_port.o(i.tdc_pulse_port_uart_rx_byte)
+    tdc_sync_apply_setting                   0x0800edb9   Thumb Code   560  tdc_pulse_test.o(i.tdc_sync_apply_setting)
+    tdc_sync_calc_cont_plan                  0x0800f001   Thumb Code   308  tdc_pulse_test.o(i.tdc_sync_calc_cont_plan)
+    tdc_sync_calc_one_shot_plan              0x0800f14d   Thumb Code   126  tdc_pulse_test.o(i.tdc_sync_calc_one_shot_plan)
+    tdc_sync_ctrl_init                       0x0800f1dd   Thumb Code    88  tdc_pulse_test.o(i.tdc_sync_ctrl_init)
+    tdc_sync_parse_cmd                       0x0800f241   Thumb Code  3866  tdc_pulse_test.o(i.tdc_sync_parse_cmd)
+    tdc_sync_ps_to_length_mm                 0x080101b9   Thumb Code    78  tdc_pulse_test.o(i.tdc_sync_ps_to_length_mm)
+    tdc_sync_run_batch                       0x0801020d   Thumb Code   528  tdc_pulse_test.o(i.tdc_sync_run_batch)
+    usart_init                               0x08010435   Thumb Code    44  usart.o(i.usart_init)
+    __aeabi_l2d                              0x0801046d   Thumb Code     0  dfltll_clz.o(x$fpl$dfltll)
+    _ll_sto_d                                0x0801046d   Thumb Code   162  dfltll_clz.o(x$fpl$dfltll)
+    _fp_init                                 0x0801050f   Thumb Code    10  fpinit.o(x$fpl$fpinit)
+    __fplib_config_fpu_vfp                   0x08010517   Thumb Code     0  fpinit.o(x$fpl$fpinit)
+    __fplib_config_pureend_doubles           0x08010517   Thumb Code     0  fpinit.o(x$fpl$fpinit)
+    D1CorePrescTable                         0x08010518   Data          16  system_stm32h7xx.o(.constdata)
+    __I$use$fp                               0x08010518   Number         0  usenofp.o(x$fpl$usenofp)
+    UARTPrescTable                           0x08010636   Data          24  stm32h7xx_hal_uart.o(.constdata)
+    Region$$Table$$Base                      0x08012004   Number         0  anon$$obj.o(Region$$Table)
+    Region$$Table$$Limit                     0x08012024   Number         0  anon$$obj.o(Region$$Table)
     SystemCoreClock                          0x24000000   Data           4  system_stm32h7xx.o(.data)
     SystemD2Clock                            0x24000004   Data           4  system_stm32h7xx.o(.data)
     __stdout                                 0x24000084   Data           4  usart.o(.data)
@@ -3500,438 +3500,438 @@ Memory Map of the image
 
   Image Entry point : 0x08000299
 
-  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x000120b8, Max: 0x00200000, ABSOLUTE)
+  Load Region LR_IROM1 (Base: 0x08000000, Size: 0x000120bc, Max: 0x00200000, ABSOLUTE)
 
-    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00012020, Max: 0x00200000, ABSOLUTE)
+    Execution Region ER_IROM1 (Exec base: 0x08000000, Load base: 0x08000000, Size: 0x00012024, Max: 0x00200000, ABSOLUTE)
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
     0x08000000   0x08000000   0x00000298   Data   RO            3    RESET               startup_stm32h743xx.o
-    0x08000298   0x08000298   0x00000008   Code   RO         6588  * !!!main             c_w.l(__main.o)
-    0x080002a0   0x080002a0   0x00000034   Code   RO         6770    !!!scatter          c_w.l(__scatter.o)
-    0x080002d4   0x080002d4   0x0000001a   Code   RO         6772    !!handler_copy      c_w.l(__scatter_copy.o)
+    0x08000298   0x08000298   0x00000008   Code   RO         6267  * !!!main             c_w.l(__main.o)
+    0x080002a0   0x080002a0   0x00000034   Code   RO         6449    !!!scatter          c_w.l(__scatter.o)
+    0x080002d4   0x080002d4   0x0000001a   Code   RO         6451    !!handler_copy      c_w.l(__scatter_copy.o)
     0x080002ee   0x080002ee   0x00000002   PAD
-    0x080002f0   0x080002f0   0x0000001c   Code   RO         6774    !!handler_zi        c_w.l(__scatter_zi.o)
-    0x0800030c   0x0800030c   0x00000000   Code   RO         6579    .ARM.Collect$$_printf_percent$$00000000  c_w.l(_printf_percent.o)
-    0x0800030c   0x0800030c   0x00000006   Code   RO         6577    .ARM.Collect$$_printf_percent$$00000009  c_w.l(_printf_d.o)
-    0x08000312   0x08000312   0x00000006   Code   RO         6578    .ARM.Collect$$_printf_percent$$0000000A  c_w.l(_printf_u.o)
-    0x08000318   0x08000318   0x00000006   Code   RO         6576    .ARM.Collect$$_printf_percent$$0000000C  c_w.l(_printf_x.o)
-    0x0800031e   0x0800031e   0x00000006   Code   RO         6575    .ARM.Collect$$_printf_percent$$00000014  c_w.l(_printf_s.o)
-    0x08000324   0x08000324   0x00000004   Code   RO         6611    .ARM.Collect$$_printf_percent$$00000017  c_w.l(_printf_percent_end.o)
-    0x08000328   0x08000328   0x00000002   Code   RO         6649    .ARM.Collect$$libinit$$00000000  c_w.l(libinit.o)
-    0x0800032a   0x0800032a   0x00000004   Code   RO         6661    .ARM.Collect$$libinit$$00000001  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6664    .ARM.Collect$$libinit$$00000004  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6667    .ARM.Collect$$libinit$$0000000A  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6669    .ARM.Collect$$libinit$$0000000C  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6671    .ARM.Collect$$libinit$$0000000E  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6674    .ARM.Collect$$libinit$$00000011  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6676    .ARM.Collect$$libinit$$00000013  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6678    .ARM.Collect$$libinit$$00000015  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6680    .ARM.Collect$$libinit$$00000017  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6682    .ARM.Collect$$libinit$$00000019  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6684    .ARM.Collect$$libinit$$0000001B  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6686    .ARM.Collect$$libinit$$0000001D  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6688    .ARM.Collect$$libinit$$0000001F  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6690    .ARM.Collect$$libinit$$00000021  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6692    .ARM.Collect$$libinit$$00000023  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6694    .ARM.Collect$$libinit$$00000025  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6698    .ARM.Collect$$libinit$$0000002C  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6700    .ARM.Collect$$libinit$$0000002E  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6702    .ARM.Collect$$libinit$$00000030  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000000   Code   RO         6704    .ARM.Collect$$libinit$$00000032  c_w.l(libinit2.o)
-    0x0800032e   0x0800032e   0x00000002   Code   RO         6705    .ARM.Collect$$libinit$$00000033  c_w.l(libinit2.o)
-    0x08000330   0x08000330   0x00000002   Code   RO         6729    .ARM.Collect$$libshutdown$$00000000  c_w.l(libshutdown.o)
-    0x08000332   0x08000332   0x00000000   Code   RO         6753    .ARM.Collect$$libshutdown$$00000002  c_w.l(libshutdown2.o)
-    0x08000332   0x08000332   0x00000000   Code   RO         6755    .ARM.Collect$$libshutdown$$00000004  c_w.l(libshutdown2.o)
-    0x08000332   0x08000332   0x00000000   Code   RO         6758    .ARM.Collect$$libshutdown$$00000007  c_w.l(libshutdown2.o)
-    0x08000332   0x08000332   0x00000000   Code   RO         6761    .ARM.Collect$$libshutdown$$0000000A  c_w.l(libshutdown2.o)
-    0x08000332   0x08000332   0x00000000   Code   RO         6763    .ARM.Collect$$libshutdown$$0000000C  c_w.l(libshutdown2.o)
-    0x08000332   0x08000332   0x00000000   Code   RO         6766    .ARM.Collect$$libshutdown$$0000000F  c_w.l(libshutdown2.o)
-    0x08000332   0x08000332   0x00000002   Code   RO         6767    .ARM.Collect$$libshutdown$$00000010  c_w.l(libshutdown2.o)
-    0x08000334   0x08000334   0x00000000   Code   RO         6596    .ARM.Collect$$rtentry$$00000000  c_w.l(__rtentry.o)
-    0x08000334   0x08000334   0x00000000   Code   RO         6614    .ARM.Collect$$rtentry$$00000002  c_w.l(__rtentry2.o)
-    0x08000334   0x08000334   0x00000006   Code   RO         6626    .ARM.Collect$$rtentry$$00000004  c_w.l(__rtentry4.o)
-    0x0800033a   0x0800033a   0x00000000   Code   RO         6616    .ARM.Collect$$rtentry$$00000009  c_w.l(__rtentry2.o)
-    0x0800033a   0x0800033a   0x00000004   Code   RO         6617    .ARM.Collect$$rtentry$$0000000A  c_w.l(__rtentry2.o)
-    0x0800033e   0x0800033e   0x00000000   Code   RO         6619    .ARM.Collect$$rtentry$$0000000C  c_w.l(__rtentry2.o)
-    0x0800033e   0x0800033e   0x00000008   Code   RO         6620    .ARM.Collect$$rtentry$$0000000D  c_w.l(__rtentry2.o)
-    0x08000346   0x08000346   0x00000002   Code   RO         6653    .ARM.Collect$$rtexit$$00000000  c_w.l(rtexit.o)
-    0x08000348   0x08000348   0x00000000   Code   RO         6707    .ARM.Collect$$rtexit$$00000002  c_w.l(rtexit2.o)
-    0x08000348   0x08000348   0x00000004   Code   RO         6708    .ARM.Collect$$rtexit$$00000003  c_w.l(rtexit2.o)
-    0x0800034c   0x0800034c   0x00000006   Code   RO         6709    .ARM.Collect$$rtexit$$00000004  c_w.l(rtexit2.o)
+    0x080002f0   0x080002f0   0x0000001c   Code   RO         6453    !!handler_zi        c_w.l(__scatter_zi.o)
+    0x0800030c   0x0800030c   0x00000000   Code   RO         6258    .ARM.Collect$$_printf_percent$$00000000  c_w.l(_printf_percent.o)
+    0x0800030c   0x0800030c   0x00000006   Code   RO         6256    .ARM.Collect$$_printf_percent$$00000009  c_w.l(_printf_d.o)
+    0x08000312   0x08000312   0x00000006   Code   RO         6257    .ARM.Collect$$_printf_percent$$0000000A  c_w.l(_printf_u.o)
+    0x08000318   0x08000318   0x00000006   Code   RO         6255    .ARM.Collect$$_printf_percent$$0000000C  c_w.l(_printf_x.o)
+    0x0800031e   0x0800031e   0x00000006   Code   RO         6254    .ARM.Collect$$_printf_percent$$00000014  c_w.l(_printf_s.o)
+    0x08000324   0x08000324   0x00000004   Code   RO         6290    .ARM.Collect$$_printf_percent$$00000017  c_w.l(_printf_percent_end.o)
+    0x08000328   0x08000328   0x00000002   Code   RO         6328    .ARM.Collect$$libinit$$00000000  c_w.l(libinit.o)
+    0x0800032a   0x0800032a   0x00000004   Code   RO         6340    .ARM.Collect$$libinit$$00000001  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6343    .ARM.Collect$$libinit$$00000004  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6346    .ARM.Collect$$libinit$$0000000A  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6348    .ARM.Collect$$libinit$$0000000C  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6350    .ARM.Collect$$libinit$$0000000E  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6353    .ARM.Collect$$libinit$$00000011  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6355    .ARM.Collect$$libinit$$00000013  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6357    .ARM.Collect$$libinit$$00000015  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6359    .ARM.Collect$$libinit$$00000017  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6361    .ARM.Collect$$libinit$$00000019  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6363    .ARM.Collect$$libinit$$0000001B  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6365    .ARM.Collect$$libinit$$0000001D  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6367    .ARM.Collect$$libinit$$0000001F  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6369    .ARM.Collect$$libinit$$00000021  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6371    .ARM.Collect$$libinit$$00000023  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6373    .ARM.Collect$$libinit$$00000025  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6377    .ARM.Collect$$libinit$$0000002C  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6379    .ARM.Collect$$libinit$$0000002E  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6381    .ARM.Collect$$libinit$$00000030  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000000   Code   RO         6383    .ARM.Collect$$libinit$$00000032  c_w.l(libinit2.o)
+    0x0800032e   0x0800032e   0x00000002   Code   RO         6384    .ARM.Collect$$libinit$$00000033  c_w.l(libinit2.o)
+    0x08000330   0x08000330   0x00000002   Code   RO         6408    .ARM.Collect$$libshutdown$$00000000  c_w.l(libshutdown.o)
+    0x08000332   0x08000332   0x00000000   Code   RO         6432    .ARM.Collect$$libshutdown$$00000002  c_w.l(libshutdown2.o)
+    0x08000332   0x08000332   0x00000000   Code   RO         6434    .ARM.Collect$$libshutdown$$00000004  c_w.l(libshutdown2.o)
+    0x08000332   0x08000332   0x00000000   Code   RO         6437    .ARM.Collect$$libshutdown$$00000007  c_w.l(libshutdown2.o)
+    0x08000332   0x08000332   0x00000000   Code   RO         6440    .ARM.Collect$$libshutdown$$0000000A  c_w.l(libshutdown2.o)
+    0x08000332   0x08000332   0x00000000   Code   RO         6442    .ARM.Collect$$libshutdown$$0000000C  c_w.l(libshutdown2.o)
+    0x08000332   0x08000332   0x00000000   Code   RO         6445    .ARM.Collect$$libshutdown$$0000000F  c_w.l(libshutdown2.o)
+    0x08000332   0x08000332   0x00000002   Code   RO         6446    .ARM.Collect$$libshutdown$$00000010  c_w.l(libshutdown2.o)
+    0x08000334   0x08000334   0x00000000   Code   RO         6275    .ARM.Collect$$rtentry$$00000000  c_w.l(__rtentry.o)
+    0x08000334   0x08000334   0x00000000   Code   RO         6293    .ARM.Collect$$rtentry$$00000002  c_w.l(__rtentry2.o)
+    0x08000334   0x08000334   0x00000006   Code   RO         6305    .ARM.Collect$$rtentry$$00000004  c_w.l(__rtentry4.o)
+    0x0800033a   0x0800033a   0x00000000   Code   RO         6295    .ARM.Collect$$rtentry$$00000009  c_w.l(__rtentry2.o)
+    0x0800033a   0x0800033a   0x00000004   Code   RO         6296    .ARM.Collect$$rtentry$$0000000A  c_w.l(__rtentry2.o)
+    0x0800033e   0x0800033e   0x00000000   Code   RO         6298    .ARM.Collect$$rtentry$$0000000C  c_w.l(__rtentry2.o)
+    0x0800033e   0x0800033e   0x00000008   Code   RO         6299    .ARM.Collect$$rtentry$$0000000D  c_w.l(__rtentry2.o)
+    0x08000346   0x08000346   0x00000002   Code   RO         6332    .ARM.Collect$$rtexit$$00000000  c_w.l(rtexit.o)
+    0x08000348   0x08000348   0x00000000   Code   RO         6386    .ARM.Collect$$rtexit$$00000002  c_w.l(rtexit2.o)
+    0x08000348   0x08000348   0x00000004   Code   RO         6387    .ARM.Collect$$rtexit$$00000003  c_w.l(rtexit2.o)
+    0x0800034c   0x0800034c   0x00000006   Code   RO         6388    .ARM.Collect$$rtexit$$00000004  c_w.l(rtexit2.o)
     0x08000352   0x08000352   0x00000002   PAD
     0x08000354   0x08000354   0x00000048   Code   RO            4    .text               startup_stm32h743xx.o
-    0x0800039c   0x0800039c   0x00000002   Code   RO         6510    .text               c_w.l(use_no_semi_2.o)
-    0x0800039e   0x0800039e   0x000000ee   Code   RO         6512    .text               c_w.l(lludivv7m.o)
-    0x0800048c   0x0800048c   0x00000026   Code   RO         6514    .text               c_w.l(llshl.o)
-    0x080004b2   0x080004b2   0x00000048   Code   RO         6516    .text               c_w.l(llsdiv.o)
+    0x0800039c   0x0800039c   0x00000002   Code   RO         6189    .text               c_w.l(use_no_semi_2.o)
+    0x0800039e   0x0800039e   0x000000ee   Code   RO         6191    .text               c_w.l(lludivv7m.o)
+    0x0800048c   0x0800048c   0x00000026   Code   RO         6193    .text               c_w.l(llshl.o)
+    0x080004b2   0x080004b2   0x00000048   Code   RO         6195    .text               c_w.l(llsdiv.o)
     0x080004fa   0x080004fa   0x00000002   PAD
-    0x080004fc   0x080004fc   0x00000018   Code   RO         6522    .text               c_w.l(noretval__2printf.o)
-    0x08000514   0x08000514   0x00000028   Code   RO         6524    .text               c_w.l(noretval__2sprintf.o)
-    0x0800053c   0x0800053c   0x0000004e   Code   RO         6528    .text               c_w.l(_printf_pad.o)
-    0x0800058a   0x0800058a   0x00000052   Code   RO         6530    .text               c_w.l(_printf_str.o)
-    0x080005dc   0x080005dc   0x00000078   Code   RO         6532    .text               c_w.l(_printf_dec.o)
-    0x08000654   0x08000654   0x00000058   Code   RO         6537    .text               c_w.l(_printf_hex_int.o)
-    0x080006ac   0x080006ac   0x00000188   Code   RO         6572    .text               c_w.l(__printf_flags_ss_wp.o)
-    0x08000834   0x08000834   0x0000008a   Code   RO         6580    .text               c_w.l(rt_memcpy_v6.o)
-    0x080008be   0x080008be   0x00000064   Code   RO         6582    .text               c_w.l(rt_memcpy_w.o)
-    0x08000922   0x08000922   0x0000004e   Code   RO         6584    .text               c_w.l(rt_memclr_w.o)
-    0x08000970   0x08000970   0x00000006   Code   RO         6586    .text               c_w.l(heapauxi.o)
-    0x08000976   0x08000976   0x00000002   Code   RO         6594    .text               c_w.l(use_no_semi.o)
-    0x08000978   0x08000978   0x000000b2   Code   RO         6601    .text               c_w.l(_printf_intcommon.o)
+    0x080004fc   0x080004fc   0x00000018   Code   RO         6201    .text               c_w.l(noretval__2printf.o)
+    0x08000514   0x08000514   0x00000028   Code   RO         6203    .text               c_w.l(noretval__2sprintf.o)
+    0x0800053c   0x0800053c   0x0000004e   Code   RO         6207    .text               c_w.l(_printf_pad.o)
+    0x0800058a   0x0800058a   0x00000052   Code   RO         6209    .text               c_w.l(_printf_str.o)
+    0x080005dc   0x080005dc   0x00000078   Code   RO         6211    .text               c_w.l(_printf_dec.o)
+    0x08000654   0x08000654   0x00000058   Code   RO         6216    .text               c_w.l(_printf_hex_int.o)
+    0x080006ac   0x080006ac   0x00000188   Code   RO         6251    .text               c_w.l(__printf_flags_ss_wp.o)
+    0x08000834   0x08000834   0x0000008a   Code   RO         6259    .text               c_w.l(rt_memcpy_v6.o)
+    0x080008be   0x080008be   0x00000064   Code   RO         6261    .text               c_w.l(rt_memcpy_w.o)
+    0x08000922   0x08000922   0x0000004e   Code   RO         6263    .text               c_w.l(rt_memclr_w.o)
+    0x08000970   0x08000970   0x00000006   Code   RO         6265    .text               c_w.l(heapauxi.o)
+    0x08000976   0x08000976   0x00000002   Code   RO         6273    .text               c_w.l(use_no_semi.o)
+    0x08000978   0x08000978   0x000000b2   Code   RO         6280    .text               c_w.l(_printf_intcommon.o)
     0x08000a2a   0x08000a2a   0x00000002   PAD
-    0x08000a2c   0x08000a2c   0x00000030   Code   RO         6603    .text               c_w.l(_printf_char_common.o)
-    0x08000a5c   0x08000a5c   0x0000000a   Code   RO         6605    .text               c_w.l(_sputc.o)
-    0x08000a66   0x08000a66   0x0000002c   Code   RO         6607    .text               c_w.l(_printf_char.o)
+    0x08000a2c   0x08000a2c   0x00000030   Code   RO         6282    .text               c_w.l(_printf_char_common.o)
+    0x08000a5c   0x08000a5c   0x0000000a   Code   RO         6284    .text               c_w.l(_sputc.o)
+    0x08000a66   0x08000a66   0x0000002c   Code   RO         6286    .text               c_w.l(_printf_char.o)
     0x08000a92   0x08000a92   0x00000002   PAD
-    0x08000a94   0x08000a94   0x00000024   Code   RO         6609    .text               c_w.l(_printf_char_file.o)
-    0x08000ab8   0x08000ab8   0x00000008   Code   RO         6632    .text               c_w.l(ferror.o)
-    0x08000ac0   0x08000ac0   0x0000004a   Code   RO         6636    .text               c_w.l(sys_stackheap_outer.o)
-    0x08000b0a   0x08000b0a   0x00000012   Code   RO         6638    .text               c_w.l(exit.o)
-    0x08000b1c   0x08000b1c   0x00000008   Code   RO         6650    .text               c_w.l(libspace.o)
-    0x08000b24   0x08000b24   0x00000164   Code   RO         2624    i.ADC_ConfigureBoostMode  stm32h7xx_hal_adc.o
-    0x08000c88   0x08000c88   0x0000011c   Code   RO         2625    i.ADC_ConversionStop  stm32h7xx_hal_adc.o
-    0x08000da4   0x08000da4   0x00000094   Code   RO         2629    i.ADC_Disable       stm32h7xx_hal_adc.o
-    0x08000e38   0x08000e38   0x000000cc   Code   RO         2630    i.ADC_Enable        stm32h7xx_hal_adc.o
+    0x08000a94   0x08000a94   0x00000024   Code   RO         6288    .text               c_w.l(_printf_char_file.o)
+    0x08000ab8   0x08000ab8   0x00000008   Code   RO         6311    .text               c_w.l(ferror.o)
+    0x08000ac0   0x08000ac0   0x0000004a   Code   RO         6315    .text               c_w.l(sys_stackheap_outer.o)
+    0x08000b0a   0x08000b0a   0x00000012   Code   RO         6317    .text               c_w.l(exit.o)
+    0x08000b1c   0x08000b1c   0x00000008   Code   RO         6329    .text               c_w.l(libspace.o)
+    0x08000b24   0x08000b24   0x00000164   Code   RO         2306    i.ADC_ConfigureBoostMode  stm32h7xx_hal_adc.o
+    0x08000c88   0x08000c88   0x0000011c   Code   RO         2307    i.ADC_ConversionStop  stm32h7xx_hal_adc.o
+    0x08000da4   0x08000da4   0x00000094   Code   RO         2311    i.ADC_Disable       stm32h7xx_hal_adc.o
+    0x08000e38   0x08000e38   0x000000cc   Code   RO         2312    i.ADC_Enable        stm32h7xx_hal_adc.o
     0x08000f04   0x08000f04   0x00000004   Code   RO          378    i.BusFault_Handler  stm32h7xx_it.o
     0x08000f08   0x08000f08   0x00000002   Code   RO          379    i.DebugMon_Handler  stm32h7xx_it.o
     0x08000f0a   0x08000f0a   0x00000002   PAD
-    0x08000f0c   0x08000f0c   0x00000028   Code   RO          743    i.ExitRun0Mode      system_stm32h7xx.o
-    0x08000f34   0x08000f34   0x000000b8   Code   RO         2881    i.HAL_ADCEx_Calibration_Start  stm32h7xx_hal_adc_ex.o
-    0x08000fec   0x08000fec   0x000005b4   Code   RO         2632    i.HAL_ADC_ConfigChannel  stm32h7xx_hal_adc.o
-    0x080015a0   0x080015a0   0x00000008   Code   RO         2639    i.HAL_ADC_GetValue  stm32h7xx_hal_adc.o
-    0x080015a8   0x080015a8   0x0000028c   Code   RO         2641    i.HAL_ADC_Init      stm32h7xx_hal_adc.o
-    0x08001834   0x08001834   0x00000002   Code   RO         2644    i.HAL_ADC_MspInit   stm32h7xx_hal_adc.o
+    0x08000f0c   0x08000f0c   0x00000028   Code   RO          453    i.ExitRun0Mode      system_stm32h7xx.o
+    0x08000f34   0x08000f34   0x000000b8   Code   RO         2563    i.HAL_ADCEx_Calibration_Start  stm32h7xx_hal_adc_ex.o
+    0x08000fec   0x08000fec   0x000005b4   Code   RO         2314    i.HAL_ADC_ConfigChannel  stm32h7xx_hal_adc.o
+    0x080015a0   0x080015a0   0x00000008   Code   RO         2321    i.HAL_ADC_GetValue  stm32h7xx_hal_adc.o
+    0x080015a8   0x080015a8   0x0000028c   Code   RO         2323    i.HAL_ADC_Init      stm32h7xx_hal_adc.o
+    0x08001834   0x08001834   0x00000002   Code   RO         2326    i.HAL_ADC_MspInit   stm32h7xx_hal_adc.o
     0x08001836   0x08001836   0x00000002   PAD
-    0x08001838   0x08001838   0x00000164   Code   RO         2645    i.HAL_ADC_PollForConversion  stm32h7xx_hal_adc.o
-    0x0800199c   0x0800199c   0x00000134   Code   RO         2647    i.HAL_ADC_Start     stm32h7xx_hal_adc.o
-    0x08001ad0   0x08001ad0   0x0000004a   Code   RO         2650    i.HAL_ADC_Stop      stm32h7xx_hal_adc.o
+    0x08001838   0x08001838   0x00000164   Code   RO         2327    i.HAL_ADC_PollForConversion  stm32h7xx_hal_adc.o
+    0x0800199c   0x0800199c   0x00000134   Code   RO         2329    i.HAL_ADC_Start     stm32h7xx_hal_adc.o
+    0x08001ad0   0x08001ad0   0x0000004a   Code   RO         2332    i.HAL_ADC_Stop      stm32h7xx_hal_adc.o
     0x08001b1a   0x08001b1a   0x00000002   PAD
-    0x08001b1c   0x08001b1c   0x000004dc   Code   RO         3303    i.HAL_DMA_Abort     stm32h7xx_hal_dma.o
-    0x08001ff8   0x08001ff8   0x00000398   Code   RO         3304    i.HAL_DMA_Abort_IT  stm32h7xx_hal_dma.o
-    0x08002390   0x08002390   0x00000006   Code   RO         3306    i.HAL_DMA_GetError  stm32h7xx_hal_dma.o
-    0x08002396   0x08002396   0x0000000c   Code   RO         2110    i.HAL_Delay         delay.o
+    0x08001b1c   0x08001b1c   0x000004dc   Code   RO         2985    i.HAL_DMA_Abort     stm32h7xx_hal_dma.o
+    0x08001ff8   0x08001ff8   0x00000398   Code   RO         2986    i.HAL_DMA_Abort_IT  stm32h7xx_hal_dma.o
+    0x08002390   0x08002390   0x00000006   Code   RO         2988    i.HAL_DMA_GetError  stm32h7xx_hal_dma.o
+    0x08002396   0x08002396   0x0000000c   Code   RO         1795    i.HAL_Delay         delay.o
     0x080023a2   0x080023a2   0x00000002   PAD
-    0x080023a4   0x080023a4   0x00000014   Code   RO         2326    i.HAL_EnableCompensationCell  stm32h7xx_hal.o
-    0x080023b8   0x080023b8   0x000001fc   Code   RO         3488    i.HAL_GPIO_Init     stm32h7xx_hal_gpio.o
-    0x080025b4   0x080025b4   0x00000010   Code   RO         3490    i.HAL_GPIO_ReadPin  stm32h7xx_hal_gpio.o
-    0x080025c4   0x080025c4   0x0000000c   Code   RO         3492    i.HAL_GPIO_WritePin  stm32h7xx_hal_gpio.o
-    0x080025d0   0x080025d0   0x0000000c   Code   RO         2330    i.HAL_GetREVID      stm32h7xx_hal.o
-    0x080025dc   0x080025dc   0x0000000c   Code   RO         2331    i.HAL_GetTick       stm32h7xx_hal.o
-    0x080025e8   0x080025e8   0x00000018   Code   RO         2337    i.HAL_IncTick       stm32h7xx_hal.o
-    0x08002600   0x08002600   0x00000060   Code   RO         2338    i.HAL_Init          stm32h7xx_hal.o
-    0x08002660   0x08002660   0x00000058   Code   RO         2339    i.HAL_InitTick      stm32h7xx_hal.o
-    0x080026b8   0x080026b8   0x00000002   Code   RO         2341    i.HAL_MspInit       stm32h7xx_hal.o
+    0x080023a4   0x080023a4   0x00000014   Code   RO         2008    i.HAL_EnableCompensationCell  stm32h7xx_hal.o
+    0x080023b8   0x080023b8   0x000001fc   Code   RO         3170    i.HAL_GPIO_Init     stm32h7xx_hal_gpio.o
+    0x080025b4   0x080025b4   0x00000010   Code   RO         3172    i.HAL_GPIO_ReadPin  stm32h7xx_hal_gpio.o
+    0x080025c4   0x080025c4   0x0000000c   Code   RO         3174    i.HAL_GPIO_WritePin  stm32h7xx_hal_gpio.o
+    0x080025d0   0x080025d0   0x0000000c   Code   RO         2012    i.HAL_GetREVID      stm32h7xx_hal.o
+    0x080025dc   0x080025dc   0x0000000c   Code   RO         2013    i.HAL_GetTick       stm32h7xx_hal.o
+    0x080025e8   0x080025e8   0x00000018   Code   RO         2019    i.HAL_IncTick       stm32h7xx_hal.o
+    0x08002600   0x08002600   0x00000060   Code   RO         2020    i.HAL_Init          stm32h7xx_hal.o
+    0x08002660   0x08002660   0x00000058   Code   RO         2021    i.HAL_InitTick      stm32h7xx_hal.o
+    0x080026b8   0x080026b8   0x00000002   Code   RO         2023    i.HAL_MspInit       stm32h7xx_hal.o
     0x080026ba   0x080026ba   0x00000002   PAD
-    0x080026bc   0x080026bc   0x0000002c   Code   RO         3147    i.HAL_NVIC_DisableIRQ  stm32h7xx_hal_cortex.o
-    0x080026e8   0x080026e8   0x00000028   Code   RO         3148    i.HAL_NVIC_EnableIRQ  stm32h7xx_hal_cortex.o
-    0x08002710   0x08002710   0x0000007a   Code   RO         3154    i.HAL_NVIC_SetPriority  stm32h7xx_hal_cortex.o
+    0x080026bc   0x080026bc   0x0000002c   Code   RO         2829    i.HAL_NVIC_DisableIRQ  stm32h7xx_hal_cortex.o
+    0x080026e8   0x080026e8   0x00000028   Code   RO         2830    i.HAL_NVIC_EnableIRQ  stm32h7xx_hal_cortex.o
+    0x08002710   0x08002710   0x0000007a   Code   RO         2836    i.HAL_NVIC_SetPriority  stm32h7xx_hal_cortex.o
     0x0800278a   0x0800278a   0x00000002   PAD
-    0x0800278c   0x0800278c   0x00000028   Code   RO         3155    i.HAL_NVIC_SetPriorityGrouping  stm32h7xx_hal_cortex.o
-    0x080027b4   0x080027b4   0x00000014   Code   RO         3693    i.HAL_PWREx_EnableUSBVoltageDetector  stm32h7xx_hal_pwr_ex.o
-    0x080027c8   0x080027c8   0x00000024   Code   RO         4045    i.HAL_RCCEx_GetD3PCLK1Freq  stm32h7xx_hal_rcc_ex.o
-    0x080027ec   0x080027ec   0x00000230   Code   RO         4046    i.HAL_RCCEx_GetPLL1ClockFreq  stm32h7xx_hal_rcc_ex.o
-    0x08002a1c   0x08002a1c   0x00000230   Code   RO         4047    i.HAL_RCCEx_GetPLL2ClockFreq  stm32h7xx_hal_rcc_ex.o
-    0x08002c4c   0x08002c4c   0x00000230   Code   RO         4048    i.HAL_RCCEx_GetPLL3ClockFreq  stm32h7xx_hal_rcc_ex.o
-    0x08002e7c   0x08002e7c   0x000008b0   Code   RO         4050    i.HAL_RCCEx_GetPeriphCLKFreq  stm32h7xx_hal_rcc_ex.o
-    0x0800372c   0x0800372c   0x00000d68   Code   RO         4054    i.HAL_RCCEx_PeriphCLKConfig  stm32h7xx_hal_rcc_ex.o
-    0x08004494   0x08004494   0x00000320   Code   RO         3930    i.HAL_RCC_ClockConfig  stm32h7xx_hal_rcc.o
-    0x080047b4   0x080047b4   0x0000004c   Code   RO         3935    i.HAL_RCC_GetHCLKFreq  stm32h7xx_hal_rcc.o
-    0x08004800   0x08004800   0x00000024   Code   RO         3937    i.HAL_RCC_GetPCLK1Freq  stm32h7xx_hal_rcc.o
-    0x08004824   0x08004824   0x00000024   Code   RO         3938    i.HAL_RCC_GetPCLK2Freq  stm32h7xx_hal_rcc.o
-    0x08004848   0x08004848   0x0000022c   Code   RO         3939    i.HAL_RCC_GetSysClockFreq  stm32h7xx_hal_rcc.o
-    0x08004a74   0x08004a74   0x00000858   Code   RO         3942    i.HAL_RCC_OscConfig  stm32h7xx_hal_rcc.o
-    0x080052cc   0x080052cc   0x000001b0   Code   RO         4226    i.HAL_SPI_Init      stm32h7xx_hal_spi.o
-    0x0800547c   0x0800547c   0x00000002   Code   RO         4228    i.HAL_SPI_MspInit   stm32h7xx_hal_spi.o
+    0x0800278c   0x0800278c   0x00000028   Code   RO         2837    i.HAL_NVIC_SetPriorityGrouping  stm32h7xx_hal_cortex.o
+    0x080027b4   0x080027b4   0x00000014   Code   RO         3375    i.HAL_PWREx_EnableUSBVoltageDetector  stm32h7xx_hal_pwr_ex.o
+    0x080027c8   0x080027c8   0x00000024   Code   RO         3727    i.HAL_RCCEx_GetD3PCLK1Freq  stm32h7xx_hal_rcc_ex.o
+    0x080027ec   0x080027ec   0x00000230   Code   RO         3728    i.HAL_RCCEx_GetPLL1ClockFreq  stm32h7xx_hal_rcc_ex.o
+    0x08002a1c   0x08002a1c   0x00000230   Code   RO         3729    i.HAL_RCCEx_GetPLL2ClockFreq  stm32h7xx_hal_rcc_ex.o
+    0x08002c4c   0x08002c4c   0x00000230   Code   RO         3730    i.HAL_RCCEx_GetPLL3ClockFreq  stm32h7xx_hal_rcc_ex.o
+    0x08002e7c   0x08002e7c   0x000008b0   Code   RO         3732    i.HAL_RCCEx_GetPeriphCLKFreq  stm32h7xx_hal_rcc_ex.o
+    0x0800372c   0x0800372c   0x00000d68   Code   RO         3736    i.HAL_RCCEx_PeriphCLKConfig  stm32h7xx_hal_rcc_ex.o
+    0x08004494   0x08004494   0x00000320   Code   RO         3612    i.HAL_RCC_ClockConfig  stm32h7xx_hal_rcc.o
+    0x080047b4   0x080047b4   0x0000004c   Code   RO         3617    i.HAL_RCC_GetHCLKFreq  stm32h7xx_hal_rcc.o
+    0x08004800   0x08004800   0x00000024   Code   RO         3619    i.HAL_RCC_GetPCLK1Freq  stm32h7xx_hal_rcc.o
+    0x08004824   0x08004824   0x00000024   Code   RO         3620    i.HAL_RCC_GetPCLK2Freq  stm32h7xx_hal_rcc.o
+    0x08004848   0x08004848   0x0000022c   Code   RO         3621    i.HAL_RCC_GetSysClockFreq  stm32h7xx_hal_rcc.o
+    0x08004a74   0x08004a74   0x00000858   Code   RO         3624    i.HAL_RCC_OscConfig  stm32h7xx_hal_rcc.o
+    0x080052cc   0x080052cc   0x000001b0   Code   RO         3908    i.HAL_SPI_Init      stm32h7xx_hal_spi.o
+    0x0800547c   0x0800547c   0x00000002   Code   RO         3910    i.HAL_SPI_MspInit   stm32h7xx_hal_spi.o
     0x0800547e   0x0800547e   0x00000002   PAD
-    0x08005480   0x08005480   0x00000454   Code   RO         4236    i.HAL_SPI_TransmitReceive  stm32h7xx_hal_spi.o
-    0x080058d4   0x080058d4   0x00000034   Code   RO         3159    i.HAL_SYSTICK_Config  stm32h7xx_hal_cortex.o
-    0x08005908   0x08005908   0x00000034   Code   RO         5315    i.HAL_TIMEx_RemapConfig  stm32h7xx_hal_tim_ex.o
-    0x0800593c   0x0800593c   0x0000006e   Code   RO         4551    i.HAL_TIM_Base_Init  stm32h7xx_hal_tim.o
-    0x080059aa   0x080059aa   0x00000002   Code   RO         4553    i.HAL_TIM_Base_MspInit  stm32h7xx_hal_tim.o
-    0x080059ac   0x080059ac   0x000000a8   Code   RO         4554    i.HAL_TIM_Base_Start  stm32h7xx_hal_tim.o
-    0x08005a54   0x08005a54   0x00000134   Code   RO         4560    i.HAL_TIM_ConfigClockSource  stm32h7xx_hal_tim.o
-    0x08005b88   0x08005b88   0x00000170   Code   RO         4623    i.HAL_TIM_PWM_ConfigChannel  stm32h7xx_hal_tim.o
-    0x08005cf8   0x08005cf8   0x0000006e   Code   RO         4626    i.HAL_TIM_PWM_Init  stm32h7xx_hal_tim.o
-    0x08005d66   0x08005d66   0x00000002   Code   RO         4628    i.HAL_TIM_PWM_MspInit  stm32h7xx_hal_tim.o
-    0x08005d68   0x08005d68   0x00000002   Code   RO         5576    i.HAL_UARTEx_RxEventCallback  stm32h7xx_hal_uart.o
-    0x08005d6a   0x08005d6a   0x00000002   Code   RO         6000    i.HAL_UARTEx_RxFifoFullCallback  stm32h7xx_hal_uart_ex.o
-    0x08005d6c   0x08005d6c   0x00000002   Code   RO         6004    i.HAL_UARTEx_TxFifoEmptyCallback  stm32h7xx_hal_uart_ex.o
-    0x08005d6e   0x08005d6e   0x00000002   Code   RO         6005    i.HAL_UARTEx_WakeupCallback  stm32h7xx_hal_uart_ex.o
-    0x08005d70   0x08005d70   0x000000e0   Code   RO         5579    i.HAL_UART_AbortReceive  stm32h7xx_hal_uart.o
-    0x08005e50   0x08005e50   0x0000000c   Code   RO          786    i.HAL_UART_ErrorCallback  hmi_app.o
-    0x08005e5c   0x08005e5c   0x000004b6   Code   RO         5595    i.HAL_UART_IRQHandler  stm32h7xx_hal_uart.o
-    0x08006312   0x08006312   0x00000078   Code   RO         5596    i.HAL_UART_Init     stm32h7xx_hal_uart.o
+    0x08005480   0x08005480   0x00000454   Code   RO         3918    i.HAL_SPI_TransmitReceive  stm32h7xx_hal_spi.o
+    0x080058d4   0x080058d4   0x00000034   Code   RO         2841    i.HAL_SYSTICK_Config  stm32h7xx_hal_cortex.o
+    0x08005908   0x08005908   0x00000034   Code   RO         4997    i.HAL_TIMEx_RemapConfig  stm32h7xx_hal_tim_ex.o
+    0x0800593c   0x0800593c   0x0000006e   Code   RO         4233    i.HAL_TIM_Base_Init  stm32h7xx_hal_tim.o
+    0x080059aa   0x080059aa   0x00000002   Code   RO         4235    i.HAL_TIM_Base_MspInit  stm32h7xx_hal_tim.o
+    0x080059ac   0x080059ac   0x000000a8   Code   RO         4236    i.HAL_TIM_Base_Start  stm32h7xx_hal_tim.o
+    0x08005a54   0x08005a54   0x00000134   Code   RO         4242    i.HAL_TIM_ConfigClockSource  stm32h7xx_hal_tim.o
+    0x08005b88   0x08005b88   0x00000170   Code   RO         4305    i.HAL_TIM_PWM_ConfigChannel  stm32h7xx_hal_tim.o
+    0x08005cf8   0x08005cf8   0x0000006e   Code   RO         4308    i.HAL_TIM_PWM_Init  stm32h7xx_hal_tim.o
+    0x08005d66   0x08005d66   0x00000002   Code   RO         4310    i.HAL_TIM_PWM_MspInit  stm32h7xx_hal_tim.o
+    0x08005d68   0x08005d68   0x00000002   Code   RO         5258    i.HAL_UARTEx_RxEventCallback  stm32h7xx_hal_uart.o
+    0x08005d6a   0x08005d6a   0x00000002   Code   RO         5682    i.HAL_UARTEx_RxFifoFullCallback  stm32h7xx_hal_uart_ex.o
+    0x08005d6c   0x08005d6c   0x00000002   Code   RO         5686    i.HAL_UARTEx_TxFifoEmptyCallback  stm32h7xx_hal_uart_ex.o
+    0x08005d6e   0x08005d6e   0x00000002   Code   RO         5687    i.HAL_UARTEx_WakeupCallback  stm32h7xx_hal_uart_ex.o
+    0x08005d70   0x08005d70   0x000000e0   Code   RO         5261    i.HAL_UART_AbortReceive  stm32h7xx_hal_uart.o
+    0x08005e50   0x08005e50   0x0000000c   Code   RO          496    i.HAL_UART_ErrorCallback  hmi_app.o
+    0x08005e5c   0x08005e5c   0x000004b6   Code   RO         5277    i.HAL_UART_IRQHandler  stm32h7xx_hal_uart.o
+    0x08006312   0x08006312   0x00000078   Code   RO         5278    i.HAL_UART_Init     stm32h7xx_hal_uart.o
     0x0800638a   0x0800638a   0x00000002   PAD
-    0x0800638c   0x0800638c   0x000000c0   Code   RO         2235    i.HAL_UART_MspInit  usart.o
-    0x0800644c   0x0800644c   0x0000005c   Code   RO         5601    i.HAL_UART_Receive_IT  stm32h7xx_hal_uart.o
-    0x080064a8   0x080064a8   0x000000b8   Code   RO         2236    i.HAL_UART_RxCpltCallback  usart.o
-    0x08006560   0x08006560   0x000000c2   Code   RO         5605    i.HAL_UART_Transmit  stm32h7xx_hal_uart.o
-    0x08006622   0x08006622   0x00000002   Code   RO         5608    i.HAL_UART_TxCpltCallback  stm32h7xx_hal_uart.o
+    0x0800638c   0x0800638c   0x000000c0   Code   RO         1917    i.HAL_UART_MspInit  usart.o
+    0x0800644c   0x0800644c   0x0000005c   Code   RO         5283    i.HAL_UART_Receive_IT  stm32h7xx_hal_uart.o
+    0x080064a8   0x080064a8   0x000000b8   Code   RO         1918    i.HAL_UART_RxCpltCallback  usart.o
+    0x08006560   0x08006560   0x000000c2   Code   RO         5287    i.HAL_UART_Transmit  stm32h7xx_hal_uart.o
+    0x08006622   0x08006622   0x00000002   Code   RO         5290    i.HAL_UART_TxCpltCallback  stm32h7xx_hal_uart.o
     0x08006624   0x08006624   0x00000004   Code   RO          380    i.HardFault_Handler  stm32h7xx_it.o
-    0x08006628   0x08006628   0x00000010   Code   RO         2653    i.LL_ADC_Enable     stm32h7xx_hal_adc.o
-    0x08006638   0x08006638   0x0000000a   Code   RO         2654    i.LL_ADC_GetMultiDMATransfer  stm32h7xx_hal_adc.o
-    0x08006642   0x08006642   0x0000000a   Code   RO         2655    i.LL_ADC_GetMultimode  stm32h7xx_hal_adc.o
-    0x0800664c   0x0800664c   0x0000000a   Code   RO         2656    i.LL_ADC_INJ_IsConversionOngoing  stm32h7xx_hal_adc.o
-    0x08006656   0x08006656   0x0000000a   Code   RO         2657    i.LL_ADC_IsDisableOngoing  stm32h7xx_hal_adc.o
-    0x08006660   0x08006660   0x0000000a   Code   RO         2658    i.LL_ADC_IsEnabled  stm32h7xx_hal_adc.o
-    0x0800666a   0x0800666a   0x0000000a   Code   RO         2659    i.LL_ADC_IsInternalRegulatorEnabled  stm32h7xx_hal_adc.o
-    0x08006674   0x08006674   0x0000000a   Code   RO         2660    i.LL_ADC_REG_IsConversionOngoing  stm32h7xx_hal_adc.o
-    0x0800667e   0x0800667e   0x00000012   Code   RO         2661    i.LL_ADC_REG_IsTriggerSourceSWStart  stm32h7xx_hal_adc.o
-    0x08006690   0x08006690   0x00000010   Code   RO         2662    i.LL_ADC_REG_StartConversion  stm32h7xx_hal_adc.o
-    0x080066a0   0x080066a0   0x0000000c   Code   RO         2664    i.LL_ADC_SetCommonPathInternalCh  stm32h7xx_hal_adc.o
+    0x08006628   0x08006628   0x00000010   Code   RO         2335    i.LL_ADC_Enable     stm32h7xx_hal_adc.o
+    0x08006638   0x08006638   0x0000000a   Code   RO         2336    i.LL_ADC_GetMultiDMATransfer  stm32h7xx_hal_adc.o
+    0x08006642   0x08006642   0x0000000a   Code   RO         2337    i.LL_ADC_GetMultimode  stm32h7xx_hal_adc.o
+    0x0800664c   0x0800664c   0x0000000a   Code   RO         2338    i.LL_ADC_INJ_IsConversionOngoing  stm32h7xx_hal_adc.o
+    0x08006656   0x08006656   0x0000000a   Code   RO         2339    i.LL_ADC_IsDisableOngoing  stm32h7xx_hal_adc.o
+    0x08006660   0x08006660   0x0000000a   Code   RO         2340    i.LL_ADC_IsEnabled  stm32h7xx_hal_adc.o
+    0x0800666a   0x0800666a   0x0000000a   Code   RO         2341    i.LL_ADC_IsInternalRegulatorEnabled  stm32h7xx_hal_adc.o
+    0x08006674   0x08006674   0x0000000a   Code   RO         2342    i.LL_ADC_REG_IsConversionOngoing  stm32h7xx_hal_adc.o
+    0x0800667e   0x0800667e   0x00000012   Code   RO         2343    i.LL_ADC_REG_IsTriggerSourceSWStart  stm32h7xx_hal_adc.o
+    0x08006690   0x08006690   0x00000010   Code   RO         2344    i.LL_ADC_REG_StartConversion  stm32h7xx_hal_adc.o
+    0x080066a0   0x080066a0   0x0000000c   Code   RO         2346    i.LL_ADC_SetCommonPathInternalCh  stm32h7xx_hal_adc.o
     0x080066ac   0x080066ac   0x00000004   Code   RO          381    i.MemManage_Handler  stm32h7xx_it.o
     0x080066b0   0x080066b0   0x00000004   Code   RO          382    i.NMI_Handler       stm32h7xx_it.o
     0x080066b4   0x080066b4   0x00000002   Code   RO          383    i.PendSV_Handler    stm32h7xx_it.o
     0x080066b6   0x080066b6   0x00000002   PAD
-    0x080066b8   0x080066b8   0x00000164   Code   RO         4057    i.RCCEx_PLL2_Config  stm32h7xx_hal_rcc_ex.o
-    0x0800681c   0x0800681c   0x00000164   Code   RO         4058    i.RCCEx_PLL3_Config  stm32h7xx_hal_rcc_ex.o
-    0x08006980   0x08006980   0x000000d6   Code   RO         4246    i.SPI_CloseTransfer  stm32h7xx_hal_spi.o
-    0x08006a56   0x08006a56   0x0000001a   Code   RO         4257    i.SPI_GetPacketSize  stm32h7xx_hal_spi.o
-    0x08006a70   0x08006a70   0x00000042   Code   RO         4264    i.SPI_WaitOnFlagUntilTimeout  stm32h7xx_hal_spi.o
+    0x080066b8   0x080066b8   0x00000164   Code   RO         3739    i.RCCEx_PLL2_Config  stm32h7xx_hal_rcc_ex.o
+    0x0800681c   0x0800681c   0x00000164   Code   RO         3740    i.RCCEx_PLL3_Config  stm32h7xx_hal_rcc_ex.o
+    0x08006980   0x08006980   0x000000d6   Code   RO         3928    i.SPI_CloseTransfer  stm32h7xx_hal_spi.o
+    0x08006a56   0x08006a56   0x0000001a   Code   RO         3939    i.SPI_GetPacketSize  stm32h7xx_hal_spi.o
+    0x08006a70   0x08006a70   0x00000042   Code   RO         3946    i.SPI_WaitOnFlagUntilTimeout  stm32h7xx_hal_spi.o
     0x08006ab2   0x08006ab2   0x00000002   Code   RO          384    i.SVC_Handler       stm32h7xx_it.o
     0x08006ab4   0x08006ab4   0x00000008   Code   RO          385    i.SysTick_Handler   stm32h7xx_it.o
-    0x08006abc   0x08006abc   0x00000128   Code   RO          745    i.SystemInit        system_stm32h7xx.o
-    0x08006be4   0x08006be4   0x000000d4   Code   RO         4644    i.TIM_Base_SetConfig  stm32h7xx_hal_tim.o
-    0x08006cb8   0x08006cb8   0x00000016   Code   RO         4655    i.TIM_ETR_SetConfig  stm32h7xx_hal_tim.o
+    0x08006abc   0x08006abc   0x00000128   Code   RO          455    i.SystemInit        system_stm32h7xx.o
+    0x08006be4   0x08006be4   0x000000d4   Code   RO         4326    i.TIM_Base_SetConfig  stm32h7xx_hal_tim.o
+    0x08006cb8   0x08006cb8   0x00000016   Code   RO         4337    i.TIM_ETR_SetConfig  stm32h7xx_hal_tim.o
     0x08006cce   0x08006cce   0x00000002   PAD
-    0x08006cd0   0x08006cd0   0x00000018   Code   RO         4656    i.TIM_ITRx_SetConfig  stm32h7xx_hal_tim.o
-    0x08006ce8   0x08006ce8   0x000000ac   Code   RO         4657    i.TIM_OC1_SetConfig  stm32h7xx_hal_tim.o
-    0x08006d94   0x08006d94   0x000000b4   Code   RO         4658    i.TIM_OC2_SetConfig  stm32h7xx_hal_tim.o
-    0x08006e48   0x08006e48   0x000000b4   Code   RO         4659    i.TIM_OC3_SetConfig  stm32h7xx_hal_tim.o
-    0x08006efc   0x08006efc   0x00000074   Code   RO         4660    i.TIM_OC4_SetConfig  stm32h7xx_hal_tim.o
-    0x08006f70   0x08006f70   0x00000070   Code   RO         4661    i.TIM_OC5_SetConfig  stm32h7xx_hal_tim.o
-    0x08006fe0   0x08006fe0   0x00000070   Code   RO         4662    i.TIM_OC6_SetConfig  stm32h7xx_hal_tim.o
-    0x08007050   0x08007050   0x00000026   Code   RO         4664    i.TIM_TI1_ConfigInputStage  stm32h7xx_hal_tim.o
-    0x08007076   0x08007076   0x00000028   Code   RO         4666    i.TIM_TI2_ConfigInputStage  stm32h7xx_hal_tim.o
-    0x0800709e   0x0800709e   0x000000f8   Code   RO         5610    i.UART_AdvFeatureConfig  stm32h7xx_hal_uart.o
-    0x08007196   0x08007196   0x000000ea   Code   RO         5611    i.UART_CheckIdleState  stm32h7xx_hal_uart.o
-    0x08007280   0x08007280   0x00000014   Code   RO         5612    i.UART_DMAAbortOnError  stm32h7xx_hal_uart.o
-    0x08007294   0x08007294   0x0000006c   Code   RO         5622    i.UART_EndRxTransfer  stm32h7xx_hal_uart.o
-    0x08007300   0x08007300   0x00000030   Code   RO         5623    i.UART_EndTransmit_IT  stm32h7xx_hal_uart.o
-    0x08007330   0x08007330   0x00000104   Code   RO         5625    i.UART_RxISR_16BIT  stm32h7xx_hal_uart.o
-    0x08007434   0x08007434   0x00000200   Code   RO         5626    i.UART_RxISR_16BIT_FIFOEN  stm32h7xx_hal_uart.o
-    0x08007634   0x08007634   0x00000104   Code   RO         5627    i.UART_RxISR_8BIT   stm32h7xx_hal_uart.o
-    0x08007738   0x08007738   0x000001fc   Code   RO         5628    i.UART_RxISR_8BIT_FIFOEN  stm32h7xx_hal_uart.o
-    0x08007934   0x08007934   0x0000058c   Code   RO         5629    i.UART_SetConfig    stm32h7xx_hal_uart.o
-    0x08007ec0   0x08007ec0   0x0000015c   Code   RO         5631    i.UART_Start_Receive_IT  stm32h7xx_hal_uart.o
-    0x0800801c   0x0800801c   0x000000ac   Code   RO         5636    i.UART_WaitOnFlagUntilTimeout  stm32h7xx_hal_uart.o
-    0x080080c8   0x080080c8   0x00000010   Code   RO         2237    i.USART1_IRQHandler  usart.o
-    0x080080d8   0x080080d8   0x00000010   Code   RO          787    i.USART2_IRQHandler  hmi_app.o
+    0x08006cd0   0x08006cd0   0x00000018   Code   RO         4338    i.TIM_ITRx_SetConfig  stm32h7xx_hal_tim.o
+    0x08006ce8   0x08006ce8   0x000000ac   Code   RO         4339    i.TIM_OC1_SetConfig  stm32h7xx_hal_tim.o
+    0x08006d94   0x08006d94   0x000000b4   Code   RO         4340    i.TIM_OC2_SetConfig  stm32h7xx_hal_tim.o
+    0x08006e48   0x08006e48   0x000000b4   Code   RO         4341    i.TIM_OC3_SetConfig  stm32h7xx_hal_tim.o
+    0x08006efc   0x08006efc   0x00000074   Code   RO         4342    i.TIM_OC4_SetConfig  stm32h7xx_hal_tim.o
+    0x08006f70   0x08006f70   0x00000070   Code   RO         4343    i.TIM_OC5_SetConfig  stm32h7xx_hal_tim.o
+    0x08006fe0   0x08006fe0   0x00000070   Code   RO         4344    i.TIM_OC6_SetConfig  stm32h7xx_hal_tim.o
+    0x08007050   0x08007050   0x00000026   Code   RO         4346    i.TIM_TI1_ConfigInputStage  stm32h7xx_hal_tim.o
+    0x08007076   0x08007076   0x00000028   Code   RO         4348    i.TIM_TI2_ConfigInputStage  stm32h7xx_hal_tim.o
+    0x0800709e   0x0800709e   0x000000f8   Code   RO         5292    i.UART_AdvFeatureConfig  stm32h7xx_hal_uart.o
+    0x08007196   0x08007196   0x000000ea   Code   RO         5293    i.UART_CheckIdleState  stm32h7xx_hal_uart.o
+    0x08007280   0x08007280   0x00000014   Code   RO         5294    i.UART_DMAAbortOnError  stm32h7xx_hal_uart.o
+    0x08007294   0x08007294   0x0000006c   Code   RO         5304    i.UART_EndRxTransfer  stm32h7xx_hal_uart.o
+    0x08007300   0x08007300   0x00000030   Code   RO         5305    i.UART_EndTransmit_IT  stm32h7xx_hal_uart.o
+    0x08007330   0x08007330   0x00000104   Code   RO         5307    i.UART_RxISR_16BIT  stm32h7xx_hal_uart.o
+    0x08007434   0x08007434   0x00000200   Code   RO         5308    i.UART_RxISR_16BIT_FIFOEN  stm32h7xx_hal_uart.o
+    0x08007634   0x08007634   0x00000104   Code   RO         5309    i.UART_RxISR_8BIT   stm32h7xx_hal_uart.o
+    0x08007738   0x08007738   0x000001fc   Code   RO         5310    i.UART_RxISR_8BIT_FIFOEN  stm32h7xx_hal_uart.o
+    0x08007934   0x08007934   0x0000058c   Code   RO         5311    i.UART_SetConfig    stm32h7xx_hal_uart.o
+    0x08007ec0   0x08007ec0   0x0000015c   Code   RO         5313    i.UART_Start_Receive_IT  stm32h7xx_hal_uart.o
+    0x0800801c   0x0800801c   0x000000ac   Code   RO         5318    i.UART_WaitOnFlagUntilTimeout  stm32h7xx_hal_uart.o
+    0x080080c8   0x080080c8   0x00000010   Code   RO         1919    i.USART1_IRQHandler  usart.o
+    0x080080d8   0x080080d8   0x00000010   Code   RO          497    i.USART2_IRQHandler  hmi_app.o
     0x080080e8   0x080080e8   0x00000004   Code   RO          386    i.UsageFault_Handler  stm32h7xx_it.o
-    0x080080ec   0x080080ec   0x00000010   Code   RO         3161    i.__NVIC_GetPriorityGrouping  stm32h7xx_hal_cortex.o
-    0x080080fc   0x080080fc   0x00000028   Code   RO         3162    i.__NVIC_SetPriority  stm32h7xx_hal_cortex.o
-    0x08008124   0x08008124   0x0000000e   Code   RO         6565    i._is_digit         c_w.l(__printf_wp.o)
-    0x08008132   0x08008132   0x00000004   Code   RO         2239    i._sys_exit         usart.o
+    0x080080ec   0x080080ec   0x00000010   Code   RO         2843    i.__NVIC_GetPriorityGrouping  stm32h7xx_hal_cortex.o
+    0x080080fc   0x080080fc   0x00000028   Code   RO         2844    i.__NVIC_SetPriority  stm32h7xx_hal_cortex.o
+    0x08008124   0x08008124   0x0000000e   Code   RO         6244    i._is_digit         c_w.l(__printf_wp.o)
+    0x08008132   0x08008132   0x00000004   Code   RO         1921    i._sys_exit         usart.o
     0x08008136   0x08008136   0x00000002   PAD
-    0x08008138   0x08008138   0x00000020   Code   RO          788    i.apply_key         hmi_app.o
-    0x08008158   0x08008158   0x000000d4   Code   RO         1021    i.begin             cable_meter.o
-    0x0800822c   0x0800822c   0x00000110   Code   RO         1880    i.cable_cal_adc_to_res_mohm  cable_cal.o
-    0x0800833c   0x0800833c   0x00000098   Code   RO         1881    i.cable_cal_apply_single_cap  cable_cal.o
-    0x080083d4   0x080083d4   0x000000d4   Code   RO         1882    i.cable_cal_apply_single_tdc  cable_cal.o
-    0x080084a8   0x080084a8   0x0000025c   Code   RO         1883    i.cable_cal_classify_load  cable_cal.o
-    0x08008704   0x08008704   0x00000364   Code   RO         1884    i.cable_cal_finish_two_point  cable_cal.o
-    0x08008a68   0x08008a68   0x000000e4   Code   RO         1885    i.cable_cal_freq_diff_to_cap_deci_pf  cable_cal.o
-    0x08008b4c   0x08008b4c   0x0000001e   Code   RO         1886    i.cable_cal_freq_to_cap_deci_pf  cable_cal.o
+    0x08008138   0x08008138   0x00000020   Code   RO          498    i.apply_key         hmi_app.o
+    0x08008158   0x08008158   0x000000d4   Code   RO          718    i.begin             cable_meter.o
+    0x0800822c   0x0800822c   0x00000110   Code   RO         1565    i.cable_cal_adc_to_res_mohm  cable_cal.o
+    0x0800833c   0x0800833c   0x00000098   Code   RO         1566    i.cable_cal_apply_single_cap  cable_cal.o
+    0x080083d4   0x080083d4   0x000000d4   Code   RO         1567    i.cable_cal_apply_single_tdc  cable_cal.o
+    0x080084a8   0x080084a8   0x0000025c   Code   RO         1568    i.cable_cal_classify_load  cable_cal.o
+    0x08008704   0x08008704   0x00000364   Code   RO         1569    i.cable_cal_finish_two_point  cable_cal.o
+    0x08008a68   0x08008a68   0x000000e4   Code   RO         1570    i.cable_cal_freq_diff_to_cap_deci_pf  cable_cal.o
+    0x08008b4c   0x08008b4c   0x0000001e   Code   RO         1571    i.cable_cal_freq_to_cap_deci_pf  cable_cal.o
     0x08008b6a   0x08008b6a   0x00000002   PAD
-    0x08008b6c   0x08008b6c   0x00000060   Code   RO         1887    i.cable_cal_init    cable_cal.o
-    0x08008bcc   0x08008bcc   0x0000005c   Code   RO         1888    i.cable_cal_ps_to_length_mm  cable_cal.o
-    0x08008c28   0x08008c28   0x00000026   Code   RO         1889    i.cable_cal_set_c0  cable_cal.o
-    0x08008c4e   0x08008c4e   0x00000030   Code   RO         1890    i.cable_cal_set_empty_freq  cable_cal.o
-    0x08008c7e   0x08008c7e   0x00000056   Code   RO         1891    i.cable_cal_set_point1  cable_cal.o
-    0x08008cd4   0x08008cd4   0x0000001e   Code   RO         1893    i.cable_cal_set_r_zero  cable_cal.o
-    0x08008cf2   0x08008cf2   0x00000002   PAD
-    0x08008cf4   0x08008cf4   0x00000028   Code   RO         1894    i.cable_cal_set_rs  cable_cal.o
-    0x08008d1c   0x08008d1c   0x0000002c   Code   RO         1895    i.cable_cal_set_speed  cable_cal.o
-    0x08008d48   0x08008d48   0x00000038   Code   RO         1896    i.cable_cal_set_t0  cable_cal.o
-    0x08008d80   0x08008d80   0x00000030   Code   RO         1501    i.cal_state_name    tdc_pulse_port.o
-    0x08008db0   0x08008db0   0x00000020   Code   RO         1022    i.clear_load_reading  cable_meter.o
-    0x08008dd0   0x08008dd0   0x00000100   Code   RO         1996    i.coax_hw_adc_read  coax_hw.o
-    0x08008ed0   0x08008ed0   0x0000016c   Code   RO         1997    i.coax_hw_freq_measure  coax_hw.o
-    0x0800903c   0x0800903c   0x00000010   Code   RO         1998    i.coax_hw_get_status  coax_hw.o
-    0x0800904c   0x0800904c   0x00000030   Code   RO         1999    i.coax_hw_init      coax_hw.o
-    0x0800907c   0x0800907c   0x00000020   Code   RO         2000    i.coax_hw_relay_get_path  coax_hw.o
-    0x0800909c   0x0800909c   0x0000000c   Code   RO         2001    i.coax_hw_relay_get_polarity  coax_hw.o
-    0x080090a8   0x080090a8   0x0000001c   Code   RO         2002    i.coax_hw_relay_get_raw  coax_hw.o
-    0x080090c4   0x080090c4   0x00000030   Code   RO         2003    i.coax_hw_relay_set_path  coax_hw.o
-    0x080090f4   0x080090f4   0x00000020   Code   RO         2004    i.coax_hw_relay_set_polarity  coax_hw.o
-    0x08009114   0x08009114   0x00000068   Code   RO         2005    i.coax_hw_relay_set_raw  coax_hw.o
-    0x0800917c   0x0800917c   0x0000000c   Code   RO         2111    i.delay_init        delay.o
-    0x08009188   0x08009188   0x00000012   Code   RO         2112    i.delay_ms          delay.o
-    0x0800919a   0x0800919a   0x00000002   PAD
-    0x0800919c   0x0800919c   0x00000048   Code   RO         2113    i.delay_us          delay.o
-    0x080091e4   0x080091e4   0x00000018   Code   RO         1023    i.disable_start     cable_meter.o
-    0x080091fc   0x080091fc   0x00000050   Code   RO         1263    i.fill_board_bus_and_cfg  tdc_gp22_port.o
-    0x0800924c   0x0800924c   0x000001f4   Code   RO         1024    i.finish            cable_meter.o
-    0x08009440   0x08009440   0x0000007c   Code   RO         1025    i.fire_and_read_once  cable_meter.o
-    0x080094bc   0x080094bc   0x0000005a   Code   RO         1333    i.flush_line_buf    tdc_pulse_test.o
-    0x08009516   0x08009516   0x00000002   PAD
-    0x08009518   0x08009518   0x00000058   Code   RO         1502    i.format_mm_as_cm_m  tdc_pulse_port.o
-    0x08009570   0x08009570   0x00000084   Code   RO         1503    i.format_ps_as_ns   tdc_pulse_port.o
-    0x080095f4   0x080095f4   0x0000001c   Code   RO         2241    i.fputc             usart.o
-    0x08009610   0x08009610   0x00000024   Code   RO         1897    i.freq_deci_valid   cable_cal.o
-    0x08009634   0x08009634   0x000014c4   Code   RO         1504    i.handle_command_line  tdc_pulse_port.o
-    0x0800aaf8   0x0800aaf8   0x00000158   Code   RO          789    i.hmi_app_init      hmi_app.o
-    0x0800ac50   0x0800ac50   0x0000000c   Code   RO          790    i.hmi_app_mark_dirty  hmi_app.o
-    0x0800ac5c   0x0800ac5c   0x0000007c   Code   RO          791    i.hmi_app_rx_complete  hmi_app.o
-    0x0800acd8   0x0800acd8   0x000001cc   Code   RO          792    i.hmi_app_task      hmi_app.o
-    0x0800aea4   0x0800aea4   0x00000028   Code   RO          793    i.hmi_app_uart_error  hmi_app.o
-    0x0800aecc   0x0800aecc   0x00000100   Code   RO         2006    i.init_adcs         coax_hw.o
-    0x0800afcc   0x0800afcc   0x0000015c   Code   RO         2007    i.init_freq_counter  coax_hw.o
-    0x0800b128   0x0800b128   0x00000070   Code   RO         2008    i.init_relays       coax_hw.o
-    0x0800b198   0x0800b198   0x0000009e   Code   RO         2009    i.init_single_adc   coax_hw.o
-    0x0800b236   0x0800b236   0x00000012   Code   RO         1334    i.is_space_ch       tdc_pulse_test.o
-    0x0800b248   0x0800b248   0x00000048   Code   RO          794    i.key_at            hmi_app.o
-    0x0800b290   0x0800b290   0x00000088   Code   RO         6484    i.led_init          led.o
-    0x0800b318   0x0800b318   0x000000a0   Code   RO           13    i.main              main.o
-    0x0800b3b8   0x0800b3b8   0x00000052   Code   RO         1335    i.match_word_ci     tdc_pulse_test.o
-    0x0800b40a   0x0800b40a   0x00000002   PAD
-    0x0800b40c   0x0800b40c   0x00000008   Code   RO         1027    i.meter_get_cal     cable_meter.o
-    0x0800b414   0x0800b414   0x00000008   Code   RO         1028    i.meter_get_tdc     cable_meter.o
-    0x0800b41c   0x0800b41c   0x000000b0   Code   RO         1029    i.meter_init        cable_meter.o
-    0x0800b4cc   0x0800b4cc   0x00000024   Code   RO         1030    i.meter_is_busy     cable_meter.o
-    0x0800b4f0   0x0800b4f0   0x00000088   Code   RO         1031    i.meter_key         cable_meter.o
-    0x0800b578   0x0800b578   0x0000008c   Code   RO         1032    i.meter_poll        cable_meter.o
-    0x0800b604   0x0800b604   0x00000024   Code   RO         1033    i.meter_probe_open_cap_external  cable_meter.o
-    0x0800b628   0x0800b628   0x000005f8   Code   RO         1034    i.meter_run_load_detect  cable_meter.o
-    0x0800bc20   0x0800bc20   0x00000048   Code   RO         1035    i.meter_set_external_cap  cable_meter.o
-    0x0800bc68   0x0800bc68   0x00000054   Code   RO         1036    i.meter_set_external_result  cable_meter.o
-    0x0800bcbc   0x0800bcbc   0x00000014   Code   RO         1037    i.meter_set_speed   cable_meter.o
-    0x0800bcd0   0x0800bcd0   0x00000018   Code   RO         1038    i.meter_set_t0      cable_meter.o
-    0x0800bce8   0x0800bce8   0x0000012c   Code   RO          795    i.parse_byte        hmi_app.o
-    0x0800be14   0x0800be14   0x00000120   Code   RO         1336    i.parse_c0_arg      tdc_pulse_test.o
-    0x0800bf34   0x0800bf34   0x00000120   Code   RO         1337    i.parse_decimal_num  tdc_pulse_test.o
-    0x0800c054   0x0800c054   0x0000012c   Code   RO         1338    i.parse_freq_arg    tdc_pulse_test.o
-    0x0800c180   0x0800c180   0x00000150   Code   RO         1339    i.parse_len_mm_arg  tdc_pulse_test.o
-    0x0800c2d0   0x0800c2d0   0x000000e4   Code   RO         1340    i.parse_opt_repeat  tdc_pulse_test.o
-    0x0800c3b4   0x0800c3b4   0x00000120   Code   RO         1341    i.parse_res_mohm_arg  tdc_pulse_test.o
-    0x0800c4d4   0x0800c4d4   0x00000184   Code   RO         1342    i.parse_speed_arg   tdc_pulse_test.o
-    0x0800c658   0x0800c658   0x00000134   Code   RO         1343    i.parse_t0_ps_arg   tdc_pulse_test.o
-    0x0800c78c   0x0800c78c   0x00000148   Code   RO         1344    i.parse_width_arg   tdc_pulse_test.o
-    0x0800c8d4   0x0800c8d4   0x00000038   Code   RO         1264    i.port_delay_us     tdc_gp22_port.o
-    0x0800c90c   0x0800c90c   0x00000038   Code   RO         1505    i.port_delay_us     tdc_pulse_port.o
-    0x0800c944   0x0800c944   0x00000088   Code   RO         1506    i.port_fire_single  tdc_pulse_port.o
-    0x0800c9cc   0x0800c9cc   0x0000000a   Code   RO         1265    i.port_get_tick_ms  tdc_gp22_port.o
-    0x0800c9d6   0x0800c9d6   0x00000002   PAD
-    0x0800c9d8   0x0800c9d8   0x000001b0   Code   RO         1266    i.port_hw_init      tdc_gp22_port.o
-    0x0800cb88   0x0800cb88   0x0000001c   Code   RO         1267    i.port_read_intn    tdc_gp22_port.o
-    0x0800cba4   0x0800cba4   0x0000004c   Code   RO         1507    i.port_reinit_tdc   tdc_pulse_port.o
-    0x0800cbf0   0x0800cbf0   0x00000020   Code   RO         1268    i.port_set_en_start  tdc_gp22_port.o
-    0x0800cc10   0x0800cc10   0x00000020   Code   RO         1269    i.port_set_rstn     tdc_gp22_port.o
-    0x0800cc30   0x0800cc30   0x00000064   Code   RO         1270    i.port_spi_frame    tdc_gp22_port.o
-    0x0800cc94   0x0800cc94   0x00000054   Code   RO         1508    i.port_start_continuous  tdc_pulse_port.o
-    0x0800cce8   0x0800cce8   0x000000e8   Code   RO         1509    i.port_stop_continuous  tdc_pulse_port.o
-    0x0800cdd0   0x0800cdd0   0x00000170   Code   RO         1510    i.port_tim5_init    tdc_pulse_port.o
-    0x0800cf40   0x0800cf40   0x00000228   Code   RO         1039    i.print_batch_report  cable_meter.o
-    0x0800d168   0x0800d168   0x00000178   Code   RO         1511    i.print_cal_info    tdc_pulse_port.o
-    0x0800d2e0   0x0800d2e0   0x00000044   Code   RO         1512    i.print_help_banner  tdc_pulse_port.o
-    0x0800d324   0x0800d324   0x00000124   Code   RO         1513    i.print_shot_failure  tdc_pulse_port.o
-    0x0800d448   0x0800d448   0x000000b8   Code   RO         1514    i.print_status_line  tdc_pulse_port.o
-    0x0800d500   0x0800d500   0x00000090   Code   RO         1040    i.probe_open_cap    cable_meter.o
-    0x0800d590   0x0800d590   0x00000014   Code   RO         1041    i.ps_to_mm          cable_meter.o
-    0x0800d5a4   0x0800d5a4   0x0000002c   Code   RO         1042    i.reinit_tdc_preserve_cfg  cable_meter.o
-    0x0800d5d0   0x0800d5d0   0x00000038   Code   RO         2010    i.relay_apply_outputs  coax_hw.o
-    0x0800d608   0x0800d608   0x0000003c   Code   RO         1515    i.relay_path_name   tdc_pulse_port.o
-    0x0800d644   0x0800d644   0x0000002c   Code   RO         2011    i.relay_pin_level   coax_hw.o
-    0x0800d670   0x0800d670   0x00000444   Code   RO          796    i.render            hmi_app.o
-    0x0800dab4   0x0800dab4   0x000000c0   Code   RO         1516    i.run_and_print_self_test  tdc_pulse_port.o
-    0x0800db74   0x0800db74   0x000001dc   Code   RO         1043    i.run_one_shot      cable_meter.o
-    0x0800dd50   0x0800dd50   0x000001a2   Code   RO         1345    i.run_single_attempt  tdc_pulse_test.o
-    0x0800def2   0x0800def2   0x00000002   PAD
-    0x0800def4   0x0800def4   0x00000044   Code   RO          797    i.screen_cmd        hmi_app.o
-    0x0800df38   0x0800df38   0x0000002e   Code   RO         1179    i.send_opcode       tdc_gp22.o
-    0x0800df66   0x0800df66   0x00000002   PAD
-    0x0800df68   0x0800df68   0x0000002c   Code   RO          798    i.set_text          hmi_app.o
-    0x0800df94   0x0800df94   0x00000028   Code   RO         1346    i.shot_delay_us     tdc_pulse_test.o
-    0x0800dfbc   0x0800dfbc   0x00000028   Code   RO         1347    i.skip_opt_assign   tdc_pulse_test.o
-    0x0800dfe4   0x0800dfe4   0x0000001a   Code   RO         1348    i.skip_spaces       tdc_pulse_test.o
-    0x0800dffe   0x0800dffe   0x00000002   PAD
-    0x0800e000   0x0800e000   0x00000020   Code   RO         1517    i.sync_ctrl_from_cal  tdc_pulse_port.o
-    0x0800e020   0x0800e020   0x00000092   Code   RO         1349    i.sync_gp22_reg0    tdc_pulse_test.o
-    0x0800e0b2   0x0800e0b2   0x00000002   PAD
-    0x0800e0b4   0x0800e0b4   0x000000c8   Code   RO         2159    i.sys_cache_enable  sys.o
-    0x0800e17c   0x0800e17c   0x0000015c   Code   RO         2164    i.sys_stm32_clock_init  sys.o
-    0x0800e2d8   0x0800e2d8   0x00000014   Code   RO         1350    i.tdc_cmd_line_init  tdc_pulse_test.o
-    0x0800e2ec   0x0800e2ec   0x0000003e   Code   RO         1351    i.tdc_cmd_line_poll_timeout  tdc_pulse_test.o
-    0x0800e32a   0x0800e32a   0x000000a8   Code   RO         1352    i.tdc_cmd_line_push_byte  tdc_pulse_test.o
-    0x0800e3d2   0x0800e3d2   0x0000000e   Code   RO         1180    i.tdc_gp22_arm      tdc_gp22.o
-    0x0800e3e0   0x0800e3e0   0x00000104   Code   RO         1181    i.tdc_gp22_build_regs  tdc_gp22.o
-    0x0800e4e4   0x0800e4e4   0x00000024   Code   RO         1182    i.tdc_gp22_config_default  tdc_gp22.o
-    0x0800e508   0x0800e508   0x0000010c   Code   RO         1183    i.tdc_gp22_init     tdc_gp22.o
-    0x0800e614   0x0800e614   0x0000011e   Code   RO         1271    i.tdc_gp22_port_configure  tdc_gp22_port.o
-    0x0800e732   0x0800e732   0x00000032   Code   RO         1272    i.tdc_gp22_port_init  tdc_gp22_port.o
-    0x0800e764   0x0800e764   0x000000e0   Code   RO         1184    i.tdc_gp22_q16_to_ps  tdc_gp22.o
-    0x0800e844   0x0800e844   0x00000046   Code   RO         1185    i.tdc_gp22_read_reg1_hi  tdc_gp22.o
-    0x0800e88a   0x0800e88a   0x0000005c   Code   RO         1186    i.tdc_gp22_read_res0  tdc_gp22.o
-    0x0800e8e6   0x0800e8e6   0x0000004c   Code   RO         1187    i.tdc_gp22_read_stat  tdc_gp22.o
-    0x0800e932   0x0800e932   0x00000002   PAD
-    0x0800e934   0x0800e934   0x00000080   Code   RO         1188    i.tdc_gp22_self_test  tdc_gp22.o
-    0x0800e9b4   0x0800e9b4   0x000000fc   Code   RO         1189    i.tdc_gp22_wait_and_read  tdc_gp22.o
-    0x0800eab0   0x0800eab0   0x0000005c   Code   RO         1190    i.tdc_gp22_write_reg  tdc_gp22.o
-    0x0800eb0c   0x0800eb0c   0x0000000e   Code   RO         1518    i.tdc_pulse_hw_delay_us  tdc_pulse_port.o
-    0x0800eb1a   0x0800eb1a   0x00000002   PAD
-    0x0800eb1c   0x0800eb1c   0x00000060   Code   RO         1519    i.tdc_pulse_hw_fire_one  tdc_pulse_port.o
-    0x0800eb7c   0x0800eb7c   0x00000028   Code   RO         1520    i.tdc_pulse_hw_init  tdc_pulse_port.o
-    0x0800eba4   0x0800eba4   0x00000030   Code   RO         1521    i.tdc_pulse_hw_stop  tdc_pulse_port.o
-    0x0800ebd4   0x0800ebd4   0x000000b4   Code   RO         1522    i.tdc_pulse_port_init  tdc_pulse_port.o
-    0x0800ec88   0x0800ec88   0x000000fc   Code   RO         1523    i.tdc_pulse_port_task  tdc_pulse_port.o
-    0x0800ed84   0x0800ed84   0x00000030   Code   RO         1524    i.tdc_pulse_port_uart_rx_byte  tdc_pulse_port.o
-    0x0800edb4   0x0800edb4   0x00000248   Code   RO         1353    i.tdc_sync_apply_setting  tdc_pulse_test.o
-    0x0800effc   0x0800effc   0x0000014c   Code   RO         1354    i.tdc_sync_calc_cont_plan  tdc_pulse_test.o
-    0x0800f148   0x0800f148   0x00000090   Code   RO         1355    i.tdc_sync_calc_one_shot_plan  tdc_pulse_test.o
-    0x0800f1d8   0x0800f1d8   0x00000064   Code   RO         1356    i.tdc_sync_ctrl_init  tdc_pulse_test.o
-    0x0800f23c   0x0800f23c   0x00000f78   Code   RO         1357    i.tdc_sync_parse_cmd  tdc_pulse_test.o
-    0x080101b4   0x080101b4   0x00000054   Code   RO         1358    i.tdc_sync_ps_to_length_mm  tdc_pulse_test.o
-    0x08010208   0x08010208   0x00000210   Code   RO         1359    i.tdc_sync_run_batch  tdc_pulse_test.o
-    0x08010418   0x08010418   0x00000016   Code   RO         1361    i.to_lower_ch       tdc_pulse_test.o
-    0x0801042e   0x0801042e   0x00000002   PAD
-    0x08010430   0x08010430   0x00000038   Code   RO         2242    i.usart_init        usart.o
-    0x08010468   0x08010468   0x000000a2   Code   RO         6590    x$fpl$dfltll        fz_wv.l(dfltll_clz.o)
-    0x0801050a   0x0801050a   0x0000000a   Code   RO         6719    x$fpl$fpinit        fz_wv.l(fpinit.o)
-    0x08010514   0x08010514   0x00000000   Code   RO         6612    x$fpl$usenofp       fz_wv.l(usenofp.o)
-    0x08010514   0x08010514   0x00000010   Data   RO          746    .constdata          system_stm32h7xx.o
-    0x08010524   0x08010524   0x0000010c   Data   RO          800    .constdata          hmi_app.o
-    0x08010630   0x08010630   0x00000002   Data   RO         1191    .constdata          tdc_gp22.o
-    0x08010632   0x08010632   0x00000018   Data   RO         5637    .constdata          stm32h7xx_hal_uart.o
-    0x0801064a   0x0801064a   0x00000028   Data   RO         6538    .constdata          c_w.l(_printf_hex_int.o)
-    0x08010672   0x08010672   0x00000011   Data   RO         6573    .constdata          c_w.l(__printf_flags_ss_wp.o)
-    0x08010683   0x08010683   0x00000001   PAD
-    0x08010684   0x08010684   0x000000e6   Data   RO           14    .conststring        main.o
-    0x0801076a   0x0801076a   0x00000002   PAD
-    0x0801076c   0x0801076c   0x00000333   Data   RO          801    .conststring        hmi_app.o
-    0x08010a9f   0x08010a9f   0x00000001   PAD
-    0x08010aa0   0x08010aa0   0x0000070d   Data   RO         1045    .conststring        cable_meter.o
-    0x080111ad   0x080111ad   0x00000003   PAD
-    0x080111b0   0x080111b0   0x00000e50   Data   RO         1526    .conststring        tdc_pulse_port.o
-    0x08012000   0x08012000   0x00000020   Data   RO         6768    Region$$Table       anon$$obj.o
+    0x08008b6c   0x08008b6c   0x00000064   Code   RO         1572    i.cable_cal_init    cable_cal.o
+    0x08008bd0   0x08008bd0   0x0000005c   Code   RO         1573    i.cable_cal_ps_to_length_mm  cable_cal.o
+    0x08008c2c   0x08008c2c   0x00000026   Code   RO         1574    i.cable_cal_set_c0  cable_cal.o
+    0x08008c52   0x08008c52   0x00000030   Code   RO         1575    i.cable_cal_set_empty_freq  cable_cal.o
+    0x08008c82   0x08008c82   0x00000056   Code   RO         1576    i.cable_cal_set_point1  cable_cal.o
+    0x08008cd8   0x08008cd8   0x0000001e   Code   RO         1578    i.cable_cal_set_r_zero  cable_cal.o
+    0x08008cf6   0x08008cf6   0x00000002   PAD
+    0x08008cf8   0x08008cf8   0x00000028   Code   RO         1579    i.cable_cal_set_rs  cable_cal.o
+    0x08008d20   0x08008d20   0x0000002c   Code   RO         1580    i.cable_cal_set_speed  cable_cal.o
+    0x08008d4c   0x08008d4c   0x00000038   Code   RO         1581    i.cable_cal_set_t0  cable_cal.o
+    0x08008d84   0x08008d84   0x00000030   Code   RO         1189    i.cal_state_name    tdc_pulse_port.o
+    0x08008db4   0x08008db4   0x00000020   Code   RO          719    i.clear_load_reading  cable_meter.o
+    0x08008dd4   0x08008dd4   0x00000100   Code   RO         1681    i.coax_hw_adc_read  coax_hw.o
+    0x08008ed4   0x08008ed4   0x0000016c   Code   RO         1682    i.coax_hw_freq_measure  coax_hw.o
+    0x08009040   0x08009040   0x00000010   Code   RO         1683    i.coax_hw_get_status  coax_hw.o
+    0x08009050   0x08009050   0x00000030   Code   RO         1684    i.coax_hw_init      coax_hw.o
+    0x08009080   0x08009080   0x00000020   Code   RO         1685    i.coax_hw_relay_get_path  coax_hw.o
+    0x080090a0   0x080090a0   0x0000000c   Code   RO         1686    i.coax_hw_relay_get_polarity  coax_hw.o
+    0x080090ac   0x080090ac   0x0000001c   Code   RO         1687    i.coax_hw_relay_get_raw  coax_hw.o
+    0x080090c8   0x080090c8   0x00000030   Code   RO         1688    i.coax_hw_relay_set_path  coax_hw.o
+    0x080090f8   0x080090f8   0x00000020   Code   RO         1689    i.coax_hw_relay_set_polarity  coax_hw.o
+    0x08009118   0x08009118   0x00000068   Code   RO         1690    i.coax_hw_relay_set_raw  coax_hw.o
+    0x08009180   0x08009180   0x0000000c   Code   RO         1796    i.delay_init        delay.o
+    0x0800918c   0x0800918c   0x00000012   Code   RO         1797    i.delay_ms          delay.o
+    0x0800919e   0x0800919e   0x00000002   PAD
+    0x080091a0   0x080091a0   0x00000048   Code   RO         1798    i.delay_us          delay.o
+    0x080091e8   0x080091e8   0x00000018   Code   RO          720    i.disable_start     cable_meter.o
+    0x08009200   0x08009200   0x00000050   Code   RO          951    i.fill_board_bus_and_cfg  tdc_gp22_port.o
+    0x08009250   0x08009250   0x000001f4   Code   RO          721    i.finish            cable_meter.o
+    0x08009444   0x08009444   0x0000007c   Code   RO          722    i.fire_and_read_once  cable_meter.o
+    0x080094c0   0x080094c0   0x0000005a   Code   RO         1021    i.flush_line_buf    tdc_pulse_test.o
+    0x0800951a   0x0800951a   0x00000002   PAD
+    0x0800951c   0x0800951c   0x00000058   Code   RO         1190    i.format_mm_as_cm_m  tdc_pulse_port.o
+    0x08009574   0x08009574   0x00000084   Code   RO         1191    i.format_ps_as_ns   tdc_pulse_port.o
+    0x080095f8   0x080095f8   0x0000001c   Code   RO         1923    i.fputc             usart.o
+    0x08009614   0x08009614   0x00000024   Code   RO         1582    i.freq_deci_valid   cable_cal.o
+    0x08009638   0x08009638   0x000014c4   Code   RO         1192    i.handle_command_line  tdc_pulse_port.o
+    0x0800aafc   0x0800aafc   0x00000158   Code   RO          499    i.hmi_app_init      hmi_app.o
+    0x0800ac54   0x0800ac54   0x0000000c   Code   RO          500    i.hmi_app_mark_dirty  hmi_app.o
+    0x0800ac60   0x0800ac60   0x0000007c   Code   RO          501    i.hmi_app_rx_complete  hmi_app.o
+    0x0800acdc   0x0800acdc   0x000001cc   Code   RO          502    i.hmi_app_task      hmi_app.o
+    0x0800aea8   0x0800aea8   0x00000028   Code   RO          503    i.hmi_app_uart_error  hmi_app.o
+    0x0800aed0   0x0800aed0   0x00000100   Code   RO         1691    i.init_adcs         coax_hw.o
+    0x0800afd0   0x0800afd0   0x0000015c   Code   RO         1692    i.init_freq_counter  coax_hw.o
+    0x0800b12c   0x0800b12c   0x00000070   Code   RO         1693    i.init_relays       coax_hw.o
+    0x0800b19c   0x0800b19c   0x0000009e   Code   RO         1694    i.init_single_adc   coax_hw.o
+    0x0800b23a   0x0800b23a   0x00000012   Code   RO         1022    i.is_space_ch       tdc_pulse_test.o
+    0x0800b24c   0x0800b24c   0x00000048   Code   RO          504    i.key_at            hmi_app.o
+    0x0800b294   0x0800b294   0x00000088   Code   RO         6166    i.led_init          led.o
+    0x0800b31c   0x0800b31c   0x000000a0   Code   RO           13    i.main              main.o
+    0x0800b3bc   0x0800b3bc   0x00000052   Code   RO         1023    i.match_word_ci     tdc_pulse_test.o
+    0x0800b40e   0x0800b40e   0x00000002   PAD
+    0x0800b410   0x0800b410   0x00000008   Code   RO          724    i.meter_get_cal     cable_meter.o
+    0x0800b418   0x0800b418   0x00000008   Code   RO          725    i.meter_get_tdc     cable_meter.o
+    0x0800b420   0x0800b420   0x000000b0   Code   RO          726    i.meter_init        cable_meter.o
+    0x0800b4d0   0x0800b4d0   0x00000024   Code   RO          727    i.meter_is_busy     cable_meter.o
+    0x0800b4f4   0x0800b4f4   0x00000088   Code   RO          728    i.meter_key         cable_meter.o
+    0x0800b57c   0x0800b57c   0x0000008c   Code   RO          729    i.meter_poll        cable_meter.o
+    0x0800b608   0x0800b608   0x00000024   Code   RO          730    i.meter_probe_open_cap_external  cable_meter.o
+    0x0800b62c   0x0800b62c   0x000005f8   Code   RO          731    i.meter_run_load_detect  cable_meter.o
+    0x0800bc24   0x0800bc24   0x00000048   Code   RO          732    i.meter_set_external_cap  cable_meter.o
+    0x0800bc6c   0x0800bc6c   0x00000054   Code   RO          733    i.meter_set_external_result  cable_meter.o
+    0x0800bcc0   0x0800bcc0   0x00000014   Code   RO          734    i.meter_set_speed   cable_meter.o
+    0x0800bcd4   0x0800bcd4   0x00000018   Code   RO          735    i.meter_set_t0      cable_meter.o
+    0x0800bcec   0x0800bcec   0x0000012c   Code   RO          505    i.parse_byte        hmi_app.o
+    0x0800be18   0x0800be18   0x00000120   Code   RO         1024    i.parse_c0_arg      tdc_pulse_test.o
+    0x0800bf38   0x0800bf38   0x00000120   Code   RO         1025    i.parse_decimal_num  tdc_pulse_test.o
+    0x0800c058   0x0800c058   0x0000012c   Code   RO         1026    i.parse_freq_arg    tdc_pulse_test.o
+    0x0800c184   0x0800c184   0x00000150   Code   RO         1027    i.parse_len_mm_arg  tdc_pulse_test.o
+    0x0800c2d4   0x0800c2d4   0x000000e4   Code   RO         1028    i.parse_opt_repeat  tdc_pulse_test.o
+    0x0800c3b8   0x0800c3b8   0x00000120   Code   RO         1029    i.parse_res_mohm_arg  tdc_pulse_test.o
+    0x0800c4d8   0x0800c4d8   0x00000184   Code   RO         1030    i.parse_speed_arg   tdc_pulse_test.o
+    0x0800c65c   0x0800c65c   0x00000134   Code   RO         1031    i.parse_t0_ps_arg   tdc_pulse_test.o
+    0x0800c790   0x0800c790   0x00000148   Code   RO         1032    i.parse_width_arg   tdc_pulse_test.o
+    0x0800c8d8   0x0800c8d8   0x00000038   Code   RO          952    i.port_delay_us     tdc_gp22_port.o
+    0x0800c910   0x0800c910   0x00000038   Code   RO         1193    i.port_delay_us     tdc_pulse_port.o
+    0x0800c948   0x0800c948   0x00000088   Code   RO         1194    i.port_fire_single  tdc_pulse_port.o
+    0x0800c9d0   0x0800c9d0   0x0000000a   Code   RO          953    i.port_get_tick_ms  tdc_gp22_port.o
+    0x0800c9da   0x0800c9da   0x00000002   PAD
+    0x0800c9dc   0x0800c9dc   0x000001b0   Code   RO          954    i.port_hw_init      tdc_gp22_port.o
+    0x0800cb8c   0x0800cb8c   0x0000001c   Code   RO          955    i.port_read_intn    tdc_gp22_port.o
+    0x0800cba8   0x0800cba8   0x0000004c   Code   RO         1195    i.port_reinit_tdc   tdc_pulse_port.o
+    0x0800cbf4   0x0800cbf4   0x00000020   Code   RO          956    i.port_set_en_start  tdc_gp22_port.o
+    0x0800cc14   0x0800cc14   0x00000020   Code   RO          957    i.port_set_rstn     tdc_gp22_port.o
+    0x0800cc34   0x0800cc34   0x00000064   Code   RO          958    i.port_spi_frame    tdc_gp22_port.o
+    0x0800cc98   0x0800cc98   0x00000054   Code   RO         1196    i.port_start_continuous  tdc_pulse_port.o
+    0x0800ccec   0x0800ccec   0x000000e8   Code   RO         1197    i.port_stop_continuous  tdc_pulse_port.o
+    0x0800cdd4   0x0800cdd4   0x00000170   Code   RO         1198    i.port_tim5_init    tdc_pulse_port.o
+    0x0800cf44   0x0800cf44   0x00000228   Code   RO          736    i.print_batch_report  cable_meter.o
+    0x0800d16c   0x0800d16c   0x00000178   Code   RO         1199    i.print_cal_info    tdc_pulse_port.o
+    0x0800d2e4   0x0800d2e4   0x00000044   Code   RO         1200    i.print_help_banner  tdc_pulse_port.o
+    0x0800d328   0x0800d328   0x00000124   Code   RO         1201    i.print_shot_failure  tdc_pulse_port.o
+    0x0800d44c   0x0800d44c   0x000000b8   Code   RO         1202    i.print_status_line  tdc_pulse_port.o
+    0x0800d504   0x0800d504   0x00000090   Code   RO          737    i.probe_open_cap    cable_meter.o
+    0x0800d594   0x0800d594   0x00000014   Code   RO          738    i.ps_to_mm          cable_meter.o
+    0x0800d5a8   0x0800d5a8   0x0000002c   Code   RO          739    i.reinit_tdc_preserve_cfg  cable_meter.o
+    0x0800d5d4   0x0800d5d4   0x00000038   Code   RO         1695    i.relay_apply_outputs  coax_hw.o
+    0x0800d60c   0x0800d60c   0x0000003c   Code   RO         1203    i.relay_path_name   tdc_pulse_port.o
+    0x0800d648   0x0800d648   0x0000002c   Code   RO         1696    i.relay_pin_level   coax_hw.o
+    0x0800d674   0x0800d674   0x00000444   Code   RO          506    i.render            hmi_app.o
+    0x0800dab8   0x0800dab8   0x000000c0   Code   RO         1204    i.run_and_print_self_test  tdc_pulse_port.o
+    0x0800db78   0x0800db78   0x000001dc   Code   RO          740    i.run_one_shot      cable_meter.o
+    0x0800dd54   0x0800dd54   0x000001a2   Code   RO         1033    i.run_single_attempt  tdc_pulse_test.o
+    0x0800def6   0x0800def6   0x00000002   PAD
+    0x0800def8   0x0800def8   0x00000044   Code   RO          507    i.screen_cmd        hmi_app.o
+    0x0800df3c   0x0800df3c   0x0000002e   Code   RO          867    i.send_opcode       tdc_gp22.o
+    0x0800df6a   0x0800df6a   0x00000002   PAD
+    0x0800df6c   0x0800df6c   0x0000002c   Code   RO          508    i.set_text          hmi_app.o
+    0x0800df98   0x0800df98   0x00000028   Code   RO         1034    i.shot_delay_us     tdc_pulse_test.o
+    0x0800dfc0   0x0800dfc0   0x00000028   Code   RO         1035    i.skip_opt_assign   tdc_pulse_test.o
+    0x0800dfe8   0x0800dfe8   0x0000001a   Code   RO         1036    i.skip_spaces       tdc_pulse_test.o
+    0x0800e002   0x0800e002   0x00000002   PAD
+    0x0800e004   0x0800e004   0x00000020   Code   RO         1205    i.sync_ctrl_from_cal  tdc_pulse_port.o
+    0x0800e024   0x0800e024   0x00000092   Code   RO         1037    i.sync_gp22_reg0    tdc_pulse_test.o
+    0x0800e0b6   0x0800e0b6   0x00000002   PAD
+    0x0800e0b8   0x0800e0b8   0x000000c8   Code   RO         1841    i.sys_cache_enable  sys.o
+    0x0800e180   0x0800e180   0x0000015c   Code   RO         1846    i.sys_stm32_clock_init  sys.o
+    0x0800e2dc   0x0800e2dc   0x00000014   Code   RO         1038    i.tdc_cmd_line_init  tdc_pulse_test.o
+    0x0800e2f0   0x0800e2f0   0x0000003e   Code   RO         1039    i.tdc_cmd_line_poll_timeout  tdc_pulse_test.o
+    0x0800e32e   0x0800e32e   0x000000a8   Code   RO         1040    i.tdc_cmd_line_push_byte  tdc_pulse_test.o
+    0x0800e3d6   0x0800e3d6   0x0000000e   Code   RO          868    i.tdc_gp22_arm      tdc_gp22.o
+    0x0800e3e4   0x0800e3e4   0x00000104   Code   RO          869    i.tdc_gp22_build_regs  tdc_gp22.o
+    0x0800e4e8   0x0800e4e8   0x00000024   Code   RO          870    i.tdc_gp22_config_default  tdc_gp22.o
+    0x0800e50c   0x0800e50c   0x0000010c   Code   RO          871    i.tdc_gp22_init     tdc_gp22.o
+    0x0800e618   0x0800e618   0x0000011e   Code   RO          959    i.tdc_gp22_port_configure  tdc_gp22_port.o
+    0x0800e736   0x0800e736   0x00000032   Code   RO          960    i.tdc_gp22_port_init  tdc_gp22_port.o
+    0x0800e768   0x0800e768   0x000000e0   Code   RO          872    i.tdc_gp22_q16_to_ps  tdc_gp22.o
+    0x0800e848   0x0800e848   0x00000046   Code   RO          873    i.tdc_gp22_read_reg1_hi  tdc_gp22.o
+    0x0800e88e   0x0800e88e   0x0000005c   Code   RO          874    i.tdc_gp22_read_res0  tdc_gp22.o
+    0x0800e8ea   0x0800e8ea   0x0000004c   Code   RO          875    i.tdc_gp22_read_stat  tdc_gp22.o
+    0x0800e936   0x0800e936   0x00000002   PAD
+    0x0800e938   0x0800e938   0x00000080   Code   RO          876    i.tdc_gp22_self_test  tdc_gp22.o
+    0x0800e9b8   0x0800e9b8   0x000000fc   Code   RO          877    i.tdc_gp22_wait_and_read  tdc_gp22.o
+    0x0800eab4   0x0800eab4   0x0000005c   Code   RO          878    i.tdc_gp22_write_reg  tdc_gp22.o
+    0x0800eb10   0x0800eb10   0x0000000e   Code   RO         1206    i.tdc_pulse_hw_delay_us  tdc_pulse_port.o
+    0x0800eb1e   0x0800eb1e   0x00000002   PAD
+    0x0800eb20   0x0800eb20   0x00000060   Code   RO         1207    i.tdc_pulse_hw_fire_one  tdc_pulse_port.o
+    0x0800eb80   0x0800eb80   0x00000028   Code   RO         1208    i.tdc_pulse_hw_init  tdc_pulse_port.o
+    0x0800eba8   0x0800eba8   0x00000030   Code   RO         1209    i.tdc_pulse_hw_stop  tdc_pulse_port.o
+    0x0800ebd8   0x0800ebd8   0x000000b4   Code   RO         1210    i.tdc_pulse_port_init  tdc_pulse_port.o
+    0x0800ec8c   0x0800ec8c   0x000000fc   Code   RO         1211    i.tdc_pulse_port_task  tdc_pulse_port.o
+    0x0800ed88   0x0800ed88   0x00000030   Code   RO         1212    i.tdc_pulse_port_uart_rx_byte  tdc_pulse_port.o
+    0x0800edb8   0x0800edb8   0x00000248   Code   RO         1041    i.tdc_sync_apply_setting  tdc_pulse_test.o
+    0x0800f000   0x0800f000   0x0000014c   Code   RO         1042    i.tdc_sync_calc_cont_plan  tdc_pulse_test.o
+    0x0800f14c   0x0800f14c   0x00000090   Code   RO         1043    i.tdc_sync_calc_one_shot_plan  tdc_pulse_test.o
+    0x0800f1dc   0x0800f1dc   0x00000064   Code   RO         1044    i.tdc_sync_ctrl_init  tdc_pulse_test.o
+    0x0800f240   0x0800f240   0x00000f78   Code   RO         1045    i.tdc_sync_parse_cmd  tdc_pulse_test.o
+    0x080101b8   0x080101b8   0x00000054   Code   RO         1046    i.tdc_sync_ps_to_length_mm  tdc_pulse_test.o
+    0x0801020c   0x0801020c   0x00000210   Code   RO         1047    i.tdc_sync_run_batch  tdc_pulse_test.o
+    0x0801041c   0x0801041c   0x00000016   Code   RO         1049    i.to_lower_ch       tdc_pulse_test.o
+    0x08010432   0x08010432   0x00000002   PAD
+    0x08010434   0x08010434   0x00000038   Code   RO         1924    i.usart_init        usart.o
+    0x0801046c   0x0801046c   0x000000a2   Code   RO         6269    x$fpl$dfltll        fz_wv.l(dfltll_clz.o)
+    0x0801050e   0x0801050e   0x0000000a   Code   RO         6398    x$fpl$fpinit        fz_wv.l(fpinit.o)
+    0x08010518   0x08010518   0x00000000   Code   RO         6291    x$fpl$usenofp       fz_wv.l(usenofp.o)
+    0x08010518   0x08010518   0x00000010   Data   RO          456    .constdata          system_stm32h7xx.o
+    0x08010528   0x08010528   0x0000010c   Data   RO          510    .constdata          hmi_app.o
+    0x08010634   0x08010634   0x00000002   Data   RO          879    .constdata          tdc_gp22.o
+    0x08010636   0x08010636   0x00000018   Data   RO         5319    .constdata          stm32h7xx_hal_uart.o
+    0x0801064e   0x0801064e   0x00000028   Data   RO         6217    .constdata          c_w.l(_printf_hex_int.o)
+    0x08010676   0x08010676   0x00000011   Data   RO         6252    .constdata          c_w.l(__printf_flags_ss_wp.o)
+    0x08010687   0x08010687   0x00000001   PAD
+    0x08010688   0x08010688   0x000000e6   Data   RO           14    .conststring        main.o
+    0x0801076e   0x0801076e   0x00000002   PAD
+    0x08010770   0x08010770   0x00000333   Data   RO          511    .conststring        hmi_app.o
+    0x08010aa3   0x08010aa3   0x00000001   PAD
+    0x08010aa4   0x08010aa4   0x0000070d   Data   RO          742    .conststring        cable_meter.o
+    0x080111b1   0x080111b1   0x00000003   PAD
+    0x080111b4   0x080111b4   0x00000e50   Data   RO         1214    .conststring        tdc_pulse_port.o
+    0x08012004   0x08012004   0x00000020   Data   RO         6447    Region$$Table       anon$$obj.o
 
 
-    Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x08012020, Size: 0x000021f8, Max: 0x00080000, ABSOLUTE)
+    Execution Region RW_IRAM2 (Exec base: 0x24000000, Load base: 0x08012024, Size: 0x000021f8, Max: 0x00080000, ABSOLUTE)
 
     Exec Addr    Load Addr    Size         Type   Attr      Idx    E Section Name        Object
 
-    0x24000000   0x08012020   0x00000008   Data   RW          747    .data               system_stm32h7xx.o
-    0x24000008   0x08012028   0x00000030   Data   RW          802    .data               hmi_app.o
-    0x24000038   0x08012058   0x00000031   Data   RW         1046    .data               cable_meter.o
-    0x24000069   0x08012089   0x00000001   Data   RW         1274    .data               tdc_gp22_port.o
-    0x2400006a   0x0801208a   0x00000002   PAD
-    0x2400006c   0x0801208c   0x0000000c   Data   RW         1527    .data               tdc_pulse_port.o
-    0x24000078   0x08012098   0x00000006   Data   RW         2013    .data               coax_hw.o
-    0x2400007e   0x0801209e   0x00000002   PAD
-    0x24000080   0x080120a0   0x00000004   Data   RW         2114    .data               delay.o
-    0x24000084   0x080120a4   0x00000007   Data   RW         2244    .data               usart.o
-    0x2400008b   0x080120ab   0x00000001   PAD
-    0x2400008c   0x080120ac   0x00000009   Data   RW         2360    .data               stm32h7xx_hal.o
-    0x24000095   0x080120b5   0x00000003   PAD
-    0x24000098        -       0x0000019d   Zero   RW          799    .bss                hmi_app.o
-    0x24000235   0x080120b5   0x00000003   PAD
-    0x24000238        -       0x00000228   Zero   RW         1044    .bss                cable_meter.o
-    0x24000460        -       0x00000088   Zero   RW         1273    .bss                tdc_gp22_port.o
-    0x240004e8        -       0x00000ff0   Zero   RW         1525    .bss                tdc_pulse_port.o
-    0x240014d8        -       0x00000160   Zero   RW         2012    .bss                coax_hw.o
-    0x24001638        -       0x0000015c   Zero   RW         2243    .bss                usart.o
-    0x24001794        -       0x00000060   Zero   RW         6651    .bss                c_w.l(libspace.o)
-    0x240017f4   0x080120b5   0x00000004   PAD
+    0x24000000   0x08012024   0x00000008   Data   RW          457    .data               system_stm32h7xx.o
+    0x24000008   0x0801202c   0x00000030   Data   RW          512    .data               hmi_app.o
+    0x24000038   0x0801205c   0x00000031   Data   RW          743    .data               cable_meter.o
+    0x24000069   0x0801208d   0x00000001   Data   RW          962    .data               tdc_gp22_port.o
+    0x2400006a   0x0801208e   0x00000002   PAD
+    0x2400006c   0x08012090   0x0000000c   Data   RW         1215    .data               tdc_pulse_port.o
+    0x24000078   0x0801209c   0x00000006   Data   RW         1698    .data               coax_hw.o
+    0x2400007e   0x080120a2   0x00000002   PAD
+    0x24000080   0x080120a4   0x00000004   Data   RW         1799    .data               delay.o
+    0x24000084   0x080120a8   0x00000007   Data   RW         1926    .data               usart.o
+    0x2400008b   0x080120af   0x00000001   PAD
+    0x2400008c   0x080120b0   0x00000009   Data   RW         2042    .data               stm32h7xx_hal.o
+    0x24000095   0x080120b9   0x00000003   PAD
+    0x24000098        -       0x0000019d   Zero   RW          509    .bss                hmi_app.o
+    0x24000235   0x080120b9   0x00000003   PAD
+    0x24000238        -       0x00000228   Zero   RW          741    .bss                cable_meter.o
+    0x24000460        -       0x00000088   Zero   RW          961    .bss                tdc_gp22_port.o
+    0x240004e8        -       0x00000ff0   Zero   RW         1213    .bss                tdc_pulse_port.o
+    0x240014d8        -       0x00000160   Zero   RW         1697    .bss                coax_hw.o
+    0x24001638        -       0x0000015c   Zero   RW         1925    .bss                usart.o
+    0x24001794        -       0x00000060   Zero   RW         6330    .bss                c_w.l(libspace.o)
+    0x240017f4   0x080120b9   0x00000004   PAD
     0x240017f8        -       0x00000200   Zero   RW            2    HEAP                startup_stm32h743xx.o
     0x240019f8        -       0x00000800   Zero   RW            1    STACK               startup_stm32h743xx.o
 
@@ -3943,13 +3943,13 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   Object Name
 
-      2932        178          0          0          0      15267   cable_cal.o
-      4396        684       1805         49        552      19144   cable_meter.o
+      2936        178          0          0          0      15267   cable_cal.o
+      4396        684       1805         49        552      17740   cable_meter.o
       1914        178          0          6        352      17562   coax_hw.o
        114         10          0          4          0       2559   delay.o
-      2616        690       1087         48        413      16035   hmi_app.o
+      2616        690       1087         48        413      11075   hmi_app.o
        136          8          0          0          0        955   led.o
-       160         26        230          0          0       9710   main.o
+       160         26        230          0          0    1337343   main.o
         72         30        664          0       2560        984   startup_stm32h743xx.o
        254         54          0          9          0      23947   stm32h7xx_hal.o
       3984        308          0          0          0      80340   stm32h7xx_hal_adc.o
@@ -3965,7 +3965,7 @@ Image component sizes
         52          0          0          0          0       1188   stm32h7xx_hal_tim_ex.o
       5978        206         24          0          0      39185   stm32h7xx_hal_uart.o
          6          0          0          0          0       2305   stm32h7xx_hal_uart_ex.o
-        34          0          0          0          0    1325615   stm32h7xx_it.o
+        34          0          0          0          0       4346   stm32h7xx_it.o
        548         22          0          0          0       3678   sys.o
        336         46         16          8          0       2161   system_stm32h7xx.o
       1558         38          2          0          0      10445   tdc_gp22.o
@@ -3975,7 +3975,7 @@ Image component sizes
        480         60          0          7        348       5789   usart.o
 
     ----------------------------------------------------------------------
-     63870       6174       7530        152       8444    2856499   Object Totals
+     63874       6174       7530        152       8444    2856499   Object Totals
          0          0         32          0          0          0   (incl. Generated)
         48          0          6          8          3          0   (incl. Padding)
 
@@ -4053,15 +4053,15 @@ Image component sizes
 
       Code (inc. data)   RO Data    RW Data    ZI Data      Debug   
 
-     66172       6230       7588        152       8544    2831211   Grand Totals
-     66172       6230       7588        152       8544    2831211   ELF Image Totals
-     66172       6230       7588        152          0          0   ROM Totals
+     66176       6230       7588        152       8544    2831211   Grand Totals
+     66176       6230       7588        152       8544    2831211   ELF Image Totals
+     66176       6230       7588        152          0          0   ROM Totals
 
 ==============================================================================
 
-    Total RO  Size (Code + RO Data)                73760 (  72.03kB)
+    Total RO  Size (Code + RO Data)                73764 (  72.04kB)
     Total RW  Size (RW Data + ZI Data)              8696 (   8.49kB)
-    Total ROM Size (Code + RO Data + RW Data)      73912 (  72.18kB)
+    Total ROM Size (Code + RO Data + RW Data)      73916 (  72.18kB)
 
 ==============================================================================
 

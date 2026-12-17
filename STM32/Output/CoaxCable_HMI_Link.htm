@@ -3,7 +3,7 @@
 <title>Static Call Graph - [..\..\Output\CoaxCable_HMI_Link.axf]</title></head>
 <body><HR>
 <H1>Static Call Graph for image ..\..\Output\CoaxCable_HMI_Link.axf</H1><HR>
-<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Thu Dec 17 17:34:48 2026
+<BR><P>#&#060CALLGRAPH&#062# ARM Linker, 5060528: Last Updated: Thu Dec 17 18:41:23 2026
 <BR><P>
 <H3>Maximum Stack Usage =        856 bytes + Unknown(Functions without stacksize, Cycles, Untraceable Function Pointers)</H3><H3>
 Call chain for Maximum Stack Depth:</H3>
@@ -798,17 +798,7 @@ Global Symbols
 <P><STRONG><a name="[c8]"></a>__aeabi_uldivmod</STRONG> (Thumb, 0 bytes, Stack size 48 bytes, lludivv7m.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 48<LI>Call Chain = __aeabi_uldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1cb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_q16_to_ps
-<LI><a href="#[1c2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_build_regs
-<LI><a href="#[15b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_freq_measure
-<LI><a href="#[159]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_adc_read
-<LI><a href="#[156]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_ps_to_length_mm
-<LI><a href="#[14e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_apply_single_tdc
-<LI><a href="#[14c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_apply_single_cap
-<LI><a href="#[14b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_adc_to_res_mohm
-<LI><a href="#[166]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;finish
-<LI><a href="#[152]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_finish_two_point
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 <LI><a href="#[174]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_ps_as_ns
 <LI><a href="#[1c0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_ps_to_length_mm
 <LI><a href="#[1ce]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_calc_one_shot_plan
@@ -820,8 +810,18 @@ Global Symbols
 <LI><a href="#[1ad]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;parse_len_mm_arg
 <LI><a href="#[1ac]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;parse_freq_arg
 <LI><a href="#[1a9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;parse_c0_arg
+<LI><a href="#[1cb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_q16_to_ps
+<LI><a href="#[1c2]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_build_regs
+<LI><a href="#[15b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_freq_measure
+<LI><a href="#[159]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_adc_read
+<LI><a href="#[156]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_ps_to_length_mm
+<LI><a href="#[14e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_apply_single_tdc
+<LI><a href="#[14c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_apply_single_cap
+<LI><a href="#[14b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_adc_to_res_mohm
+<LI><a href="#[166]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;finish
 <LI><a href="#[c7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;_ll_sdiv
 <LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<LI><a href="#[152]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_finish_two_point
 </UL>
 
 <P><STRONG><a name="[1f5]"></a>_ll_udiv</STRONG> (Thumb, 238 bytes, Stack size 48 bytes, lludivv7m.o(.text), UNUSED)
@@ -835,10 +835,10 @@ Global Symbols
 <P><STRONG><a name="[14f]"></a>__aeabi_ldivmod</STRONG> (Thumb, 0 bytes, Stack size 8 bytes, llsdiv.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = __aeabi_ldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1cb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_q16_to_ps
+<BR>[Called By]<UL><LI><a href="#[186]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_run_batch
+<LI><a href="#[1cb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_q16_to_ps
 <LI><a href="#[14e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_apply_single_tdc
 <LI><a href="#[152]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_finish_two_point
-<LI><a href="#[186]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_run_batch
 </UL>
 
 <P><STRONG><a name="[c7]"></a>_ll_sdiv</STRONG> (Thumb, 72 bytes, Stack size 8 bytes, llsdiv.o(.text), UNUSED)
@@ -856,15 +856,15 @@ Global Symbols
 <LI><a href="#[19e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_init
 <LI><a href="#[18e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_init
 <LI><a href="#[c1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
-<LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
-<LI><a href="#[16a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_batch_report
-<LI><a href="#[166]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;finish
 <LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
 <LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_status_line
 <LI><a href="#[18c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_shot_failure
 <LI><a href="#[177]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_help_banner
 <LI><a href="#[179]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_cal_info
 <LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
+<LI><a href="#[16a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_batch_report
+<LI><a href="#[166]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;finish
 </UL>
 
 <P><STRONG><a name="[cb]"></a>__2sprintf</STRONG> (Thumb, 34 bytes, Stack size 32 bytes, noretval__2sprintf.o(.text))
@@ -945,11 +945,11 @@ Global Symbols
 <P><STRONG><a name="[d5]"></a>__aeabi_memcpy4</STRONG> (Thumb, 0 bytes, Stack size 8 bytes, rt_memcpy_w.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 8<LI>Call Chain = __aeabi_memcpy4
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
-<LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
-<LI><a href="#[192]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;render
+<BR>[Called By]<UL><LI><a href="#[192]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;render
 <LI><a href="#[186]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_run_batch
 <LI><a href="#[189]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_apply_setting
+<LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
+<LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
 <LI><a href="#[d4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__rt_memcpy
 </UL>
 
@@ -962,8 +962,15 @@ Global Symbols
 <P><STRONG><a name="[144]"></a>__aeabi_memclr4</STRONG> (Thumb, 0 bytes, Stack size 4 bytes, rt_memclr_w.o(.text))
 <BR><BR>[Stack]<UL><LI>Max Depth = 4<LI>Call Chain = __aeabi_memclr4
 </UL>
-<BR>[Called By]<UL><LI><a href="#[19e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_init
+<BR>[Called By]<UL><LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_key
+<LI><a href="#[19e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_init
 <LI><a href="#[18e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_init
+<LI><a href="#[1b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_tim5_init
+<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[186]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_run_batch
+<LI><a href="#[176]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_parse_cmd
+<LI><a href="#[1cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_ctrl_init
+<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_cmd_line_init
 <LI><a href="#[1b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_hw_init
 <LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
 <LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
@@ -975,17 +982,10 @@ Global Symbols
 <LI><a href="#[14a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_one_shot
 <LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;probe_open_cap
 <LI><a href="#[143]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;begin
-<LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_key
 <LI><a href="#[195]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_single_adc
 <LI><a href="#[15d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_relays
 <LI><a href="#[15f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_freq_counter
 <LI><a href="#[15e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_adcs
-<LI><a href="#[1b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_tim5_init
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
-<LI><a href="#[186]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_run_batch
-<LI><a href="#[176]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_parse_cmd
-<LI><a href="#[1cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_ctrl_init
-<LI><a href="#[1c5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_cmd_line_init
 </UL>
 
 <P><STRONG><a name="[1fc]"></a>__aeabi_memclr8</STRONG> (Thumb, 0 bytes, Stack size 4 bytes, rt_memclr_w.o(.text), UNUSED)
@@ -1239,10 +1239,10 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[f8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;delay_ms
 </UL>
-<BR>[Called By]<UL><LI><a href="#[a8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_delay_us
-<LI><a href="#[160]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_set_raw
-<LI><a href="#[ad]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_delay_us
+<BR>[Called By]<UL><LI><a href="#[ad]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_delay_us
 <LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[a8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_delay_us
+<LI><a href="#[160]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_set_raw
 </UL>
 
 <P><STRONG><a name="[1c4]"></a>HAL_EnableCompensationCell</STRONG> (Thumb, 14 bytes, Stack size 0 bytes, stm32h7xx_hal.o(i.HAL_EnableCompensationCell))
@@ -1254,12 +1254,12 @@ Global Symbols
 </UL>
 <BR>[Called By]<UL><LI><a href="#[198]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;led_init
 <LI><a href="#[18e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_init
+<LI><a href="#[1b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_tim5_init
 <LI><a href="#[1b4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_hw_init
+<LI><a href="#[131]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_MspInit
 <LI><a href="#[15d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_relays
 <LI><a href="#[15f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_freq_counter
 <LI><a href="#[15e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_adcs
-<LI><a href="#[1b6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_tim5_init
-<LI><a href="#[131]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_MspInit
 </UL>
 
 <P><STRONG><a name="[1b5]"></a>HAL_GPIO_ReadPin</STRONG> (Thumb, 16 bytes, Stack size 0 bytes, stm32h7xx_hal_gpio.o(i.HAL_GPIO_ReadPin))
@@ -1277,31 +1277,31 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[df]"></a>HAL_GetREVID</STRONG> (Thumb, 8 bytes, Stack size 0 bytes, stm32h7xx_hal.o(i.HAL_GetREVID))
-<BR><BR>[Called By]<UL><LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_Init
+<BR><BR>[Called By]<UL><LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_OscConfig
+<LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_Init
 <LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;ADC_ConfigureBoostMode
-<LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_OscConfig
 </UL>
 
 <P><STRONG><a name="[e4]"></a>HAL_GetTick</STRONG> (Thumb, 6 bytes, Stack size 0 bytes, stm32h7xx_hal.o(i.HAL_GetTick))
-<BR><BR>[Called By]<UL><LI><a href="#[1a1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_port_task
+<BR><BR>[Called By]<UL><LI><a href="#[13c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Transmit
+<LI><a href="#[1a1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_port_task
 <LI><a href="#[18f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_task
 <LI><a href="#[18e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_init
 <LI><a href="#[a7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_get_tick_ms
 <LI><a href="#[110]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_SPI_TransmitReceive
-<LI><a href="#[13c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Transmit
+<LI><a href="#[13d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_WaitOnFlagUntilTimeout
+<LI><a href="#[134]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_CheckIdleState
+<LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_OscConfig
+<LI><a href="#[10a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_ClockConfig
+<LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_PeriphCLKConfig
 <LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_PollForConversion
 <LI><a href="#[f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_DMA_Abort
 <LI><a href="#[e7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;ADC_Enable
 <LI><a href="#[e5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;ADC_Disable
 <LI><a href="#[e0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;ADC_ConversionStop
-<LI><a href="#[10c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_OscConfig
-<LI><a href="#[10a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_ClockConfig
-<LI><a href="#[107]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_PeriphCLKConfig
-<LI><a href="#[112]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SPI_WaitOnFlagUntilTimeout
 <LI><a href="#[109]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RCCEx_PLL3_Config
 <LI><a href="#[108]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;RCCEx_PLL2_Config
-<LI><a href="#[13d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_WaitOnFlagUntilTimeout
-<LI><a href="#[134]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_CheckIdleState
+<LI><a href="#[112]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;SPI_WaitOnFlagUntilTimeout
 </UL>
 
 <P><STRONG><a name="[13e]"></a>HAL_IncTick</STRONG> (Thumb, 16 bytes, Stack size 0 bytes, stm32h7xx_hal.o(i.HAL_IncTick))
@@ -1352,8 +1352,8 @@ Global Symbols
 <LI><a href="#[100]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__NVIC_GetPriorityGrouping
 </UL>
 <BR>[Called By]<UL><LI><a href="#[18e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_init
-<LI><a href="#[fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_InitTick
 <LI><a href="#[131]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_MspInit
+<LI><a href="#[fc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_InitTick
 </UL>
 
 <P><STRONG><a name="[fa]"></a>HAL_NVIC_SetPriorityGrouping</STRONG> (Thumb, 32 bytes, Stack size 0 bytes, stm32h7xx_hal_cortex.o(i.HAL_NVIC_SetPriorityGrouping))
@@ -1369,8 +1369,8 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetHCLKFreq
 </UL>
-<BR>[Called By]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPeriphCLKFreq
-<LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<BR>[Called By]<UL><LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPeriphCLKFreq
 </UL>
 
 <P><STRONG><a name="[103]"></a>HAL_RCCEx_GetPLL1ClockFreq</STRONG> (Thumb, 536 bytes, Stack size 16 bytes, stm32h7xx_hal_rcc_ex.o(i.HAL_RCCEx_GetPLL1ClockFreq))
@@ -1382,25 +1382,25 @@ Global Symbols
 <P><STRONG><a name="[104]"></a>HAL_RCCEx_GetPLL2ClockFreq</STRONG> (Thumb, 536 bytes, Stack size 16 bytes, stm32h7xx_hal_rcc_ex.o(i.HAL_RCCEx_GetPLL2ClockFreq))
 <BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = HAL_RCCEx_GetPLL2ClockFreq
 </UL>
-<BR>[Called By]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPeriphCLKFreq
-<LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<BR>[Called By]<UL><LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPeriphCLKFreq
 </UL>
 
 <P><STRONG><a name="[105]"></a>HAL_RCCEx_GetPLL3ClockFreq</STRONG> (Thumb, 536 bytes, Stack size 16 bytes, stm32h7xx_hal_rcc_ex.o(i.HAL_RCCEx_GetPLL3ClockFreq))
 <BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = HAL_RCCEx_GetPLL3ClockFreq
 </UL>
-<BR>[Called By]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPeriphCLKFreq
-<LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<BR>[Called By]<UL><LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPeriphCLKFreq
 </UL>
 
 <P><STRONG><a name="[de]"></a>HAL_RCCEx_GetPeriphCLKFreq</STRONG> (Thumb, 2216 bytes, Stack size 64 bytes, stm32h7xx_hal_rcc_ex.o(i.HAL_RCCEx_GetPeriphCLKFreq))
 <BR><BR>[Stack]<UL><LI>Max Depth = 100<LI>Call Chain = HAL_RCCEx_GetPeriphCLKFreq &rArr; HAL_RCCEx_GetD3PCLK1Freq &rArr; HAL_RCC_GetHCLKFreq &rArr; HAL_RCC_GetSysClockFreq
 </UL>
-<BR>[Calls]<UL><LI><a href="#[105]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPLL3ClockFreq
+<BR>[Calls]<UL><LI><a href="#[106]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK1Freq
+<LI><a href="#[105]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPLL3ClockFreq
 <LI><a href="#[104]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPLL2ClockFreq
 <LI><a href="#[103]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPLL1ClockFreq
 <LI><a href="#[102]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetD3PCLK1Freq
-<LI><a href="#[106]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK1Freq
 </UL>
 <BR>[Called By]<UL><LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;ADC_ConfigureBoostMode
 </UL>
@@ -1431,9 +1431,9 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[fb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetSysClockFreq
 </UL>
 <BR>[Called By]<UL><LI><a href="#[dc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;ADC_ConfigureBoostMode
-<LI><a href="#[102]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetD3PCLK1Freq
 <LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK2Freq
 <LI><a href="#[106]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK1Freq
+<LI><a href="#[102]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetD3PCLK1Freq
 </UL>
 
 <P><STRONG><a name="[106]"></a>HAL_RCC_GetPCLK1Freq</STRONG> (Thumb, 26 bytes, Stack size 4 bytes, stm32h7xx_hal_rcc.o(i.HAL_RCC_GetPCLK1Freq))
@@ -1441,8 +1441,8 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetHCLKFreq
 </UL>
-<BR>[Called By]<UL><LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPeriphCLKFreq
-<LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<BR>[Called By]<UL><LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<LI><a href="#[de]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPeriphCLKFreq
 </UL>
 
 <P><STRONG><a name="[10b]"></a>HAL_RCC_GetPCLK2Freq</STRONG> (Thumb, 26 bytes, Stack size 4 bytes, stm32h7xx_hal_rcc.o(i.HAL_RCC_GetPCLK2Freq))
@@ -1457,8 +1457,8 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 20<LI>Call Chain = HAL_RCC_GetSysClockFreq
 </UL>
 <BR>[Called By]<UL><LI><a href="#[f9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_Init
-<LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetHCLKFreq
 <LI><a href="#[10a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_ClockConfig
+<LI><a href="#[dd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetHCLKFreq
 </UL>
 
 <P><STRONG><a name="[10c]"></a>HAL_RCC_OscConfig</STRONG> (Thumb, 2130 bytes, Stack size 32 bytes, stm32h7xx_hal_rcc.o(i.HAL_RCC_OscConfig))
@@ -1604,14 +1604,14 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = HAL_UART_IRQHandler &rArr; HAL_DMA_Abort
 </UL>
 <BR>[Calls]<UL><LI><a href="#[126]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_ErrorCallback
-<LI><a href="#[f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_DMA_Abort
-<LI><a href="#[12a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_DMA_Abort_IT
+<LI><a href="#[12d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_EndTransmit_IT
+<LI><a href="#[129]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_EndRxTransfer
 <LI><a href="#[12b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_RxEventCallback
 <LI><a href="#[12c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_WakeupCallback
 <LI><a href="#[12e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_TxFifoEmptyCallback
 <LI><a href="#[12f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_RxFifoFullCallback
-<LI><a href="#[12d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_EndTransmit_IT
-<LI><a href="#[129]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_EndRxTransfer
+<LI><a href="#[f6]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_DMA_Abort
+<LI><a href="#[12a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_DMA_Abort_IT
 </UL>
 <BR>[Called By]<UL><LI><a href="#[33]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;USART2_IRQHandler
 <LI><a href="#[32]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;USART1_IRQHandler
@@ -1620,10 +1620,10 @@ Global Symbols
 <P><STRONG><a name="[130]"></a>HAL_UART_Init</STRONG> (Thumb, 120 bytes, Stack size 8 bytes, stm32h7xx_hal_uart.o(i.HAL_UART_Init))
 <BR><BR>[Stack]<UL><LI>Max Depth = 128<LI>Call Chain = HAL_UART_Init &rArr; UART_SetConfig &rArr; __aeabi_uldivmod
 </UL>
-<BR>[Calls]<UL><LI><a href="#[131]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_MspInit
-<LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
+<BR>[Calls]<UL><LI><a href="#[133]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_SetConfig
 <LI><a href="#[134]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_CheckIdleState
 <LI><a href="#[132]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_AdvFeatureConfig
+<LI><a href="#[131]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_MspInit
 </UL>
 <BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usart_init
 <LI><a href="#[18e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_init
@@ -1644,11 +1644,11 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[138]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;UART_Start_Receive_IT
 </UL>
-<BR>[Called By]<UL><LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usart_init
+<BR>[Called By]<UL><LI><a href="#[13a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_rx_complete
+<LI><a href="#[19d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;usart_init
 <LI><a href="#[1a1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_port_task
 <LI><a href="#[18f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_task
 <LI><a href="#[18e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_init
-<LI><a href="#[13a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_rx_complete
 <LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
 </UL>
 
@@ -1739,11 +1739,11 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 120<LI>Call Chain = UART_SetConfig &rArr; __aeabi_uldivmod
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
+<LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK2Freq
+<LI><a href="#[106]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK1Freq
 <LI><a href="#[105]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPLL3ClockFreq
 <LI><a href="#[104]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetPLL2ClockFreq
 <LI><a href="#[102]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCCEx_GetD3PCLK1Freq
-<LI><a href="#[10b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK2Freq
-<LI><a href="#[106]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_RCC_GetPCLK1Freq
 </UL>
 <BR>[Called By]<UL><LI><a href="#[130]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Init
 </UL>
@@ -1794,9 +1794,9 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[150]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_classify_load
+<BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[150]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_classify_load
 <LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 </UL>
 
 <P><STRONG><a name="[14c]"></a>cable_cal_apply_single_cap</STRONG> (Thumb, 152 bytes, Stack size 40 bytes, cable_cal.o(i.cable_cal_apply_single_cap))
@@ -1805,8 +1805,8 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[14d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_freq_to_cap_deci_pf
 <LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;probe_open_cap
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;probe_open_cap
 </UL>
 
 <P><STRONG><a name="[14e]"></a>cable_cal_apply_single_tdc</STRONG> (Thumb, 200 bytes, Stack size 56 bytes, cable_cal.o(i.cable_cal_apply_single_tdc))
@@ -1815,16 +1815,16 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[14f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_ldivmod
 <LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[166]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;finish
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[166]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;finish
 </UL>
 
 <P><STRONG><a name="[150]"></a>cable_cal_classify_load</STRONG> (Thumb, 566 bytes, Stack size 88 bytes, cable_cal.o(i.cable_cal_classify_load))
 <BR><BR>[Stack]<UL><LI>Max Depth = 208<LI>Call Chain = cable_cal_classify_load &rArr; cable_cal_adc_to_res_mohm &rArr; __aeabi_uldivmod
 </UL>
 <BR>[Calls]<UL><LI><a href="#[14b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_adc_to_res_mohm
-<LI><a href="#[151]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;freq_deci_valid
 <LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[151]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;freq_deci_valid
 </UL>
 <BR>[Called By]<UL><LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
 </UL>
@@ -1833,10 +1833,10 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 216<LI>Call Chain = cable_cal_finish_two_point &rArr; cable_cal_freq_to_cap_deci_pf &rArr; cable_cal_freq_diff_to_cap_deci_pf
 </UL>
 <BR>[Calls]<UL><LI><a href="#[14d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_freq_to_cap_deci_pf
-<LI><a href="#[151]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;freq_deci_valid
 <LI><a href="#[153]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_l2d
 <LI><a href="#[14f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_ldivmod
 <LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
+<LI><a href="#[151]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;freq_deci_valid
 </UL>
 <BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 </UL>
@@ -1854,13 +1854,13 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[154]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_freq_diff_to_cap_deci_pf
 </UL>
-<BR>[Called By]<UL><LI><a href="#[14c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_apply_single_cap
+<BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[14c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_apply_single_cap
 <LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;probe_open_cap
 <LI><a href="#[152]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_finish_two_point
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 </UL>
 
-<P><STRONG><a name="[155]"></a>cable_cal_init</STRONG> (Thumb, 74 bytes, Stack size 8 bytes, cable_cal.o(i.cable_cal_init))
+<P><STRONG><a name="[155]"></a>cable_cal_init</STRONG> (Thumb, 78 bytes, Stack size 8 bytes, cable_cal.o(i.cable_cal_init))
 <BR><BR>[Stack]<UL><LI>Max Depth = 12<LI>Call Chain = cable_cal_init &rArr; __aeabi_memclr4
 </UL>
 <BR>[Calls]<UL><LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
@@ -1918,15 +1918,15 @@ Global Symbols
 <P><STRONG><a name="[159]"></a>coax_hw_adc_read</STRONG> (Thumb, 244 bytes, Stack size 32 bytes, coax_hw.o(i.coax_hw_adc_read))
 <BR><BR>[Stack]<UL><LI>Max Depth = 88<LI>Call Chain = coax_hw_adc_read &rArr; HAL_ADC_Stop &rArr; ADC_ConversionStop
 </UL>
-<BR>[Calls]<UL><LI><a href="#[f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_Stop
+<BR>[Calls]<UL><LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
+<LI><a href="#[f5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_Stop
 <LI><a href="#[f3]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_Start
 <LI><a href="#[f0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_PollForConversion
 <LI><a href="#[15a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_GetValue
-<LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
-<LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
 </UL>
 
 <P><STRONG><a name="[15b]"></a>coax_hw_freq_measure</STRONG> (Thumb, 352 bytes, Stack size 64 bytes, coax_hw.o(i.coax_hw_freq_measure))
@@ -1935,9 +1935,9 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 <LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
+<BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
 <LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;probe_open_cap
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 </UL>
 
 <P><STRONG><a name="[1b7]"></a>coax_hw_get_status</STRONG> (Thumb, 10 bytes, Stack size 0 bytes, coax_hw.o(i.coax_hw_get_status))
@@ -1975,10 +1975,10 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[160]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_set_raw
 </UL>
 <BR>[Called By]<UL><LI><a href="#[19e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_init
+<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 <LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
 <LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;probe_open_cap
 <LI><a href="#[143]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;begin
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 </UL>
 
 <P><STRONG><a name="[161]"></a>coax_hw_relay_set_polarity</STRONG> (Thumb, 28 bytes, Stack size 8 bytes, coax_hw.o(i.coax_hw_relay_set_polarity))
@@ -1995,8 +1995,8 @@ Global Symbols
 <BR>[Calls]<UL><LI><a href="#[f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_Delay
 <LI><a href="#[162]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;relay_apply_outputs
 </UL>
-<BR>[Called By]<UL><LI><a href="#[145]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_set_path
-<LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[145]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_set_path
 </UL>
 
 <P><STRONG><a name="[19c]"></a>delay_init</STRONG> (Thumb, 6 bytes, Stack size 0 bytes, delay.o(i.delay_init))
@@ -2073,8 +2073,8 @@ Global Symbols
 <P><STRONG><a name="[198]"></a>led_init</STRONG> (Thumb, 128 bytes, Stack size 32 bytes, led.o(i.led_init))
 <BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = led_init &rArr; HAL_GPIO_Init
 </UL>
-<BR>[Calls]<UL><LI><a href="#[199]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
-<LI><a href="#[135]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_Init
+<BR>[Calls]<UL><LI><a href="#[135]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_Init
+<LI><a href="#[199]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
 </UL>
 <BR>[Called By]<UL><LI><a href="#[c1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;main
 </UL>
@@ -2131,21 +2131,21 @@ Global Symbols
 </UL>
 
 <P><STRONG><a name="[141]"></a>meter_is_busy</STRONG> (Thumb, 32 bytes, Stack size 0 bytes, cable_meter.o(i.meter_is_busy))
-<BR><BR>[Called By]<UL><LI><a href="#[1a1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_port_task
+<BR><BR>[Called By]<UL><LI><a href="#[193]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_poll
+<LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_key
+<LI><a href="#[140]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;apply_key
+<LI><a href="#[1a1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_port_task
 <LI><a href="#[18f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_task
 <LI><a href="#[187]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_set_external_result
 <LI><a href="#[188]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_set_external_cap
 <LI><a href="#[18d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_probe_open_cap_external
-<LI><a href="#[193]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_poll
-<LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_key
-<LI><a href="#[140]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;apply_key
 </UL>
 
 <P><STRONG><a name="[142]"></a>meter_key</STRONG> (Thumb, 120 bytes, Stack size 8 bytes, cable_meter.o(i.meter_key))
 <BR><BR>[Stack]<UL><LI>Max Depth = 12<LI>Call Chain = meter_key &rArr; __aeabi_memclr4
 </UL>
-<BR>[Calls]<UL><LI><a href="#[1a5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clear_load_reading
-<LI><a href="#[141]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_is_busy
+<BR>[Calls]<UL><LI><a href="#[141]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_is_busy
+<LI><a href="#[1a5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clear_load_reading
 <LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[140]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;apply_key
@@ -2156,11 +2156,11 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 440 + Unknown Stack Size
 <LI>Call Chain = meter_poll &rArr; meter_run_load_detect &rArr; cable_cal_classify_load &rArr; cable_cal_adc_to_res_mohm &rArr; __aeabi_uldivmod
 </UL>
-<BR>[Calls]<UL><LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
+<BR>[Calls]<UL><LI><a href="#[141]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_is_busy
+<LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
 <LI><a href="#[14a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_one_shot
 <LI><a href="#[166]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;finish
 <LI><a href="#[143]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;begin
-<LI><a href="#[141]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_is_busy
 </UL>
 <BR>[Called By]<UL><LI><a href="#[18f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_task
 </UL>
@@ -2168,8 +2168,8 @@ Global Symbols
 <P><STRONG><a name="[18d]"></a>meter_probe_open_cap_external</STRONG> (Thumb, 30 bytes, Stack size 8 bytes, cable_meter.o(i.meter_probe_open_cap_external))
 <BR><BR>[Stack]<UL><LI>Max Depth = 160<LI>Call Chain = meter_probe_open_cap_external &rArr; probe_open_cap &rArr; coax_hw_freq_measure &rArr; __aeabi_uldivmod
 </UL>
-<BR>[Calls]<UL><LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;probe_open_cap
-<LI><a href="#[141]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_is_busy
+<BR>[Calls]<UL><LI><a href="#[141]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_is_busy
+<LI><a href="#[168]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;probe_open_cap
 </UL>
 <BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 </UL>
@@ -2202,8 +2202,8 @@ Global Symbols
 <P><STRONG><a name="[187]"></a>meter_set_external_result</STRONG> (Thumb, 80 bytes, Stack size 24 bytes, cable_meter.o(i.meter_set_external_result))
 <BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = meter_set_external_result
 </UL>
-<BR>[Calls]<UL><LI><a href="#[1a5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clear_load_reading
-<LI><a href="#[141]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_is_busy
+<BR>[Calls]<UL><LI><a href="#[141]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_is_busy
+<LI><a href="#[1a5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;clear_load_reading
 </UL>
 <BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 </UL>
@@ -2271,11 +2271,11 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[1c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;send_opcode
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
+<BR>[Called By]<UL><LI><a href="#[1bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_single_attempt
+<LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
 <LI><a href="#[170]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_wait_and_read
 <LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
 <LI><a href="#[16b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fire_and_read_once
-<LI><a href="#[1bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_single_attempt
 </UL>
 
 <P><STRONG><a name="[1c2]"></a>tdc_gp22_build_regs</STRONG> (Thumb, 244 bytes, Stack size 64 bytes, tdc_gp22.o(i.tdc_gp22_build_regs))
@@ -2283,16 +2283,16 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
+<BR>[Called By]<UL><LI><a href="#[1be]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_gp22_reg0
+<LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
 <LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
-<LI><a href="#[1be]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_gp22_reg0
 </UL>
 
 <P><STRONG><a name="[165]"></a>tdc_gp22_config_default</STRONG> (Thumb, 30 bytes, Stack size 0 bytes, tdc_gp22.o(i.tdc_gp22_config_default))
-<BR><BR>[Called By]<UL><LI><a href="#[164]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fill_board_bus_and_cfg
-<LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
-<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
+<BR><BR>[Called By]<UL><LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
 <LI><a href="#[ac]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_reinit_tdc
+<LI><a href="#[164]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fill_board_bus_and_cfg
+<LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
 </UL>
 
 <P><STRONG><a name="[1c9]"></a>tdc_gp22_init</STRONG> (Thumb, 268 bytes, Stack size 40 bytes, tdc_gp22.o(i.tdc_gp22_init))
@@ -2328,10 +2328,10 @@ Global Symbols
 <LI><a href="#[d5]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memcpy4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[19e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_init
-<LI><a href="#[1b9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;reinit_tdc_preserve_cfg
-<LI><a href="#[143]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;begin
 <LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
 <LI><a href="#[ac]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_reinit_tdc
+<LI><a href="#[1b9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;reinit_tdc_preserve_cfg
+<LI><a href="#[143]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;begin
 </UL>
 
 <P><STRONG><a name="[1bc]"></a>tdc_gp22_port_init</STRONG> (Thumb, 50 bytes, Stack size 56 bytes, tdc_gp22_port.o(i.tdc_gp22_port_init))
@@ -2358,13 +2358,13 @@ Global Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = tdc_gp22_read_reg1_hi
 </UL>
 <BR>[Called By]<UL><LI><a href="#[19e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_init
+<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
+<LI><a href="#[18c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_shot_failure
+<LI><a href="#[1bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_single_attempt
 <LI><a href="#[1ca]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_self_test
 <LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
 <LI><a href="#[14a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_one_shot
 <LI><a href="#[16a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_batch_report
-<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
-<LI><a href="#[18c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_shot_failure
-<LI><a href="#[1bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_single_attempt
 </UL>
 
 <P><STRONG><a name="[1cd]"></a>tdc_gp22_read_res0</STRONG> (Thumb, 92 bytes, Stack size 32 bytes, tdc_gp22.o(i.tdc_gp22_read_res0))
@@ -2376,12 +2376,12 @@ Global Symbols
 <P><STRONG><a name="[16d]"></a>tdc_gp22_read_stat</STRONG> (Thumb, 76 bytes, Stack size 24 bytes, tdc_gp22.o(i.tdc_gp22_read_stat))
 <BR><BR>[Stack]<UL><LI>Max Depth = 24<LI>Call Chain = tdc_gp22_read_stat
 </UL>
-<BR>[Called By]<UL><LI><a href="#[170]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_wait_and_read
-<LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
-<LI><a href="#[16b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fire_and_read_once
-<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
+<BR>[Called By]<UL><LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
 <LI><a href="#[18c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_shot_failure
 <LI><a href="#[1bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_single_attempt
+<LI><a href="#[170]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_wait_and_read
+<LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
+<LI><a href="#[16b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fire_and_read_once
 </UL>
 
 <P><STRONG><a name="[1ca]"></a>tdc_gp22_self_test</STRONG> (Thumb, 122 bytes, Stack size 24 bytes, tdc_gp22.o(i.tdc_gp22_self_test))
@@ -2401,18 +2401,18 @@ Global Symbols
 <LI><a href="#[16d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_read_stat
 <LI><a href="#[16c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_arm
 </UL>
-<BR>[Called By]<UL><LI><a href="#[16b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fire_and_read_once
-<LI><a href="#[1bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_single_attempt
+<BR>[Called By]<UL><LI><a href="#[1bd]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_single_attempt
+<LI><a href="#[16b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;fire_and_read_once
 </UL>
 
 <P><STRONG><a name="[148]"></a>tdc_gp22_write_reg</STRONG> (Thumb, 92 bytes, Stack size 40 bytes, tdc_gp22.o(i.tdc_gp22_write_reg))
 <BR><BR>[Stack]<UL><LI>Max Depth = 40<LI>Call Chain = tdc_gp22_write_reg
 </UL>
-<BR>[Called By]<UL><LI><a href="#[1ca]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_self_test
+<BR>[Called By]<UL><LI><a href="#[1be]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_gp22_reg0
+<LI><a href="#[1ca]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_self_test
 <LI><a href="#[1c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_init
 <LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
 <LI><a href="#[143]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;begin
-<LI><a href="#[1be]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_gp22_reg0
 </UL>
 
 <P><STRONG><a name="[16e]"></a>tdc_pulse_hw_delay_us</STRONG> (Thumb, 14 bytes, Stack size 8 bytes, tdc_pulse_port.o(i.tdc_pulse_hw_delay_us))
@@ -2504,9 +2504,9 @@ Global Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[146]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_hw_init
-<LI><a href="#[1cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_ctrl_init
+<BR>[Called By]<UL><LI><a href="#[1cf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_ctrl_init
 <LI><a href="#[189]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_apply_setting
+<LI><a href="#[146]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_hw_init
 </UL>
 
 <P><STRONG><a name="[1cf]"></a>tdc_sync_ctrl_init</STRONG> (Thumb, 88 bytes, Stack size 16 bytes, tdc_pulse_test.o(i.tdc_sync_ctrl_init))
@@ -2629,8 +2629,8 @@ Local Symbols
 </UL>
 <BR>[Calls]<UL><LI><a href="#[13c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_Transmit
 </UL>
-<BR>[Called By]<UL><LI><a href="#[18f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_task
-<LI><a href="#[1bb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;set_text
+<BR>[Called By]<UL><LI><a href="#[1bb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;set_text
+<LI><a href="#[18f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_task
 </UL>
 
 <P><STRONG><a name="[1bb]"></a>set_text</STRONG> (Thumb, 30 bytes, Stack size 144 bytes, hmi_app.o(i.set_text))
@@ -2659,9 +2659,9 @@ Local Symbols
 </UL>
 
 <P><STRONG><a name="[1a5]"></a>clear_load_reading</STRONG> (Thumb, 26 bytes, Stack size 0 bytes, cable_meter.o(i.clear_load_reading))
-<BR><BR>[Called By]<UL><LI><a href="#[187]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_set_external_result
+<BR><BR>[Called By]<UL><LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_key
+<LI><a href="#[187]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_set_external_result
 <LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
-<LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_key
 </UL>
 
 <P><STRONG><a name="[149]"></a>disable_start</STRONG> (Thumb, 20 bytes, Stack size 8 bytes, cable_meter.o(i.disable_start))
@@ -2687,8 +2687,8 @@ Local Symbols
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
 <LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 </UL>
-<BR>[Called By]<UL><LI><a href="#[14a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_one_shot
-<LI><a href="#[193]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_poll
+<BR>[Called By]<UL><LI><a href="#[193]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_poll
+<LI><a href="#[14a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_one_shot
 </UL>
 
 <P><STRONG><a name="[16b]"></a>fire_and_read_once</STRONG> (Thumb, 120 bytes, Stack size 16 bytes, cable_meter.o(i.fire_and_read_once))
@@ -2756,8 +2756,8 @@ Local Symbols
 <LI><a href="#[166]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;finish
 <LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 </UL>
-<BR>[Called By]<UL><LI><a href="#[143]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;begin
-<LI><a href="#[193]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_poll
+<BR>[Called By]<UL><LI><a href="#[193]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_poll
+<LI><a href="#[143]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;begin
 </UL>
 
 <P><STRONG><a name="[1c8]"></a>send_opcode</STRONG> (Thumb, 46 bytes, Stack size 24 bytes, tdc_gp22.o(i.send_opcode))
@@ -2797,11 +2797,11 @@ Local Symbols
 <P><STRONG><a name="[1b4]"></a>port_hw_init</STRONG> (Thumb, 406 bytes, Stack size 40 bytes, tdc_gp22_port.o(i.port_hw_init))
 <BR><BR>[Stack]<UL><LI>Max Depth = 128<LI>Call Chain = port_hw_init &rArr; HAL_SPI_TransmitReceive &rArr; SPI_WaitOnFlagUntilTimeout
 </UL>
-<BR>[Calls]<UL><LI><a href="#[199]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
+<BR>[Calls]<UL><LI><a href="#[135]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_Init
+<LI><a href="#[199]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_WritePin
 <LI><a href="#[a8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_delay_us
 <LI><a href="#[110]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_SPI_TransmitReceive
 <LI><a href="#[10d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_SPI_Init
-<LI><a href="#[135]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_Init
 <LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1bc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_init
@@ -2977,13 +2977,13 @@ Local Symbols
 <P><STRONG><a name="[1bd]"></a>run_single_attempt</STRONG> (Thumb, 418 bytes, Stack size 56 bytes, tdc_pulse_test.o(i.run_single_attempt))
 <BR><BR>[Stack]<UL><LI>Max Depth = 224<LI>Call Chain = run_single_attempt &rArr; tdc_gp22_wait_and_read &rArr; tdc_gp22_q16_to_ps &rArr; __aeabi_uldivmod
 </UL>
-<BR>[Calls]<UL><LI><a href="#[170]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_wait_and_read
+<BR>[Calls]<UL><LI><a href="#[1c0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_ps_to_length_mm
+<LI><a href="#[1be]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_gp22_reg0
+<LI><a href="#[1bf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;shot_delay_us
+<LI><a href="#[170]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_wait_and_read
 <LI><a href="#[16d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_read_stat
 <LI><a href="#[1a4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_read_reg1_hi
 <LI><a href="#[16c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_arm
-<LI><a href="#[1c0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_ps_to_length_mm
-<LI><a href="#[1be]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_gp22_reg0
-<LI><a href="#[1bf]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;shot_delay_us
 </UL>
 <BR>[Called By]<UL><LI><a href="#[186]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_run_batch
 </UL>
@@ -3069,7 +3069,23 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 768 + Unknown Stack Size
 <LI>Call Chain = handle_command_line &rArr; meter_run_load_detect &rArr; cable_cal_classify_load &rArr; cable_cal_adc_to_res_mohm &rArr; __aeabi_uldivmod
 </UL>
-<BR>[Calls]<UL><LI><a href="#[f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_Delay
+<BR>[Calls]<UL><LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_key
+<LI><a href="#[17f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_get_cal
+<LI><a href="#[180]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_mark_dirty
+<LI><a href="#[185]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_ctrl_from_cal
+<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
+<LI><a href="#[17e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;relay_path_name
+<LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_status_line
+<LI><a href="#[18c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_shot_failure
+<LI><a href="#[177]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_help_banner
+<LI><a href="#[179]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_cal_info
+<LI><a href="#[ab]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_stop_continuous
+<LI><a href="#[174]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_ps_as_ns
+<LI><a href="#[173]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_mm_as_cm_m
+<LI><a href="#[186]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_run_batch
+<LI><a href="#[176]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_parse_cmd
+<LI><a href="#[189]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_apply_setting
+<LI><a href="#[f7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_Delay
 <LI><a href="#[145]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_set_path
 <LI><a href="#[15b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_freq_measure
 <LI><a href="#[159]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_adc_read
@@ -3084,9 +3100,9 @@ Local Symbols
 <LI><a href="#[188]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_set_external_cap
 <LI><a href="#[184]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_run_load_detect
 <LI><a href="#[18d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_probe_open_cap_external
-<LI><a href="#[142]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_key
-<LI><a href="#[17f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_get_cal
-<LI><a href="#[180]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;hmi_app_mark_dirty
+<LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
+<LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 <LI><a href="#[160]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_set_raw
 <LI><a href="#[161]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_set_polarity
 <LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_get_raw
@@ -3098,22 +3114,6 @@ Local Symbols
 <LI><a href="#[157]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_set_empty_freq
 <LI><a href="#[181]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_set_c0
 <LI><a href="#[152]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cable_cal_finish_two_point
-<LI><a href="#[185]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_ctrl_from_cal
-<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
-<LI><a href="#[17e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;relay_path_name
-<LI><a href="#[178]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_status_line
-<LI><a href="#[18c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_shot_failure
-<LI><a href="#[177]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_help_banner
-<LI><a href="#[179]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;print_cal_info
-<LI><a href="#[ab]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_stop_continuous
-<LI><a href="#[174]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_ps_as_ns
-<LI><a href="#[173]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_mm_as_cm_m
-<LI><a href="#[186]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_run_batch
-<LI><a href="#[176]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_parse_cmd
-<LI><a href="#[189]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_sync_apply_setting
-<LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
-<LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
-<LI><a href="#[c8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_uldivmod
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1a1]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_port_task
 </UL>
@@ -3149,9 +3149,9 @@ Local Symbols
 <P><STRONG><a name="[ab]"></a>port_stop_continuous</STRONG> (Thumb, 222 bytes, Stack size 16 bytes, tdc_pulse_port.o(i.port_stop_continuous))
 <BR><BR>[Stack]<UL><LI>Max Depth = 16<LI>Call Chain = port_stop_continuous
 </UL>
-<BR>[Called By]<UL><LI><a href="#[16f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_hw_fire_one
-<LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
+<BR>[Called By]<UL><LI><a href="#[17a]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;run_and_print_self_test
 <LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
+<LI><a href="#[16f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_hw_fire_one
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> tdc_pulse_port.o(i.handle_command_line)
 </UL>
@@ -3159,9 +3159,9 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 100<LI>Call Chain = port_tim5_init &rArr; HAL_TIM_PWM_ConfigChannel &rArr; TIM_OC2_SetConfig
 </UL>
 <BR>[Calls]<UL><LI><a href="#[135]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_Init
+<LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 <LI><a href="#[122]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PWM_Init
 <LI><a href="#[11b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_PWM_ConfigChannel
-<LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[1a0]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_port_init
 <LI><a href="#[146]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_pulse_hw_init
@@ -3172,15 +3172,15 @@ Local Symbols
 <LI>Call Chain = print_cal_info &rArr; format_ps_as_ns &rArr; __2sprintf &rArr; _printf_char_common &rArr; __printf
 </UL>
 <BR>[Calls]<UL><LI><a href="#[17f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_get_cal
-<LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_get_raw
-<LI><a href="#[17d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_get_path
-<LI><a href="#[1b7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_get_status
 <LI><a href="#[185]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_ctrl_from_cal
 <LI><a href="#[17e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;relay_path_name
 <LI><a href="#[174]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_ps_as_ns
 <LI><a href="#[173]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_mm_as_cm_m
 <LI><a href="#[1b8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cal_state_name
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
+<LI><a href="#[17b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_get_raw
+<LI><a href="#[17d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_get_path
+<LI><a href="#[1b7]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_get_status
 </UL>
 <BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 </UL>
@@ -3200,9 +3200,9 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 240 + Unknown Stack Size
 <LI>Call Chain = print_shot_failure &rArr; format_ps_as_ns &rArr; __2sprintf &rArr; _printf_char_common &rArr; __printf
 </UL>
-<BR>[Calls]<UL><LI><a href="#[16d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_read_stat
+<BR>[Calls]<UL><LI><a href="#[174]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_ps_as_ns
+<LI><a href="#[16d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_read_stat
 <LI><a href="#[1a4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_read_reg1_hi
-<LI><a href="#[174]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_ps_as_ns
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
@@ -3213,12 +3213,12 @@ Local Symbols
 <LI>Call Chain = print_status_line &rArr; format_ps_as_ns &rArr; __2sprintf &rArr; _printf_char_common &rArr; __printf
 </UL>
 <BR>[Calls]<UL><LI><a href="#[17f]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;meter_get_cal
-<LI><a href="#[17d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_get_path
 <LI><a href="#[185]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;sync_ctrl_from_cal
 <LI><a href="#[17e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;relay_path_name
 <LI><a href="#[174]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;format_ps_as_ns
 <LI><a href="#[1b8]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;cal_state_name
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
+<LI><a href="#[17d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_relay_get_path
 </UL>
 <BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
 </UL>
@@ -3233,12 +3233,12 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 248 + Unknown Stack Size
 <LI>Call Chain = run_and_print_self_test &rArr; tdc_gp22_port_configure &rArr; port_hw_init &rArr; HAL_SPI_TransmitReceive &rArr; SPI_WaitOnFlagUntilTimeout
 </UL>
-<BR>[Calls]<UL><LI><a href="#[1bc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_init
+<BR>[Calls]<UL><LI><a href="#[ab]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_stop_continuous
+<LI><a href="#[1bc]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_init
 <LI><a href="#[165]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_config_default
 <LI><a href="#[16d]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_read_stat
 <LI><a href="#[1a4]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_read_reg1_hi
 <LI><a href="#[147]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;tdc_gp22_port_configure
-<LI><a href="#[ab]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;port_stop_continuous
 <LI><a href="#[c9]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__2printf
 </UL>
 <BR>[Called By]<UL><LI><a href="#[175]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;handle_command_line
@@ -3267,8 +3267,8 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 236<LI>Call Chain = init_adcs &rArr; init_single_adc &rArr; HAL_ADC_Init &rArr; ADC_ConfigureBoostMode &rArr; HAL_RCCEx_GetPeriphCLKFreq &rArr; HAL_RCCEx_GetD3PCLK1Freq &rArr; HAL_RCC_GetHCLKFreq &rArr; HAL_RCC_GetSysClockFreq
 </UL>
 <BR>[Calls]<UL><LI><a href="#[135]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_Init
-<LI><a href="#[195]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_single_adc
 <LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[195]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_single_adc
 </UL>
 <BR>[Called By]<UL><LI><a href="#[15c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_init
 </UL>
@@ -3277,11 +3277,11 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 84<LI>Call Chain = init_freq_counter &rArr; HAL_TIM_ConfigClockSource &rArr; TIM_ETR_SetConfig
 </UL>
 <BR>[Calls]<UL><LI><a href="#[135]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_Init
+<LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 <LI><a href="#[116]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_ConfigClockSource
 <LI><a href="#[197]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Start
 <LI><a href="#[113]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIM_Base_Init
 <LI><a href="#[196]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_TIMEx_RemapConfig
-<LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[15c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_init
 </UL>
@@ -3290,8 +3290,8 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 56<LI>Call Chain = init_relays &rArr; HAL_GPIO_Init
 </UL>
 <BR>[Calls]<UL><LI><a href="#[135]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_GPIO_Init
-<LI><a href="#[162]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;relay_apply_outputs
 <LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[162]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;relay_apply_outputs
 </UL>
 <BR>[Called By]<UL><LI><a href="#[15c]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;coax_hw_init
 </UL>
@@ -3299,10 +3299,10 @@ Local Symbols
 <P><STRONG><a name="[195]"></a>init_single_adc</STRONG> (Thumb, 158 bytes, Stack size 48 bytes, coax_hw.o(i.init_single_adc))
 <BR><BR>[Stack]<UL><LI>Max Depth = 204<LI>Call Chain = init_single_adc &rArr; HAL_ADC_Init &rArr; ADC_ConfigureBoostMode &rArr; HAL_RCCEx_GetPeriphCLKFreq &rArr; HAL_RCCEx_GetD3PCLK1Freq &rArr; HAL_RCC_GetHCLKFreq &rArr; HAL_RCC_GetSysClockFreq
 </UL>
-<BR>[Calls]<UL><LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_Init
+<BR>[Calls]<UL><LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
+<LI><a href="#[ed]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_Init
 <LI><a href="#[eb]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADC_ConfigChannel
 <LI><a href="#[ea]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_ADCEx_Calibration_Start
-<LI><a href="#[144]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;__aeabi_memclr4
 </UL>
 <BR>[Called By]<UL><LI><a href="#[15e]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;init_adcs
 </UL>
@@ -3491,8 +3491,8 @@ Local Symbols
 <P><STRONG><a name="[9f]"></a>UART_RxISR_16BIT</STRONG> (Thumb, 256 bytes, Stack size 24 bytes, stm32h7xx_hal_uart.o(i.UART_RxISR_16BIT))
 <BR><BR>[Stack]<UL><LI>Max Depth = 76<LI>Call Chain = UART_RxISR_16BIT &rArr; HAL_UART_RxCpltCallback &rArr; hmi_app_rx_complete &rArr; HAL_UART_Receive_IT &rArr; UART_Start_Receive_IT
 </UL>
-<BR>[Calls]<UL><LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
-<LI><a href="#[12b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_RxEventCallback
+<BR>[Calls]<UL><LI><a href="#[12b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_RxEventCallback
+<LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
 </UL>
 <BR>[Address Reference Count : 2]<UL><LI> stm32h7xx_hal_uart.o(i.UART_RxISR_16BIT_FIFOEN)
 <LI> stm32h7xx_hal_uart.o(i.UART_Start_Receive_IT)
@@ -3501,16 +3501,16 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 92<LI>Call Chain = UART_RxISR_16BIT_FIFOEN &rArr; HAL_UART_RxCpltCallback &rArr; hmi_app_rx_complete &rArr; HAL_UART_Receive_IT &rArr; UART_Start_Receive_IT
 </UL>
 <BR>[Calls]<UL><LI><a href="#[126]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_ErrorCallback
-<LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
 <LI><a href="#[12b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_RxEventCallback
+<LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> stm32h7xx_hal_uart.o(i.UART_Start_Receive_IT)
 </UL>
 <P><STRONG><a name="[a0]"></a>UART_RxISR_8BIT</STRONG> (Thumb, 254 bytes, Stack size 16 bytes, stm32h7xx_hal_uart.o(i.UART_RxISR_8BIT))
 <BR><BR>[Stack]<UL><LI>Max Depth = 68<LI>Call Chain = UART_RxISR_8BIT &rArr; HAL_UART_RxCpltCallback &rArr; hmi_app_rx_complete &rArr; HAL_UART_Receive_IT &rArr; UART_Start_Receive_IT
 </UL>
-<BR>[Calls]<UL><LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
-<LI><a href="#[12b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_RxEventCallback
+<BR>[Calls]<UL><LI><a href="#[12b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_RxEventCallback
+<LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
 </UL>
 <BR>[Address Reference Count : 2]<UL><LI> stm32h7xx_hal_uart.o(i.UART_RxISR_8BIT_FIFOEN)
 <LI> stm32h7xx_hal_uart.o(i.UART_Start_Receive_IT)
@@ -3519,8 +3519,8 @@ Local Symbols
 <BR><BR>[Stack]<UL><LI>Max Depth = 92<LI>Call Chain = UART_RxISR_8BIT_FIFOEN &rArr; HAL_UART_RxCpltCallback &rArr; hmi_app_rx_complete &rArr; HAL_UART_Receive_IT &rArr; UART_Start_Receive_IT
 </UL>
 <BR>[Calls]<UL><LI><a href="#[126]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_ErrorCallback
-<LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
 <LI><a href="#[12b]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UARTEx_RxEventCallback
+<LI><a href="#[139]">&gt;&gt;</a>&nbsp;&nbsp;&nbsp;HAL_UART_RxCpltCallback
 </UL>
 <BR>[Address Reference Count : 1]<UL><LI> stm32h7xx_hal_uart.o(i.UART_Start_Receive_IT)
 </UL>

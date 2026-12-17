@@ -137,7 +137,13 @@ static void test_dc_divider_rs20_resistance(void)
     CHECK(cable_cal_adc_to_res_mohm(&cal, 60000UL, 59500UL, 10000UL, &r_raw, &r_net, &is_open) == CAL_OK);
     CHECK(is_open == 1U);
 
-    /* Rs = 20 ohm, Rx = 20 ohm -> U2 = U1 / 2 */
+    /* Default power-on R_zero subtraction (2.120 ohm) */
+    CHECK(cal.r_zero_mohm == CAL_DEFAULT_R_ZERO_MOHM);
+    CHECK(cable_cal_adc_to_res_mohm(&cal, 60000UL, 30000UL, 10000UL, &r_raw, &r_net, &is_open) == CAL_OK);
+    CHECK(is_open == 0U && r_raw == 20000UL && r_net == (20000UL - CAL_DEFAULT_R_ZERO_MOHM));
+
+    /* Zero-offset check: Rs = 20 ohm, Rx = 20 / 10 / 30 ohm */
+    CHECK(cable_cal_set_r_zero(&cal, 0UL) == CAL_OK);
     CHECK(cable_cal_adc_to_res_mohm(&cal, 60000UL, 30000UL, 10000UL, &r_raw, &r_net, &is_open) == CAL_OK);
     CHECK(is_open == 0U && r_raw == 20000UL && r_net == 20000UL);
 
@@ -169,18 +175,18 @@ static void test_load_classification_res_cap_open(void)
     in.cable_len_mm = 10000UL;
     in.open_freq_deci_hz = 3641000UL;
     in.adc1_raw = 60000UL;
-    in.adc2_raw = 20000UL; /* 10.000 ohm */
+    in.adc2_raw = 20000UL; /* R_raw = 10.000 ohm, R_net = 10.000 - R_zero */
     in.load_freq_valid = 0U;
     CHECK(cable_cal_classify_load(&cal, &in, &out) == CAL_OK);
-    CHECK(out.type == LOAD_TYPE_RES && out.res_net_mohm == 10000UL);
+    CHECK(out.type == LOAD_TYPE_RES && out.res_net_mohm == (10000UL - CAL_DEFAULT_R_ZERO_MOHM));
 
-    in.adc2_raw = 30000UL; /* 20.000 ohm */
+    in.adc2_raw = 30000UL; /* R_raw = 20.000 ohm, R_net = 20.000 - R_zero */
     CHECK(cable_cal_classify_load(&cal, &in, &out) == CAL_OK);
-    CHECK(out.type == LOAD_TYPE_RES && out.res_net_mohm == 20000UL);
+    CHECK(out.type == LOAD_TYPE_RES && out.res_net_mohm == (20000UL - CAL_DEFAULT_R_ZERO_MOHM));
 
-    in.adc2_raw = 36000UL; /* 30.000 ohm */
+    in.adc2_raw = 36000UL; /* R_raw = 30.000 ohm, R_net = 30.000 - R_zero */
     CHECK(cable_cal_classify_load(&cal, &in, &out) == CAL_OK);
-    CHECK(out.type == LOAD_TYPE_RES && out.res_net_mohm == 30000UL);
+    CHECK(out.type == LOAD_TYPE_RES && out.res_net_mohm == (30000UL - CAL_DEFAULT_R_ZERO_MOHM));
 
     /* 2. Capacitive loads (100 pF, 220 pF, 300 pF) subtracting measured open_freq_deci_hz */
     in.adc2_raw = 59800UL; /* DC open */

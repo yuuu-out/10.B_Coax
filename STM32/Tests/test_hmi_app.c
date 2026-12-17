@@ -344,21 +344,22 @@ int main(void)
     CHECK(strstr(tx_log, "tLen.txt=\"1000.0 cm\"") != NULL);
     CHECK(strstr(tx_log, "pF\"") != NULL && !strstr(tx_log, "-- pF\""));
 
-    /* Screen [Load] button (key 1) Scenario A: 20.0 ohm resistor (CAP runs first from 0V, RES classifies RL even with LM393 damped) */
+    /* Screen [Load] button (key 1) Scenario A: resistor path (R_raw=20.000 ohm -> R_net=17.880 ohm -> screen 17.9 ohm) */
     mock_adc1_raw = 60000UL;
-    mock_adc2_raw = 30000UL; /* Rs = 20 ohm -> RL = 20.000 ohm */
+    mock_adc2_raw = 30000UL; /* R_raw = 20.000 ohm, RL = 20.000 - 2.120 = 17.880 ohm */
     mock_freq_valid = 0U;    /* Even with LM393 damped, resistor classification succeeds */
     relay_res_visits = 0U;
     relay_cap_visits = 0U;
     clear_tx();
     key(1);
     CHECK(strstr(tx_log, captions[M_LOAD_BUSY][0]) != NULL);
-    CHECK(meter.state == M_LOAD_DONE && meter.load_type == LOAD_TYPE_RES && meter.load_res_mohm == 20000UL);
+    CHECK(meter.state == M_LOAD_DONE && meter.load_type == LOAD_TYPE_RES &&
+          meter.load_res_mohm == (20000UL - CAL_DEFAULT_R_ZERO_MOHM));
     CHECK(relay_cap_visits == 1U && relay_res_visits == 1U && mock_relay_path == COAX_PATH_TDC);
     clear_tx();
     advance(400);
     CHECK(strstr(tx_log, "tType.txt=\"" TYPE_RES "\"") != NULL);
-    CHECK(strstr(tx_log, "tLoad.txt=\"20.0 " UNIT_OHM "\"") != NULL);
+    CHECK(strstr(tx_log, "tLoad.txt=\"17.9 " UNIT_OHM "\"") != NULL);
     CHECK(strstr(tx_log, "tLen.txt=\"1000.0 cm\"") != NULL);
     CHECK(!strstr(tx_log, "tCap.txt=\"-- pF\""));
 

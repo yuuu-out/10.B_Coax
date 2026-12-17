@@ -14,7 +14,7 @@
 #define CAL_DEFAULT_F_EMPTY_HZ      514000UL     /* Open-port LM393 freq (0 pF @ 514.0 kHz) */
 #define CAL_DEFAULT_C0_DECI_PF_M    1000UL       /* 100.0 pF/m nominal 50-ohm PE cable */
 #define CAL_DEFAULT_RS_MOHM         20000UL      /* Standard series resistor Rs = 20.000 ohm */
-#define CAL_DEFAULT_R_ZERO_MOHM     0UL          /* Residual relay+trace+BNC resistance (mOhm) */
+#define CAL_DEFAULT_R_ZERO_MOHM     2120UL       /* Measured residual relay+wire+BNC+cable R_zero (2.120 ohm) */
 #define CAL_DEFAULT_R0_MOHM_M       0UL          /* Cable loop DC resistance (mOhm/m) */
 
 #define CAL_MIN_LEN_MM              100UL        /* 10.0 cm */
