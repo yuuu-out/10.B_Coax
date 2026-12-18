@@ -1,0 +1,16 @@
+# Build intermediates; retain current download, debug and map files.
+/STM32/Output/*
+!/STM32/Output/CoaxCable_HMI_Link.hex
+!/STM32/Output/CoaxCable_HMI_Link.axf
+!/STM32/Output/CoaxCable_HMI_Link.map
+/STM32/build.log
+/STM32/Projects/MDK-ARM/*.uvguix.*
+/STM32/Projects/MDK-ARM/.vscode/*.log
+/STM32/Projects/MDK-ARM/.vscode/*.lock
+/STM32/Tests/*.exe
+__pycache__/
+*.pyc
+/STM32.zip
+/screen.zip
+/screen/build_validation.txt
+/screen/legacy_stage1/

@@ -6,9 +6,9 @@
 
 任何 AI 智能体在分析、编辑或执行工程任务前，必须完成以下读取；没有原聊天记录也必须遵守。
 
-1. 阅读本文件，随后阅读 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)、[PROGRESS.md](PROGRESS.md)、[DECISIONS.md](DECISIONS.md)、[HANDOFF.md](HANDOFF.md)。
-2. 阅读 [CHAT_HISTORY.md](CHAT_HISTORY.md) 的归档范围、历史缺口、重要讨论和与任务有关的原文。首次接手应分段读完整个归档；上下文不足时保留读取位置，不能假称已经读完。
-3. 阅读 [README.md](README.md) 及任务涉及目录的规范和说明。修改 STM32 前阅读 [STM32/AGENTS.md](STM32/AGENTS.md)、[STM32/README.md](STM32/README.md)、[STM32/VALIDATION.md](STM32/VALIDATION.md)；修改屏幕前阅读 [screen/README.md](screen/README.md)。
+1. 阅读本文件，随后阅读 [PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md)、[PROGRESS.md](docs/PROGRESS.md)、[DECISIONS.md](docs/DECISIONS.md)、[HANDOFF.md](docs/HANDOFF.md)。
+2. 阅读 [CHAT_HISTORY.md](docs/CHAT_HISTORY.md) 的归档范围、历史缺口、重要讨论和与任务有关的原文。首次接手应分段读完整个归档；上下文不足时保留读取位置，不能假称已经读完。
+3. 阅读 [README.md](README.md) 及任务涉及目录的规范和说明。修改 STM32 前阅读 [STM32/AGENTS.md](STM32/AGENTS.md) 和 [验证记录](docs/VALIDATION.md)；屏幕操作与构建说明统一在根目录 README.md。
 4. 检查工作区实际文件、`git status --short` 及目标文件差异，确认文档和代码是否一致，再决定修改范围。
 5. 开始时简短说明本次任务、已知状态和验证范围；涉及不确定事实时先查证，不要求用户重复回答已记录的问题。
 
@@ -28,10 +28,10 @@
 
 ## 三、工程位置及责任边界
 
-- 项目根目录固定为 `E:\task\10.B_Coax`。即使终端默认位于其他目录，也必须使用正确目录或绝对路径。
-- STM32 工作目录为 `E:\task\10.B_Coax\STM32`，串口屏工作目录为 `E:\task\10.B_Coax\screen`。
+- 工程根目录以当前 Git 工作区为准，本次为 `C:\Users\yuuu\Desktop\task\10.B_Coax`。执行前核对 git rev-parse --show-toplevel，不在历史副本开发。
+- STM32 工作目录为 `STM32/`，串口屏工作目录为 `screen/`。
 - Keil 入口为 `STM32/Projects/MDK-ARM/STM32H743.uvprojx`，目标和输出名为 `CoaxCable_HMI_Link`。
-- 当前屏幕为 `screen/CoaxCable.HMI`、`screen/CoaxCable.tft`，与本次 MCU HEX 配套。不得混用 `legacy_stage1` 中旧流水灯页面。
+- 当前屏幕为 `screen/CoaxCable.HMI`、`screen/CoaxCable.tft`，与本次 MCU HEX 配套。旧流水灯资源已从当前工作区移除，不与正式页面混用。
 - 用户负责 STM32 和串口屏；FPGA 由队友负责，除用户明确要求外不修改 `FPGA/`。硬件设计与真实采集接口仍需团队确认。
 - `E:\project\H743_TJC_LED` 是原演示参考；`E:\project\CoaxCable_H743\01_HMI_Link` 是已迁移的历史副本。不得在旧副本开展当前开发。
 - 过去“允许覆盖原 STM32 工程”的授权针对当时迁移，不代表以后可以覆盖用户或其他智能体的新改动。
@@ -65,7 +65,7 @@
 
 ## 七、Obsidian 同步与隐私
 
-用户持续要求：本项目每次讨论或实现产生的新结论，同步到 `E:\ObsidianNote\StudyVault\04 - 科研与竞赛\电子设计竞赛\模拟竞赛\同轴电缆长度与终端负载检测装置`。先读该目录 AGENTS、README 和相关专题，再更新当前结论并向讨论记录追加日期。工程根目录共享记忆用于开发交接，Obsidian 用于用户知识整理，保持相互引用，避免出现两个冲突的当前版本。
+用户持续要求：本项目每次讨论或实现产生的新结论，同步到 `E:\ObsidianNote\StudyVault\04 - 科研与竞赛\电子设计竞赛\模拟竞赛\同轴电缆长度与终端负载检测装置`。先读该目录 AGENTS、README 和相关专题，再更新当前结论并向讨论记录追加日期。docs 下的共享记忆用于开发交接，Obsidian 用于用户知识整理，保持相互引用，避免出现两个冲突的当前版本。
 
 无法访问笔记库时如实登记待同步，不能假称更新完成。文档均使用中文 UTF-8 Markdown，保留技术标识符与原文代码。不保存账号密码、访问令牌、API 密钥、Cookie、认证头、私钥或无关个人聊天；敏感内容用“[已移除敏感凭据]”替代。归档不包含隐藏系统指令或内部推理。
 
@@ -77,8 +77,8 @@
 
 通用接手提示：
 
-> 请在 E:\task\10.B_Coax 工作，先完整读取 AGENTS.md、PROJECT_CONTEXT.md、PROGRESS.md、DECISIONS.md、HANDOFF.md 和 CHAT_HISTORY.md，以及任务涉及的子目录规范。先核对磁盘状态，再继续我指定的任务；当前使用实测链路、待上板验收，不修改队友 FPGA 或覆盖已有改动。结束时更新共享记忆和 Obsidian。
+> 请在当前 Git 工作区工作，先完整读取 AGENTS.md 和 docs 下的 PROJECT_CONTEXT.md、PROGRESS.md、DECISIONS.md、HANDOFF.md、CHAT_HISTORY.md，以及任务涉及的子目录规范。先核对磁盘状态，再继续我指定的任务；当前使用实测链路、待上板验收，不修改队友 FPGA 或覆盖已有改动。结束时更新共享记忆和 Obsidian。
 
 入口设计依据为 2026-11-29 查阅的 [Claude Code 官方记忆文档](https://code.claude.com/docs/en/memory) 和 [Antigravity 官方规则文档](https://antigravity.google/docs/rules/)。本轮未启动这两个客户端验证读取行为。
 
-本文件已整合原 AGENTS 的固定路径、FPGA 边界、Obsidian 同步、实测要求和验证真实性要求；原文备份位置见 HANDOFF。
+本文件已整合原 AGENTS 的工程定位、FPGA 边界、Obsidian 同步、实测要求和验证真实性要求；原文备份位置见 HANDOFF。

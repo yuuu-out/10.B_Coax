@@ -1,62 +1,86 @@
-# 同轴电缆长度与终端负载检测装置
+# 同轴电缆测量装置
 
-## 2026-12-18 当前 LM393 电容测长分支
+当前分支为 LM393 电容测长。STM32H743 按实测电容和 96.47 pF/m 换算线长，并检测终端电阻、电容或开路。电脑串口与串口屏共用参数和结果。
 
-本分支正式测长使用 LM393，已知单位长度电容为 96.47 pF/m。主程序不初始化 GP22 或 TIM5 发波。屏幕与电脑串口共用电容测长，时间栏显示 -- ns。操作、校准语义和验证入口见 [电容测长说明](STM32/LM393_LENGTH.md)。下文 TDC 与历史阶段记录不代表本分支当前行为。
+## 工程入口
 
-
-## 2026-12-14 正式实测版
-
-配套文件为 `screen/CoaxCable.HMI`、`screen/CoaxCable.tft` 和 `STM32/Output/CoaxCable_HMI_Link.hex`。取消预设结果和人工场景选择。只有 FPGA SPI4 和 GP22 SPI2 测量链通过检查并取得有效时间，才显示长度。默认波速 2.00×10⁸ m/s，系统延时按零处理，未校准长度仅为估算。负载识别、开路电容、校准尚无正式后端，保留空值与未就绪提示。
-
-以下旧版记录与上述内容冲突时，以本次交接为准。
-
-## 跨 AI 共享记忆入口
-
-Codex、Antigravity、Claude Code 接手前，先读 [AGENTS.md](AGENTS.md)，再读取以下共享文件和任务涉及目录的说明；完成后按规范更新进度、交接和 Obsidian。
-
-| 文档 | 内容 |
+| 内容 | 位置 |
 | --- | --- |
-| [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 题目、硬件、环境、接口与当前架构 |
-| [PROGRESS.md](PROGRESS.md) | 已完成、进行中、未完成及验证证据 |
-| [DECISIONS.md](DECISIONS.md) | 技术选择、依据、历史替代与待定事项 |
-| [HANDOFF.md](HANDOFF.md) | 最新状态、接手操作、问题与下一步 |
-| [CHAT_HISTORY.md](CHAT_HISTORY.md) | 13 个可读取回合、64 条可见文字消息及重要执行过程 |
+| Keil 工程 | [STM32H743.uvprojx](STM32/Projects/MDK-ARM/STM32H743.uvprojx)，目标 CoaxCable_HMI_Link |
+| MCU 下载文件 | [CoaxCable_HMI_Link.hex](STM32/Output/CoaxCable_HMI_Link.hex) |
+| MCU 调试文件 | [CoaxCable_HMI_Link.axf](STM32/Output/CoaxCable_HMI_Link.axf) |
+| 屏幕工程与下载文件 | [CoaxCable.HMI](screen/CoaxCable.HMI)、[CoaxCable.tft](screen/CoaxCable.tft) |
+| 验证与交接 | [VALIDATION.md](docs/VALIDATION.md)、[HANDOFF.md](docs/HANDOFF.md) |
 
-[CLAUDE.md](CLAUDE.md) 只导入统一规范。当前尚未在其他两个客户端实测自动读取，首次切换可直接使用 HANDOFF 中的启动提示确认。
+应用源码在 STM32/User，驱动在 Drivers，测试在 Tests，屏幕工具在 screen/tools。TDC 源码和纯算法测试保留，当前主程序不初始化 GP22 或 TIM5 发波。
 
-## 当前开发阶段
+## 操作
 
-当前为第二阶段：用明确标注的模拟数据走通触摸操作、正在检测、结果保持、失败和超时。界面已更换为电缆检测页面，包含长度、开路电容、负载类型与参数、校准信息及三个主要操作。
+1. 接准确的 10 m 电缆，远端开路。点校准或发送 CAL 10m，修正测容系数 K，保持已知电容率。
+2. 接待测电缆，远端开路。点长度检测或发送 1 10。
+3. 保持同一根电缆，末端接负载。点负载检测或发送 LOAD。
 
-所有数值均为软件预设，尚未对接 FPGA、测量前端或真实校准。11-30/12-01 交接已登记程序烧录反馈、台架接线与真屏点亮，完整按钮交互及串口日志仍待验收。D14 已确定 TDC-GP22 的 SPI 由 STM32 承担，具体引脚和驱动未实现；最新摘要见 [12-01 进度总结](交互文档AI/2026-12-01_0259_当前开发进度总结.md)。
+换电缆后重新开路测长。终端电容会计入总电容，不能带着终端电容反算线长。负载检测使用保存的开路参考，不自动覆盖它。
 
-## 当前工程入口
-
-| 内容 | 文件 |
+| 串口命令 | 功能 |
 | --- | --- |
-| Keil 工程 | STM32/Projects/MDK-ARM/STM32H743.uvprojx |
-| Keil 目标 | CoaxCable_HMI_Link |
-| MCU 下载文件 | STM32/Output/CoaxCable_HMI_Link.hex |
-| 屏幕可编辑工程 | screen/CoaxCable_Sim.HMI |
-| 屏幕下载文件 | screen/CoaxCable_Sim.tft |
-| 接线、编译与操作 | STM32/README.md |
-| 软件验证记录 | STM32/VALIDATION.md |
-| 页面资源与维护 | screen/README.md |
+| 1、1 10、MEAS 10、CAP 10 | 测频、电容与长度，可选 1～64 次 |
+| CAL 10m | 已知 10 m 开路线长校准 K |
+| CALZERO | BNC 不接电缆时重新测空口 |
+| C0 96.47 | 设置单位长度电容，单位 pF/m |
+| CALINFO、STAT | 查看参数和状态 |
+| LOAD、LOAD BARE、LOAD 5m | 标准负载、裸元件、显式指定线长 |
+| RS 20、RZERO 2.120 | 设置标准电阻和零点，单位 Ω |
+| ADC、FREQ、RELAY | 硬件诊断 |
+| STOP、0、CAP OFF | 停止并归位 |
+| RESET、HELP | 恢复默认值、帮助 |
 
-本次 HEX 与 CoaxCable_Sim.tft 必须一起更新，旧流水灯页面的图片编号与本固件不兼容。历史屏幕资源已移至 screen/legacy_stage1。
+TDC N 使用电容法测长。SELF 与 FREQ 做一次 LM393 采集。CALP1/CALP2 各自是 CAL 的别名。WIDTH、EDGE、RANGE、SPEED、T0、CONT 在本分支不可用。
 
-## 模拟操作
+## 默认参数
 
-1. 场景选择“成功”，点击“长度检测”：先显示“正在检测”，约 1.2 秒后显示模拟长度 1500 cm、开路电容 1500 pF。
-2. 选择模拟负载“电阻”“电容”或“开路”，点击“负载检测”：约 1.2 秒后显示 20.0 Ω、200 pF 或开路。未先成功测长会提示先测长度。
-3. 场景切换为“失败”或“超时”，再点击检测：约 0.9 秒显示失败，或约 4 秒显示超时；切回成功可以重试。
-4. “开始校准”演示校准状态转换与参数显示，成功仅表示模拟已校准；不会采集、拟合或保存真实参数。校准操作清除既有长度参考，需要重新测长。
+- 空口频率为用户实测 508831.8 Hz，上电即有效。CALZERO 可临时覆盖，重启或 RESET 恢复内置值。
+- 单位长度电容为 0.9647 pF/cm，即 96.47 pF/m，内部以 0.01 pF/m 保存。
+- 默认 K=2.6625e14，10 m 校准后的 K 仍在 RAM 中，重启恢复默认。
+- 标准电阻为 20 Ω，零点补偿为 2.120 Ω。
+- 测长先归位等 150 ms，再切电容通路等 1500 ms，默认十次 50 ms 门控，以 1/f² 的平均值换算电容。
+- 屏幕显示线长 cm、开路电容 pF、样本数及终端负载。时间栏保持 -- ns。
 
-检测中不接受重复操作或修改调试选项。顶部与底部均有模拟标识。固件设置 50 ms 的最小刷新间隔，实际延迟还受主循环与串口发送影响，不是实测整机耗时保证。
+## 接线
 
-## 验证
+| 功能 | 接线 |
+| --- | --- |
+| 电脑串口 | USART1，PA9/PA10，115200 8N1 |
+| 串口屏 | USART2，PA2/PA3，115200 8N1，收发交叉、共地 |
+| LM393 | PA15，P2-43，TIM2 外部计数 |
+| 继电器 | K1=PD4，K2=PD5 |
+| 分压 ADC | U1=PA5，U2=PA7，短接 P1-3 与 P1-5 供给 VREF |
+| 放电通路 | PH11 静态低电平，经原 50 Ω 回路放电，保持原接线 |
 
-2026-11-29：Keil 全量编译 0 错误、0 警告；75 项模型检查与 46 项 HMI 流程检查通过；USART HMI 编译 0 错误、0 警告，已导出 TFT 并检查模拟器显示。主机测试覆盖实际解析和显示代码，模拟器分别验证页面资源和触摸回传，未把两者描述为已完成硬件闭环。
+归位物理 NC 通路在代码中仍名为 COAX_PATH_TDC，该名称不代表执行 TDC 测量。屏幕为 TTL 串口，5V 供电不代表所有信号脚能承受 5V。
 
-STM32、screen 是用户指定的固定工作目录。FPGA 由队友维护，本轮未改动。原有 readme 文件保留。
+## 构建与检查
+
+在工程根目录运行，Keil 路径按本机安装位置调整。
+
+```powershell
+./STM32/Tests/run_tests.ps1
+./STM32/build.ps1 -Keil 'D:/keil2/UV4/UV4.exe'
+python screen/tools/check_release.py
+```
+
+主机测试使用隔离的频率、ADC 和 UART 桩。发布检查核对工程引用、HEX、屏幕资源和 SHA256SUMS.txt。软件检查与上板验收分别记录。
+
+## 屏幕维护
+
+TJC1060X570_011C_I，1024×600，GB2312，使用 USART HMI 1.68.1。打开 screen/CoaxCable.HMI，编译并输出 CoaxCable.tft。页面使用 sendxy=1、bkcmd=0，同一按钮按下和抬起后触发。
+
+三个按钮的 Y 坐标均为 448～523，长度检测 X=32～335，负载检测 X=360～663，校准 X=688～991。动态控件为 tState、tType、tCal、tLen、tLoad、tCap、tTime、tCount、tMsg，字体为 32、24、48 像素三套黑体。
+
+底图脚本 screen/tools/build_real.py 依赖 Pillow 和微软雅黑，会重写页面，使用前应保存手工调整。
+
+## 清理与历史
+
+操作说明集中在本文件，开发上下文、进度、决策和对话保留在 docs。旧压缩包、流水灯屏幕、过期草案、TDC 离线试算及编译中间产物已移除。源码、测试、调试配置、HEX/AXF/MAP 和正式屏幕资源保留。可再生成的文件加入 .gitignore。
+
+历史文件可从清理前提交 e928033 查询，本轮没有提交或推送。

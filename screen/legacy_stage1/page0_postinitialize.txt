@@ -1,3 +1,0 @@
-baud=115200
-bkcmd=0
-sendxy=1
