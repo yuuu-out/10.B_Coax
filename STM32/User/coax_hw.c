@@ -30,6 +30,13 @@ static void init_relays(void)
 {
     GPIO_InitTypeDef gpio = {0};
 
+    __HAL_RCC_GPIOH_CLK_ENABLE();
+    HAL_GPIO_WritePin(GPIOH, GPIO_PIN_11, GPIO_PIN_RESET);
+    gpio.Pin = GPIO_PIN_11;
+    gpio.Mode = GPIO_MODE_OUTPUT_PP;
+    gpio.Pull = GPIO_NOPULL;
+    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    HAL_GPIO_Init(GPIOH, &gpio); /* Static 0 V discharge only; no TIM5 or TDC initialization. */
     __HAL_RCC_GPIOD_CLK_ENABLE();
 
     g_hw_status.relay_active_high = COAX_RELAY_DEFAULT_ACTIVE_HIGH;

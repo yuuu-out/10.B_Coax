@@ -431,19 +431,14 @@
               <FilePath>..\..\User\tdc_gp22.c</FilePath>
             </File>
             <File>
-              <FileName>tdc_gp22_port.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\User\tdc_gp22_port.c</FilePath>
-            </File>
-            <File>
               <FileName>tdc_pulse_test.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\User\tdc_pulse_test.c</FilePath>
             </File>
             <File>
-              <FileName>tdc_pulse_port.c</FileName>
+              <FileName>cap_console.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\User\tdc_pulse_port.c</FilePath>
+              <FilePath>..\..\User\cap_console.c</FilePath>
             </File>
             <File>
               <FileName>cable_cal.c</FileName>

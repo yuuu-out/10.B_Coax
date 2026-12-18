@@ -503,8 +503,11 @@ static void test_cal_and_hw_cli_parser(void)
     CHECK(tdc_sync_parse_cmd("T0 3.76ns", &cmd) == TDC_CMD_SET_T0 && cmd.t0_ps == 3760LL);
     CHECK(tdc_sync_parse_cmd("T0 -1.5ns", &cmd) == TDC_CMD_SET_T0 && cmd.t0_ps == -1500LL);
     CHECK(tdc_sync_parse_cmd("T0 500ns", &cmd) == TDC_CMD_ERR_RANGE);
-    CHECK(tdc_sync_parse_cmd("C0 101.2", &cmd) == TDC_CMD_SET_C0 && cmd.c0_deci_pf_m == 1012UL);
-    CHECK(tdc_sync_parse_cmd("C0=100pF/m", &cmd) == TDC_CMD_SET_C0 && cmd.c0_deci_pf_m == 1000UL);
+    CHECK(tdc_sync_parse_cmd("C0 101.2", &cmd) == TDC_CMD_SET_C0 && cmd.c0_centi_pf_m == 10120UL);
+    CHECK(tdc_sync_parse_cmd("C0=100pF/m", &cmd) == TDC_CMD_SET_C0 && cmd.c0_centi_pf_m == 10000UL);
+    CHECK(tdc_sync_parse_cmd("C0 96.47", &cmd) == TDC_CMD_SET_C0 && cmd.c0_centi_pf_m == 9647UL);
+    CHECK(tdc_sync_parse_cmd("C0 9.99", &cmd) == TDC_CMD_ERR_RANGE);
+    CHECK(tdc_sync_parse_cmd("C0 500.01", &cmd) == TDC_CMD_ERR_RANGE);
     CHECK(tdc_sync_parse_cmd("RS 20", &cmd) == TDC_CMD_SET_RS && cmd.res_mohm == 20000UL);
     CHECK(tdc_sync_parse_cmd("RS=20.05ohm", &cmd) == TDC_CMD_SET_RS && cmd.res_mohm == 20050UL);
     CHECK(tdc_sync_parse_cmd("RZERO 0.35", &cmd) == TDC_CMD_SET_RZERO && cmd.res_mohm == 350UL);

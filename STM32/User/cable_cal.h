@@ -11,8 +11,9 @@
 #define CAL_DEFAULT_SPEED_M_S       192750648UL  /* 1.9275e8 m/s (10.00 m @ 103.761 ns, t0 = 0) */
 #define CAL_DEFAULT_T0_PS           0LL          /* Fixed TDC path delay in ps */
 #define CAL_DEFAULT_K_LC_PF_HZ2     2.6625e14    /* Fitted from 11-point LM393 bench data */
-#define CAL_DEFAULT_F_EMPTY_HZ      514000UL     /* Open-port LM393 freq (0 pF @ 514.0 kHz) */
-#define CAL_DEFAULT_C0_DECI_PF_M    1000UL       /* 100.0 pF/m nominal 50-ohm PE cable */
+#define CAL_DEFAULT_F_EMPTY_DECI_HZ 5088318UL    /* User measured open port: 508831.8 Hz */
+#define CAL_DEFAULT_F_EMPTY_HZ      ((CAL_DEFAULT_F_EMPTY_DECI_HZ + 5UL) / 10UL)
+#define CAL_DEFAULT_C0_CENTI_PF_M    9647UL       /* Measured 96.47 pF/m = 0.9647 pF/cm */
 #define CAL_DEFAULT_RS_MOHM         20000UL      /* Standard series resistor Rs = 20.000 ohm */
 #define CAL_DEFAULT_R_ZERO_MOHM     2120UL       /* Measured residual relay+wire+BNC+cable R_zero (2.120 ohm) */
 #define CAL_DEFAULT_R0_MOHM_M       0UL          /* Cable loop DC resistance (mOhm/m) */
@@ -26,8 +27,8 @@
 #define CAL_MAX_T0_PS               200000LL     /* +200.0 ns */
 #define CAL_MIN_FREQ_HZ             50000UL      /* 50 kHz */
 #define CAL_MAX_FREQ_HZ             2000000UL    /* 2 MHz */
-#define CAL_MIN_C0_DECI_PF_M        100UL        /* 10.0 pF/m */
-#define CAL_MAX_C0_DECI_PF_M        5000UL       /* 500.0 pF/m */
+#define CAL_MIN_C0_CENTI_PF_M        1000UL       /* 10.00 pF/m */
+#define CAL_MAX_C0_CENTI_PF_M        50000UL      /* 500.00 pF/m */
 #define CAL_MIN_RS_MOHM             1000UL       /* 1.000 ohm */
 #define CAL_MAX_RS_MOHM             1000000UL    /* 1000.000 ohm */
 #define CAL_MAX_R_ZERO_MOHM         20000UL      /* 20.000 ohm */
@@ -81,7 +82,7 @@ typedef enum {
 typedef struct {
     CableCalState state;
     uint8_t  cap_zero_cal;        /* 1 if f_empty_deci_hz was zeroed on open port */
-    uint8_t  cap_unit_cal;        /* 1 if c0_deci_pf_m was calibrated on open cable */
+    uint8_t  cap_unit_cal;        /* 1 if c0_centi_pf_m was calibrated on open cable */
 
     /* Length / TDC calibration */
     uint32_t ref_len_mm;          /* Reference length for single-point cal (default 10000 mm) */
@@ -93,7 +94,7 @@ typedef struct {
     double   k_lc_pf_hz2;         /* K_LC = 1e12 / (4 * pi^2 * L1) */
     uint32_t f_empty_hz;          /* Open BNC port frequency (Hz) */
     uint32_t f_empty_deci_hz;     /* Open BNC port frequency (0.1 Hz) */
-    uint32_t c0_deci_pf_m;        /* Cable unit capacitance (0.1 pF/m) */
+    uint32_t c0_centi_pf_m;        /* Cable unit capacitance (0.01 pF/m) */
     uint32_t last_cal_freq_hz;    /* Last calibrated cable LM393 frequency (Hz) */
     uint32_t last_cal_cap_deci_pf;/* Last calibrated cable open capacitance (0.1 pF) */
 
@@ -120,6 +121,8 @@ int cable_cal_set_empty_freq(CableCal *cal, uint32_t freq_deci_hz);
 int cable_cal_freq_to_cap_deci_pf(const CableCal *cal, uint32_t freq_deci_hz, uint32_t *out_deci_pf);
 int cable_cal_freq_diff_to_cap_deci_pf(const CableCal *cal, uint32_t f_open_deci_hz,
                                        uint32_t f_load_deci_hz, uint32_t *out_deci_pf);
+int cable_cal_cap_to_length_mm(const CableCal *cal, uint32_t cap_deci_pf, uint32_t *out_mm);
+int cable_cal_apply_known_cap_reference(CableCal *cal, uint32_t ref_len_mm, uint32_t freq_deci_hz);
 int cable_cal_apply_single_cap(CableCal *cal, uint32_t ref_len_mm, uint32_t freq_deci_hz);
 
 int cable_cal_adc_to_res_mohm(const CableCal *cal, uint32_t adc1_raw, uint32_t adc2_raw,
@@ -129,7 +132,7 @@ int cable_cal_classify_load(const CableCal *cal, const CableLoadInput *in, Cable
 
 int cable_cal_set_speed(CableCal *cal, uint32_t speed_m_s);
 int cable_cal_set_t0(CableCal *cal, int64_t t0_ps);
-int cable_cal_set_c0(CableCal *cal, uint32_t c0_deci_pf_m);
+int cable_cal_set_c0(CableCal *cal, uint32_t c0_centi_pf_m);
 int cable_cal_set_rs(CableCal *cal, uint32_t rs_mohm);
 int cable_cal_set_r_zero(CableCal *cal, uint32_t r_zero_mohm);
 int cable_cal_set_r0(CableCal *cal, uint32_t r0_mohm_m);

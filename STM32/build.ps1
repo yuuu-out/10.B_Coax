@@ -7,4 +7,5 @@ $process = Start-Process -FilePath $Keil -ArgumentList @('-r', ('"' + $projectFi
 if (-not (Test-Path -LiteralPath $buildLog)) { throw 'Keil did not produce build.log' }
 $result = Get-Content -LiteralPath $buildLog -Raw
 Write-Output $result
-if ($process.ExitCode -ne 0 -or $result -notmatch '0 Error\(s\), 0 Warning\(s\)') { throw 'Build failed or produced warnings; inspect build.log' }
+if ($process.ExitCode -ne 0 -or $result -notmatch '0 Error\(s\), 0 Warning\(s\)' -or
+    $result -match '(?im)^\s*Error:') { throw 'Build failed or produced warnings; inspect build.log' }

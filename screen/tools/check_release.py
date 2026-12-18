@@ -40,7 +40,11 @@ for line in records:
             image[addr+i]=v
     else:assert b[3] in (1,5)
 raw=bytes(image[k] for k in sorted(image))
-assert b'CoaxCable REAL' in raw and b'SIMULATION' not in raw and b'TDC-TEST' not in raw
+assert b'CoaxCable LM393 CAP LENGTH' in raw and b'SIMULATION' not in raw and b'TDC-TEST' not in raw
+assert b'[CAP-LEN]' in raw and b'[TDC-1SHOT]' not in raw
+mapping=Path('STM32/Output/CoaxCable_HMI_Link.map').read_text(errors='replace')
+globals_part=mapping.split('Global Symbols',1)[1].split('Memory Map',1)[0]
+assert not re.search(r'^\s+(tdc_gp22_\w+|tdc_pulse_hw_\w+|tdc_pulse_port_\w+|tdc_sync_run_\w+)\s+0x', globals_part, re.M)
 assert all(n.encode() in raw for n in controls)
 for line in Path('SHA256SUMS.txt').read_text().splitlines():
     digest,file=line.split('  ',1)

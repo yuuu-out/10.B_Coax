@@ -100,7 +100,6 @@
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_pcd_ex.h
 ..\..\output\hmi_app.o: ..\..\Drivers\STM32H7xx_HAL_Driver\Inc\stm32h7xx_hal_hcd.h
 ..\..\output\hmi_app.o: ..\..\User\cable_meter.h
-..\..\output\hmi_app.o: ..\..\User\tdc_gp22.h
 ..\..\output\hmi_app.o: ..\..\User\cable_cal.h
 ..\..\output\hmi_app.o: D:\keil2\ARM\ARMCC\Bin\..\include\stdio.h
 ..\..\output\hmi_app.o: ..\..\User\hmi_text.h

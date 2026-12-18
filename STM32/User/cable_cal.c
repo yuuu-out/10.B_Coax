@@ -20,8 +20,9 @@ void cable_cal_init(CableCal *cal)
     cal->t0_ps = CAL_DEFAULT_T0_PS;
     cal->k_lc_pf_hz2 = CAL_DEFAULT_K_LC_PF_HZ2;
     cal->f_empty_hz = CAL_DEFAULT_F_EMPTY_HZ;
-    cal->f_empty_deci_hz = CAL_DEFAULT_F_EMPTY_HZ * 10UL;
-    cal->c0_deci_pf_m = CAL_DEFAULT_C0_DECI_PF_M;
+    cal->f_empty_deci_hz = CAL_DEFAULT_F_EMPTY_DECI_HZ;
+    cal->cap_zero_cal = 1U; /* Built-in user-measured empty-port reference. */
+    cal->c0_centi_pf_m = CAL_DEFAULT_C0_CENTI_PF_M;
     cal->rs_mohm = CAL_DEFAULT_RS_MOHM;
     cal->r_zero_mohm = CAL_DEFAULT_R_ZERO_MOHM;
     cal->r0_mohm_m = CAL_DEFAULT_R0_MOHM_M;
@@ -146,9 +147,9 @@ int cable_cal_finish_two_point(CableCal *cal, uint32_t len2_mm, int64_t tof2_ps,
         double dc_pf = cal->k_lc_pf_hz2 * (1.0 / (f2 * f2) - 1.0 / (f1 * f1));
         double dl_m = (double)dl_mm * 0.001;
         double c0_pf_m = dc_pf / dl_m;
-        if (c0_pf_m >= ((double)CAL_MIN_C0_DECI_PF_M * 0.1) &&
-            c0_pf_m <= ((double)CAL_MAX_C0_DECI_PF_M * 0.1)) {
-            cal->c0_deci_pf_m = (uint32_t)(c0_pf_m * 10.0 + 0.5);
+        if (c0_pf_m >= ((double)CAL_MIN_C0_CENTI_PF_M * 0.01) &&
+            c0_pf_m <= ((double)CAL_MAX_C0_CENTI_PF_M * 0.01)) {
+            cal->c0_centi_pf_m = (uint32_t)(c0_pf_m * 100.0 + 0.5);
             cal->cap_unit_cal = 1U;
             cal->last_cal_freq_hz = (freq2_deci_hz + 5UL) / 10UL;
             (void)cable_cal_freq_to_cap_deci_pf(cal, freq2_deci_hz, &cal->last_cal_cap_deci_pf);
@@ -227,15 +228,53 @@ int cable_cal_apply_single_cap(CableCal *cal, uint32_t ref_len_mm, uint32_t freq
         return rc;
     }
 
-    c0_deci = ((uint64_t)cap_deci_pf * 1000ULL + (uint64_t)(ref_len_mm / 2UL)) / (uint64_t)ref_len_mm;
-    if (c0_deci < (uint64_t)CAL_MIN_C0_DECI_PF_M || c0_deci > (uint64_t)CAL_MAX_C0_DECI_PF_M) {
+    c0_deci = ((uint64_t)cap_deci_pf * 10000ULL + (uint64_t)(ref_len_mm / 2UL)) / (uint64_t)ref_len_mm;
+    if (c0_deci < (uint64_t)CAL_MIN_C0_CENTI_PF_M || c0_deci > (uint64_t)CAL_MAX_C0_CENTI_PF_M) {
         return CAL_ERR_RANGE;
     }
 
-    cal->c0_deci_pf_m = (uint32_t)c0_deci;
+    cal->c0_centi_pf_m = (uint32_t)c0_deci;
     cal->last_cal_freq_hz = (freq_deci_hz + 5UL) / 10UL;
     cal->last_cal_cap_deci_pf = cap_deci_pf;
     cal->cap_unit_cal = 1U;
+    return CAL_OK;
+}
+
+int cable_cal_cap_to_length_mm(const CableCal *cal, uint32_t cap_deci_pf, uint32_t *out_mm)
+{
+    uint64_t mm;
+    if (!cal || !out_mm) return CAL_ERR_PARAM;
+    *out_mm = 0UL;
+    if (cal->c0_centi_pf_m < CAL_MIN_C0_CENTI_PF_M ||
+        cal->c0_centi_pf_m > CAL_MAX_C0_CENTI_PF_M) return CAL_ERR_RANGE;
+    mm = ((uint64_t)cap_deci_pf * 10000ULL + cal->c0_centi_pf_m / 2UL) /
+         cal->c0_centi_pf_m;
+    if (mm > CAL_MAX_LEN_MM) return CAL_ERR_RANGE;
+    *out_mm = (uint32_t)mm;
+    return CAL_OK;
+}
+
+/* Known cable capacitance calibrates K, preserving the user's unit capacitance. */
+int cable_cal_apply_known_cap_reference(CableCal *cal, uint32_t ref_len_mm, uint32_t freq_deci_hz)
+{
+    double f, empty, delta, expected;
+    if (!cal) return CAL_ERR_PARAM;
+    if (ref_len_mm < CAL_MIN_LEN_MM || ref_len_mm > CAL_MAX_LEN_MM ||
+        cal->c0_centi_pf_m < CAL_MIN_C0_CENTI_PF_M ||
+        cal->c0_centi_pf_m > CAL_MAX_C0_CENTI_PF_M) return CAL_ERR_RANGE;
+    if (!freq_deci_valid(freq_deci_hz) || !freq_deci_valid(cal->f_empty_deci_hz))
+        return CAL_ERR_NO_FREQ;
+    f = freq_deci_hz * 0.1;
+    empty = cal->f_empty_deci_hz * 0.1;
+    delta = 1.0 / (f * f) - 1.0 / (empty * empty);
+    if (delta <= 0.0) return CAL_ERR_RANGE;
+    expected = (double)cal->c0_centi_pf_m * (double)ref_len_mm / 100000.0;
+    cal->k_lc_pf_hz2 = expected / delta;
+    cal->ref_len_mm = ref_len_mm;
+    cal->last_cal_freq_hz = (freq_deci_hz + 5UL) / 10UL;
+    cal->last_cal_cap_deci_pf = (uint32_t)(expected * 10.0 + 0.5);
+    cal->cap_unit_cal = 1U;
+    cal->state = CAL_STATE_SINGLE;
     return CAL_OK;
 }
 
@@ -343,7 +382,7 @@ int cable_cal_classify_load(const CableCal *cal, const CableLoadInput *in, Cable
         delta_pf = cal->k_lc_pf_hz2 * (1.0 / (f_load * f_load) - 1.0 / (f_open * f_open));
     } else {
         out->used_measured_c0 = 0U;
-        c_base_pf = ((double)cal->c0_deci_pf_m * 0.1) * ((double)in->cable_len_mm * 0.001);
+        c_base_pf = ((double)cal->c0_centi_pf_m * 0.01) * ((double)in->cable_len_mm * 0.001);
         delta_pf = c_tot_pf - c_base_pf;
     }
 
@@ -379,15 +418,15 @@ int cable_cal_set_t0(CableCal *cal, int64_t t0_ps)
     return CAL_OK;
 }
 
-int cable_cal_set_c0(CableCal *cal, uint32_t c0_deci_pf_m)
+int cable_cal_set_c0(CableCal *cal, uint32_t c0_centi_pf_m)
 {
     if (!cal) {
         return CAL_ERR_PARAM;
     }
-    if (c0_deci_pf_m < CAL_MIN_C0_DECI_PF_M || c0_deci_pf_m > CAL_MAX_C0_DECI_PF_M) {
+    if (c0_centi_pf_m < CAL_MIN_C0_CENTI_PF_M || c0_centi_pf_m > CAL_MAX_C0_CENTI_PF_M) {
         return CAL_ERR_RANGE;
     }
-    cal->c0_deci_pf_m = c0_deci_pf_m;
+    cal->c0_centi_pf_m = c0_centi_pf_m;
     cal->cap_unit_cal = 1U;
     return CAL_OK;
 }

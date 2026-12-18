@@ -105,9 +105,7 @@
 ..\..\output\main.o: D:\keil2\ARM\ARMCC\Bin\..\include\stdio.h
 ..\..\output\main.o: ..\..\Drivers\./BSP/LED/led.h
 ..\..\output\main.o: ..\..\User\hmi_app.h
-..\..\output\main.o: ..\..\User\tdc_gp22_port.h
-..\..\output\main.o: ..\..\User\tdc_gp22.h
-..\..\output\main.o: ..\..\User\tdc_pulse_port.h
+..\..\output\main.o: ..\..\User\cap_console.h
 ..\..\output\main.o: ..\..\User\cable_meter.h
 ..\..\output\main.o: ..\..\User\cable_cal.h
 ..\..\output\main.o: ..\..\User\coax_hw.h

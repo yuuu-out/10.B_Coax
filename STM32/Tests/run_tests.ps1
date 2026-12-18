@@ -4,8 +4,8 @@ $gcc = 'D:\baiduziyuan\鹏哥VScode安装包w64devkit\w64devkit\bin\gcc.exe'
 if (-not (Test-Path -LiteralPath $gcc)) { $gcc='gcc' }
 foreach ($test in @('test_hmi_app','test_fpga_spi_link')) {
     $extra = @()
-    if ($test -eq "test_hmi_app") { $extra = @("$testDir\..\User\cable_meter.c", "$testDir\..\User\cable_cal.c") }
-    & $gcc '-std=c99' '-Wall' '-Wextra' '-Werror' '-I' "$testDir\stubs" "$testDir\$test.c" "$testDir\..\User\fpga_spi_link.c" @extra '-o' "$testDir\$test.exe"
+    if ($test -eq "test_hmi_app") { $extra = @("$testDir\..\User\cable_meter.c", "$testDir\..\User\cable_cal.c", "$testDir\..\User\cap_console.c", "$testDir\..\User\tdc_pulse_test.c", "$testDir\..\User\tdc_gp22.c") }
+    & $gcc '-std=c99' '-Wall' '-Wextra' '-Werror' '-DCOAX_HOST_TEST' '-I' "$testDir\stubs" "$testDir\$test.c" "$testDir\..\User\fpga_spi_link.c" @extra '-lm' '-o' "$testDir\$test.exe"
     if ($LASTEXITCODE -ne 0) { throw "Compilation failed: $test" }
     & "$testDir\$test.exe"
     if ($LASTEXITCODE -ne 0) { throw "Test failed: $test" }

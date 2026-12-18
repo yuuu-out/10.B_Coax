@@ -85,7 +85,7 @@ typedef struct {
     uint32_t speed_m_s;
     uint32_t cal_len_mm;        /* Calibration cable length in mm (default 10000 = 10 m) */
     int64_t  t0_ps;             /* TDC fixed delay offset in ps */
-    uint32_t c0_deci_pf_m;      /* Unit capacitance in 0.1 pF/m */
+    uint32_t c0_centi_pf_m;      /* Unit capacitance in 0.01 pF/m */
     uint32_t res_mohm;          /* Resistance parameter in mOhm (RS / RZERO) */
     uint16_t gate_ms;           /* Frequency counter gate duration in ms (10..60) */
     uint8_t  adc_samples;       /* ADC averaging sample count (1..64) */

@@ -103,5 +103,4 @@
 ..\..\output\usart.o: ..\..\Drivers\./SYSTEM/usart/usart.h
 ..\..\output\usart.o: D:\keil2\ARM\ARMCC\Bin\..\include\stdio.h
 ..\..\output\usart.o: ..\..\User\hmi_app.h
-..\..\output\usart.o: ..\..\User\tdc_pulse_port.h
-..\..\output\usart.o: ..\..\User\tdc_gp22.h
+..\..\output\usart.o: ..\..\User\cap_console.h

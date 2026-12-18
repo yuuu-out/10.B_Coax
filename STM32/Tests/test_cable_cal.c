@@ -17,7 +17,8 @@ static void test_defaults_and_single_10m_cal(void)
     CHECK(cal.ref_len_mm == 10000UL);
     CHECK(cal.speed_m_s == 192750648UL);
     CHECK(cal.t0_ps == 0LL);
-    CHECK(cal.f_empty_hz == 514000UL);
+    CHECK(cal.f_empty_hz == 508832UL);
+    CHECK(cal.f_empty_deci_hz == 5088318UL && cal.cap_zero_cal == 1U);
     CHECK(cal.rs_mohm == 20000UL);
 
     /* Default uncalibrated 10.00 m @ 103.761 ns */
@@ -62,7 +63,7 @@ static void test_two_point_open_calibration(void)
     CHECK(cal.speed_m_s >= 197990000UL && cal.speed_m_s <= 198010000UL);
     CHECK(cal.t0_ps >= 4195LL && cal.t0_ps <= 4205LL);
     CHECK(cal.cap_unit_cal == 1U);
-    CHECK(cal.c0_deci_pf_m >= 995UL && cal.c0_deci_pf_m <= 1015UL);
+    CHECK(cal.c0_centi_pf_m >= 9950UL && cal.c0_centi_pf_m <= 10150UL);
 
     /* Verify 50 cm short cable reads 500 mm +/- 1 mm */
     {
@@ -110,7 +111,7 @@ static void test_lm393_11pt_bench_and_c0_cal(void)
     /* Apply single-point 10 m cable unit capacitance calibration using 364.1 kHz (~1000 pF) */
     CHECK(cable_cal_apply_single_cap(&cal, 10000UL, 3641000UL) == CAL_OK);
     CHECK(cal.cap_unit_cal == 1U);
-    CHECK(cal.c0_deci_pf_m >= 995UL && cal.c0_deci_pf_m <= 1010UL);
+    CHECK(cal.c0_centi_pf_m >= 9950UL && cal.c0_centi_pf_m <= 10100UL);
 
     /* Differential load capacitance: open 10m @ 373.0 kHz -> +220 pF load @ 353.3 kHz */
     CHECK(cable_cal_freq_diff_to_cap_deci_pf(&cal, 3730000UL, 3533000UL, &cap) == CAL_OK);
@@ -169,6 +170,8 @@ static void test_load_classification_res_cap_open(void)
     CableLoadResult out;
 
     cable_cal_init(&cal);
+    /* Historical load fixtures use the earlier 514 kHz empty-port reference. */
+    CHECK(cable_cal_set_empty_freq(&cal, 5140000UL) == CAL_OK);
 
     /* 1. Resistive loads (10, 20, 30 ohm) fast-path without requiring valid LM393 oscillation */
     memset(&in, 0, sizeof(in));
@@ -194,7 +197,7 @@ static void test_load_classification_res_cap_open(void)
     in.load_freq_deci_hz = 3553428UL; /* 10m open (364.1 kHz, 1000.6 pF) + 100.0 pF */
     CHECK(cable_cal_classify_load(&cal, &in, &out) == CAL_OK);
     CHECK(out.type == LOAD_TYPE_CAP && out.used_measured_c0 == 1U);
-    CHECK(out.load_cap_deci_pf >= 990UL && out.load_cap_deci_pf <= 1010UL);
+    CHECK(out.load_cap_deci_pf >= 990UL && out.load_cap_deci_pf <= 10100UL);
 
     in.load_freq_deci_hz = 3456271UL; /* + 220.0 pF */
     CHECK(cable_cal_classify_load(&cal, &in, &out) == CAL_OK);
@@ -207,6 +210,7 @@ static void test_load_classification_res_cap_open(void)
     CHECK(out.load_cap_deci_pf >= 2990UL && out.load_cap_deci_pf <= 3010UL);
 
     /* 3. Fallback to calibrated c0 * L when open_freq_deci_hz == 0 */
+    CHECK(cable_cal_set_c0(&cal, 10000UL) == CAL_OK);
     in.open_freq_deci_hz = 0UL;
     in.load_freq_deci_hz = 3456271UL; /* C_tot ~ 1220.6 pF - (100.0 pF/m * 10 m) = 220.6 pF */
     CHECK(cable_cal_classify_load(&cal, &in, &out) == CAL_OK);
@@ -239,8 +243,47 @@ static void test_load_classification_res_cap_open(void)
     CHECK(cable_cal_classify_load(&cal, &in, &out) == CAL_ERR_NO_FREQ);
 }
 
+static void test_capacitance_length_and_known_rate_calibration(void)
+{
+    CableCal cal, saved;
+    uint32_t mm = 999UL;
+    uint32_t cap;
+    cable_cal_init(&cal);
+    CHECK(cal.c0_centi_pf_m == 9647UL);
+    CHECK(cable_cal_freq_to_cap_deci_pf(&cal, 5088318UL, &cap) == CAL_OK && cap == 0UL);
+    CHECK(cable_cal_set_empty_freq(&cal, 5100001UL) == CAL_OK);
+    CHECK(cal.f_empty_deci_hz == 5100001UL);
+    cable_cal_init(&cal);
+    CHECK(cal.f_empty_deci_hz == 5088318UL && cal.cap_zero_cal);
+    CHECK(cable_cal_cap_to_length_mm(&cal, 9647UL, &mm) == CAL_OK && mm == 10000UL);
+    CHECK(cable_cal_cap_to_length_mm(&cal, 965UL, &mm) == CAL_OK && mm == 1000UL);
+    CHECK(cable_cal_cap_to_length_mm(&cal, 289UL, &mm) == CAL_OK && mm == 300UL);
+    CHECK(cable_cal_cap_to_length_mm(&cal, 0UL, &mm) == CAL_OK && mm == 0UL);
+    CHECK(cable_cal_cap_to_length_mm(&cal, 48235UL, &mm) == CAL_OK && mm == 50000UL);
+    CHECK(cable_cal_cap_to_length_mm(&cal, 50000UL, &mm) == CAL_ERR_RANGE && mm == 0UL);
+    CHECK(cable_cal_cap_to_length_mm(&cal, 0xFFFFFFFFUL, &mm) == CAL_ERR_RANGE);
+    CHECK(cable_cal_cap_to_length_mm(NULL, 100UL, &mm) == CAL_ERR_PARAM);
+    CHECK(cable_cal_cap_to_length_mm(&cal, 100UL, NULL) == CAL_ERR_PARAM);
+    cal.c0_centi_pf_m = 0UL;
+    CHECK(cable_cal_cap_to_length_mm(&cal, 100UL, &mm) == CAL_ERR_RANGE);
+    cable_cal_init(&cal);
+    CHECK(cable_cal_set_empty_freq(&cal, 5140000UL) == CAL_OK);
+    CHECK(cable_cal_apply_known_cap_reference(&cal, 10000UL, 3730000UL) == CAL_OK);
+    CHECK(cal.c0_centi_pf_m == 9647UL && cal.cap_unit_cal && cal.cap_zero_cal);
+    CHECK(cable_cal_freq_to_cap_deci_pf(&cal, 3730000UL, &cap) == CAL_OK && cap == 9647UL);
+    CHECK(cable_cal_cap_to_length_mm(&cal, cap, &mm) == CAL_OK && mm == 10000UL);
+    saved = cal;
+    CHECK(cable_cal_apply_known_cap_reference(&cal, 10000UL, 5140000UL) == CAL_ERR_RANGE);
+    CHECK(memcmp(&cal, &saved, sizeof(cal)) == 0);
+    CHECK(cable_cal_apply_known_cap_reference(&cal, 0UL, 3730000UL) == CAL_ERR_RANGE);
+    CHECK(cable_cal_apply_known_cap_reference(&cal, 10000UL, 0UL) == CAL_ERR_NO_FREQ);
+    CHECK(cable_cal_set_c0(&cal, 10000UL) == CAL_OK);
+    CHECK(cable_cal_cap_to_length_mm(&cal, 10000UL, &mm) == CAL_OK && mm == 10000UL);
+}
+
 int main(void)
 {
+    test_capacitance_length_and_known_rate_calibration();
     test_defaults_and_single_10m_cal();
     test_two_point_open_calibration();
     test_lm393_11pt_bench_and_c0_cal();

@@ -335,12 +335,12 @@ static void print_cal_info(void)
     printf("[CAL] State=%s | ref=%s cm (%s m) | vp=%lu m/s | t0=%s ns (%ld ps)\r\n",
            cal_state_name(cal->state), ref_cm, ref_m,
            (unsigned long)cal->speed_m_s, t0_ns, (long)cal->t0_ps);
-    printf("[CAL] Cap  : K_LC=2.6625e14 | f_empty=%lu.%lu Hz (%s) | c0=%lu.%lu pF/m (%s)\r\n",
+    printf("[CAL] Cap  : K_LC=2.6625e14 | f_empty=%lu.%lu Hz (%s) | c0=%lu.%02lu pF/m (%s)\r\n",
            (unsigned long)(cal->f_empty_deci_hz / 10UL),
            (unsigned long)(cal->f_empty_deci_hz % 10UL),
            cal->cap_zero_cal ? "cal" : "def",
-           (unsigned long)(cal->c0_deci_pf_m / 10UL),
-           (unsigned long)(cal->c0_deci_pf_m % 10UL),
+           (unsigned long)(cal->c0_centi_pf_m / 100UL),
+           (unsigned long)(cal->c0_centi_pf_m % 100UL),
            cal->cap_unit_cal ? "cal" : "def");
     printf("[CAL] Res  : Rs=%lu.%03lu ohm | R_zero=%lu.%03lu ohm | r0=%lu.%03lu ohm/m\r\n",
            (unsigned long)(cal->rs_mohm / 1000UL), (unsigned long)(cal->rs_mohm % 1000UL),
@@ -704,13 +704,13 @@ static void handle_command_line(const char *cmd_str)
     }
     if (type == TDC_CMD_SET_C0) {
         CableCal *cal = meter_get_cal();
-        if (cable_cal_set_c0(cal, cmd.c0_deci_pf_m) != CAL_OK) {
+        if (cable_cal_set_c0(cal, cmd.c0_centi_pf_m) != CAL_OK) {
             printf("[CAL] ERR C0 out of range (10.0~500.0 pF/m)\r\n");
             return;
         }
-        printf("[CAL] CFG c0=%lu.%lu pF/m\r\n",
-               (unsigned long)(cal->c0_deci_pf_m / 10UL),
-               (unsigned long)(cal->c0_deci_pf_m % 10UL));
+        printf("[CAL] CFG c0=%lu.%02lu pF/m\r\n",
+               (unsigned long)(cal->c0_centi_pf_m / 100UL),
+               (unsigned long)(cal->c0_centi_pf_m % 100UL));
         hmi_app_mark_dirty();
         return;
     }
@@ -823,11 +823,11 @@ static void handle_command_line(const char *cmd_str)
             }
             sync_ctrl_from_cal();
             format_ps_as_ns(cal->t0_ps, t0_ns);
-            printf("[CAL-2PT] OK (%u/10) | len2=%s m | dt2=%s ns | SOLVED vp=%lu m/s | t0=%s ns (%ld ps) | c0=%lu.%lu pF/m\r\n",
+            printf("[CAL-2PT] OK (%u/10) | len2=%s m | dt2=%s ns | SOLVED vp=%lu m/s | t0=%s ns (%ld ps) | c0=%lu.%02lu pF/m\r\n",
                    (unsigned)stats.ok_count, len_m, dt_ns,
                    (unsigned long)cal->speed_m_s, t0_ns, (long)cal->t0_ps,
-                   (unsigned long)(cal->c0_deci_pf_m / 10UL),
-                   (unsigned long)(cal->c0_deci_pf_m % 10UL));
+                   (unsigned long)(cal->c0_centi_pf_m / 100UL),
+                   (unsigned long)(cal->c0_centi_pf_m % 100UL));
             meter_set_external_result((uint32_t)stats.avg_tof_ps, cmd.cal_len_mm,
                                       (unsigned)stats.ok_count, M_CAL_DONE);
             if (fs.valid) {
@@ -857,20 +857,20 @@ static void handle_command_line(const char *cmd_str)
         meter_set_external_result((uint32_t)stats.avg_tof_ps, cmd.cal_len_mm,
                                   (unsigned)stats.ok_count, M_CAL_DONE);
         if (fs.valid && cable_cal_apply_single_cap(cal, cmd.cal_len_mm, fs.freq_deci_hz) == CAL_OK) {
-            printf(" | f_open=%lu.%lu Hz | C0=%lu.%lu pF | c0=%lu.%lu pF/m\r\n",
+            printf(" | f_open=%lu.%lu Hz | C0=%lu.%lu pF | c0=%lu.%02lu pF/m\r\n",
                    (unsigned long)(fs.freq_deci_hz / 10UL),
                    (unsigned long)(fs.freq_deci_hz % 10UL),
                    (unsigned long)(cal->last_cal_cap_deci_pf / 10UL),
                    (unsigned long)(cal->last_cal_cap_deci_pf % 10UL),
-                   (unsigned long)(cal->c0_deci_pf_m / 10UL),
-                   (unsigned long)(cal->c0_deci_pf_m % 10UL));
+                   (unsigned long)(cal->c0_centi_pf_m / 100UL),
+                   (unsigned long)(cal->c0_centi_pf_m % 100UL));
             meter_set_external_cap(fs.freq_hz, cal->last_cal_cap_deci_pf, 1U);
             meter.open_freq_deci_hz = fs.freq_deci_hz;
         } else {
-            printf(" | LM393=%s (c0=%lu.%lu pF/m kept)\r\n",
+            printf(" | LM393=%s (c0=%lu.%02lu pF/m kept)\r\n",
                    fs.valid ? "cap-range" : "no signal",
-                   (unsigned long)(cal->c0_deci_pf_m / 10UL),
-                   (unsigned long)(cal->c0_deci_pf_m % 10UL));
+                   (unsigned long)(cal->c0_centi_pf_m / 100UL),
+                   (unsigned long)(cal->c0_centi_pf_m % 100UL));
             meter_set_external_cap(0UL, 0UL, 0U);
         }
         hmi_app_mark_dirty();

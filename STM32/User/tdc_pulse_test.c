@@ -449,7 +449,7 @@ static TdcCmdType parse_t0_ps_arg(const char **p, int64_t *out_ps)
     return TDC_CMD_SET_T0;
 }
 
-static TdcCmdType parse_c0_arg(const char **p, uint32_t *out_deci_pf_m)
+static TdcCmdType parse_c0_arg(const char **p, uint32_t *out_centi_pf_m)
 {
     uint64_t ip = 0ULL, fp = 0ULL, fd = 1ULL;
     uint64_t total_deci;
@@ -479,11 +479,11 @@ static TdcCmdType parse_c0_arg(const char **p, uint32_t *out_deci_pf_m)
     if (ip > 10000ULL) {
         return TDC_CMD_ERR_RANGE;
     }
-    total_deci = ip * 10ULL + (fp * 10ULL + (fd / 2ULL)) / fd;
-    if (total_deci < 100ULL || total_deci > 5000ULL) {
+    total_deci = ip * 100ULL + (fp * 100ULL + (fd / 2ULL)) / fd;
+    if (total_deci < 1000ULL || total_deci > 50000ULL) {
         return TDC_CMD_ERR_RANGE;
     }
-    *out_deci_pf_m = (uint32_t)total_deci;
+    *out_centi_pf_m = (uint32_t)total_deci;
     return TDC_CMD_SET_C0;
 }
 
@@ -780,7 +780,7 @@ TdcCmdType tdc_sync_parse_cmd(const char *str, TdcSyncCmd *out_cmd)
     }
     if (match_word_ci(&p, "c0")) {
         skip_opt_assign(&p);
-        out_cmd->type = parse_c0_arg(&p, &out_cmd->c0_deci_pf_m);
+        out_cmd->type = parse_c0_arg(&p, &out_cmd->c0_centi_pf_m);
         return out_cmd->type;
     }
     if (match_word_ci(&p, "rs")) {

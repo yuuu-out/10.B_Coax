@@ -90,14 +90,11 @@ static int render(void)
     const char *msg_txt = captions[meter.state][1];
     int ok;
 
-    if (cal->state == CAL_STATE_TWO_POINT) cal_txt = CAL_2PT;
-    else if (cal->state == CAL_STATE_SINGLE) cal_txt = CAL_SINGLE;
+    if (cal->cap_zero_cal) cal_txt = CAL_SINGLE;
 
-    if (meter.time_ps) {
-        unsigned long ps = (unsigned long)meter.time_ps;
+    if (meter.length_valid) {
         unsigned long mm = (unsigned long)meter.length_mm;
         sprintf(length, "%lu.%lu cm", mm / 10UL, mm % 10UL);
-        sprintf(time, "%lu.%03lu ns", ps / 1000UL, ps % 1000UL);
     }
     if (meter.cap_valid) {
         sprintf(cap, "%lu.%lu pF", (unsigned long)(meter.cap_deci_pf / 10UL),
@@ -117,15 +114,11 @@ static int render(void)
     }
     if (meter.state != M_IDLE) sprintf(count, "%u", meter.count);
 
-    if (meter.state == M_CAL_DONE) {
-        sprintf(msg, "%s vp=%lu t0=%ldps c0=%lu.%lupF/m",
-                CAL_SINGLE, (unsigned long)cal->speed_m_s, (long)cal->t0_ps,
-                (unsigned long)(cal->c0_deci_pf_m / 10UL),
-                (unsigned long)(cal->c0_deci_pf_m % 10UL));
-        msg_txt = msg;
-    } else if (meter.state == M_DONE && cal->state != CAL_STATE_NONE) {
-        sprintf(msg, "%s vp=%lu t0=%ldps",
-                MSG_DONE_CAL, (unsigned long)cal->speed_m_s, (long)cal->t0_ps);
+    if (meter.state == M_CAL_DONE || meter.state == M_DONE) {
+        sprintf(msg, "LM393 %s c0=%lu.%02lu pF/m",
+                cal->cap_zero_cal ? "cal" : "est",
+                (unsigned long)(cal->c0_centi_pf_m / 100UL),
+                (unsigned long)(cal->c0_centi_pf_m % 100UL));
         msg_txt = msg;
     } else if (meter.state == M_LOAD_DONE) {
         if (meter.load_type == LOAD_TYPE_RES) {
