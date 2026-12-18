@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TDC 电缆测长 · 组合模型试算</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#142f45;--muted:#4f6578;--teal:#087466;--blue:#3562a1;--rust:#a34b20;--line:#dbe4ea}
+body{margin:0;background:#f1f5f7;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+main{max-width:1020px;padding:30px 20px 50px;margin:auto}
+header{margin:0 0 18px}h1,h2,p{margin:0 0 10px}h1{font-size:29px;line-height:1.4}h2{font-size:18px}
+a,.kicker,b,summary{color:var(--teal)}.kicker{font-weight:bold;letter-spacing:.09em;font-size:13px}.muted,small{color:var(--muted);font-size:13px}
+section{background:#fff;border:1px solid var(--line);padding:22px 24px;margin:16px 0;border-radius:14px}
+.row,.metrics{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;justify-content:space-between}.metrics{margin:16px 0}.metrics div{flex:1 1 175px;padding:12px 16px;border-radius:9px;background:#f3f7fa}.metrics div.focus{color:var(--teal);background:#e6f6f2}.metrics strong,output{font-size:24px;font-weight:bold;display:block;line-height:1.5}
+button,select,input{font:inherit;border:1px solid #adc4ce;color:var(--ink);padding:5px 9px;border-radius:6px;background:white;max-width:100%}
+input[type=number]{width:115px}button,summary{cursor:pointer}button{padding:2px 8px;color:var(--teal)}button:hover,button:focus-visible{background:#e1f7f1}
+input[type=range]{accent-color:var(--teal);width:100%;margin:12px 0;padding:0}code{display:block;line-height:1.8;font-size:14px;background:#f2f6f9;border-radius:8px;padding:10px 13px;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+.warn{padding:10px 13px;background:#fff4dd;color:#79401c;border-radius:7px}.stack{border-radius:8px;height:13px;background:var(--blue);overflow:hidden;margin:6px 0 14px}.stack div{height:100%;background:var(--teal)}
+.wide{overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;margin-bottom:9px}th,td{border-bottom:1px solid #e2eaf0;padding:8px 9px}th{font-size:13px;color:var(--muted)}td:first-child,th:first-child{text-align:left}
+tr.sel{background:#f0f8f7}.band{position:relative;width:170px;height:16px;background:linear-gradient(90deg,#f3f6f9 47.5%,#cfe9e2 47.5% 52.5%,#f3f6f9 52.5%)}
+.band i{position:absolute;height:8px;top:4px;border-radius:3px}.band:after{position:absolute;content:"";left:50%;height:100%;border-left:1px solid #7d8f99}
+details{margin-top:14px}summary{font-weight:bold;margin-bottom:8px}.blue{color:var(--blue)}.entry>div{flex:1 1 135px}.entry{margin-top:16px}#help{margin-top:11px}#ct{font-size:13px}
+@media(max-width:640px){main{padding:18px 10px}section{padding:15px 14px}h1{font-size:23px}.metrics{gap:8px}.metrics div{flex-basis:125px;padding:10px}.metrics strong,output{font-size:21px}.row{gap:8px 12px}code{font-size:13px}}
+</style>
+<main>
+<header><div class="kicker">TDC　 /　 2026-12-17</div>
+<h1>哪种函数组合能更准地测长？</h1>
+<p>七根电缆，六种函数，每种用两种方式拟合。先看十二个模型组合后的误差，再看换一根电缆时结果能否保持。</p>
+<label>检验方式　<select id="mode"><option value="all">七根电缆轮流留出</option><option value="anchor">保留 10 m，其他六根轮流留出</option></select></label></header>
+<section><h2>组合筛选结果</h2>
+<div class="row"><b id="log"></b><strong id="quad" class="blue"></strong></div>
+<div class="stack"><div id="left"></div></div>
+<p id="caption" class="muted"></p>
+<div class="metrics"><div><small>选权重时的平均误差</small><strong id="loss"></strong></div>
+<div class="focus"><small>组合模型 · 外层平均误差</small><strong id="outer"></strong></div>
+<div><small>单模型 · 外层平均误差</small><strong id="single"></strong></div></div>
+<p>这里的平均误差均为平均绝对相对误差。选权重时已经用到了每个检验点的真实长度。外层检验会先藏起一根电缆，再用剩余记录从头选权重或选单个模型，最后预测隐藏的长度。</p>
+<p class="warn" id="headline"></p></section>
+<section><h2>逐根查看外层预测</h2>
+<p class="muted">每一行都重新选过权重。横条向左表示偏短，向右表示偏长，绿色区域为 ±1%。点击时间可代入下方七点公式。</p>
+<div class="wide"><table><thead><tr><th>实际 / cm</th><th>时间 / ns</th><th>组合预测 / cm</th><th>相对偏差</th><th><div style="width:170px;display:flex;justify-content:space-between"><span>−20%</span><span>0</span><span>+20%</span></div></th><th>单模型偏差</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary>查看每一轮选出的函数和权重</summary><div id="folds"></div>
+<p class="muted">“相对”表示拟合该函数时最小化相对误差的平方和。其他项均最小化长度误差的平方和。所有权重非负且总和为 1，显示值有四舍五入。</p></details></section>
+<section><div class="row"><h2>试算七点公式</h2><button id="reset">恢复筛选权重</button></div>
+<p>这里用全部七点拟合对数修正与二次多项式。调整比例可以观察长度变化，不会改变上方的外层检验。</p>
+<div class="row"><b id="customL"></b><strong class="blue" id="customQ"></strong></div>
+<input id="mix" type="range" min="0" max="100" step="any" aria-label="对数修正权重百分比">
+<code id="formula"></code>
+<div class="row entry">
+<div><label for="raw">往返总时间</label><br><input type="number" id="raw" step="any" value="26.89"> <select id="unit" aria-label="时间单位"><option value="1">ns</option><option value="1000">ps</option></select></div>
+<div><small>组合估算</small><output id="result"></output></div>
+<div><small>平方根修正</small><output id="sqrt"></output></div>
+<div><small>等效延时</small><output id="delay"></output></div>
+</div>
+<p class="muted" id="help"></p>
+<p class="muted">t 取原始往返时间（ns），ln 为自然对数，长度用 cm。等效延时 D 按此前 1.5 m 与 10 m 换算的参考波速反推，仅用于解释同一长度结果，不参与组合筛选。</p>
+<details><summary>查看当前比例下的回算和选权重误差</summary>
+<div class="wide"><table><thead><tr><th>实际 / cm</th><th>七点回算 / cm</th><th>回算偏差</th><th>固定比例留出预测 / cm</th><th>预测偏差</th></tr></thead><tbody id="back"></tbody></table></div>
+<p id="ct"></p></details></section>
+<section><h2>怎样复算</h2>
+<p>数据来自六组手写记录和一组 10 m 均值，暂按同线材、同设置处理。每次重新拟合平方根、对数、二次、幂、指数和有理函数。幂指数在 0.05～3 之间搜索，指数和有理函数的尺度在 0.1～500 ns 之间搜索。</p>
+<p>用每个候选在留出点的相对误差求组合。权重可以连续变化。计算时枚举绝对误差分段线性目标的顶点，允许模型权重为零。外层只在剩余样本内重复这一过程。单模型对照也在同一批剩余样本中选择。</p>
+<p>保留 10 m 时，该点参与每次拟合，评分只看另外六根。此模式不模拟现场重新校准的漂移。两种模式都缺少 1.5～10 m 之间的实测，不能确认全量程精度。页面离线计算，未修改固件。</p>
+<a href="TDC非线性模型比较.html">单函数结果</a>　<a href="TDC短线补偿试算.html">三段模型</a></section>
+</main>
+<script>
+"use strict";
+const T=[24.33,26.89,28.15,29.45,29.49,42.24,127.96], L=[16.4,31.4,41.6,51.4,52,150,1000];
+const get=id=>document.getElementById(id),fmt=(x,n=2)=>x.toFixed(n),avg=a=>a.reduce((s,x)=>s+Math.abs(x),0)/a.length;
+const scale=850/(127.96-42.24);
+const models=[
+  ["平方根修正",t=>Math.sqrt(t),"√t"],
+  ["对数修正",t=>Math.log(t/24),"ln(t / 24)"],
+  ["二次多项式",t=>(t-24)**2,"(t − 24)²"],
+  ["幂函数",(t,k)=>(t/24)**k,"(t / 24)^k","power"],
+  ["指数修正",(t,k)=>Math.exp(-(t-24)/k),"exp(−(t − 24) / k)","scale"],
+  ["有理函数",(t,k)=>(t-24)/(t-24+k),"(t − 24) / (t − 24 + k)","scale"]
+];
+// 对各基函数加权去均值，再解一元或二元最小二乘。每折重新搜索非线性参数。
+function fit([name,basis,label,mode],skip,relative){
+  const power=mode==="power",w=L.map((l,i)=>(skip & (1<<i))?0:relative?1/(l*l):1);
+  const dot=(a,b)=>w.reduce((s,v,i)=>s+v*a[i]*b[i],0),sum=w.reduce((s,v)=>s+v,0);
+  const mean=a=>a.reduce((s,v,i)=>s+w[i]*v,0)/sum;
+  const tx=mean(T),ly=mean(L),x=T.map(t=>t-tx),y=L.map(l=>l-ly);
+  const xx=dot(x,x),xy=dot(x,y);
+  function solve(k){
+    const z=T.map(t=>basis(t,k)),mz=mean(z),q=z.map(v=>v-mz);
+    const xq=dot(x,q),qq=dot(q,q),qy=dot(q,y);
+    const c=power?qy/qq:(qy-xy*xq/xx)/(qq-xq*xq/xx);
+    const b=power?0:(xy-c*xq)/xx,a=ly-b*tx-c*mz;
+    const predict=t=>a+b*t+c*basis(t,k);
+    const e=T.map((t,i)=>predict(t)-L[i]);
+    return {a,b,c,k,predict,loss:dot(e,e)};
+  }
+  if(!mode)return solve(1);
+  const grid=Array.from({length:250},(_,i)=>power ? .05+2.95*i/249 : .1*Math.pow(5000,i/249));
+  let j=0,best=Infinity;
+  grid.forEach((v,i)=>{const loss=solve(v).loss;if(loss<best){best=loss;j=i}});
+  let l=grid[Math.max(0,j-1)],r=grid[Math.min(249,j+1)];
+  for(let i=0;i<58;i++){
+    const a=(2*l+r)/3,b=(l+2*r)/3;
+    if(solve(a).loss<solve(b).loss)r=b;else l=a;
+  }
+  return solve((l+r)/2);
+}
+
+// 用位掩码标记不参与拟合的点，缓存同一训练集的 12 种结果。
+const cache=new Map(), ids=T.map((_,i)=>i);
+function bank(mask){
+  if(!cache.has(mask))cache.set(mask,[false,true].flatMap(rel=>models.map(m=>fit(m,mask,rel))));
+  return cache.get(mask);
+}
+function relativeErrors(held){
+  return held.map(i=>bank(1<<i).map(f=>100*(f.predict(T[i])/L[i]-1)));
+}
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+function combinations(n,k){
+  const list=[],next=[];
+  function visit(start){
+    if(next.length===k){list.push(next.slice());return}
+    for(let i=start;i<=n-k+next.length;i++){next.push(i);visit(i+1);next.pop()}
+  }
+  visit(0);return list;
+}
+// 在非负、和为 1 的单纯形上，绝对误差和是分段线性的。
+// 某个最小值必在顶点。若 r 项权重非零，枚举 r−1 个独立的零残差约束。
+function optimize(e){
+  const m=e.length,n=e[0].length;
+  let loss=Infinity,best=[];
+  for(let r=1;r<=Math.min(n,m+1);r++){
+    const zeros=combinations(m,r-1),a=Array.from({length:r},()=>new Float64Array(r+1));
+    const w=new Float64Array(r);
+    for(const active of combinations(n,r)){
+      vertex: for(const rows of zeros){
+        a[0].fill(1);
+        for(let j=1;j<r;j++){
+          for(let k=0;k<r;k++)a[j][k]=e[rows[j-1]][active[k]];
+          a[j][r]=0;
+        }
+        for(let k=0;k<r;k++){
+          let p=k;
+          for(let j=k+1;j<r;j++)if(Math.abs(a[j][k])>Math.abs(a[p][k]))p=j;
+          if(Math.abs(a[p][k])<1e-11)continue vertex;
+          if(p!==k){const tmp=a[p];a[p]=a[k];a[k]=tmp}
+          for(let j=k+1;j<r;j++){
+            const ratio=a[j][k]/a[k][k];
+            for(let u=k+1;u<=r;u++)a[j][u]-=ratio*a[k][u];
+          }
+        }
+        let total=0;
+        for(let k=r-1;k>=0;k--){
+          let v=a[k][r];
+          for(let j=k+1;j<r;j++)v-=a[k][j]*w[j];
+          v/=a[k][k];
+          if(!Number.isFinite(v)||v< -1e-9||v>1+1e-9)continue vertex;
+          w[k]=Math.max(0,v);total+=w[k];
+        }
+        if(Math.abs(total-1)>1e-7)continue vertex;
+        let sum=0;
+        for(const row of e){
+          let z=0;for(let k=0;k<r;k++)z+=w[k]*row[active[k]];
+          sum+=Math.abs(z);
+        }
+        const score=sum/total/m;
+        if(score<loss-1e-10){
+          loss=score;best=Array(n).fill(0);
+          active.forEach((id,k)=>best[id]=w[k]/total);
+        }
+      }
+    }
+  }
+  return {weights:best,loss};
+}
+function evaluate(held){
+  const E=relativeErrors(held), best=optimize(E);
+  const folds=held.map((i,j)=>{
+    const inner=held.filter(k=>k!==i).map(k=>bank((1<<i)|(1<<k)).map(f=>100*(f.predict(T[k])/L[k]-1)));
+    const {weights}=optimize(inner);
+    const singles=weights.map((_,k)=>avg(inner.map(row=>row[k])));
+    const id=singles.indexOf(Math.min(...singles));
+    return {weights,error:dot(E[j],weights),single:E[j][id]};
+  });
+  return {...best,held,E,folds,outer:avg(folds.map(q=>q.error)),single:avg(folds.map(q=>q.single))};
+}
+const all=evaluate(ids),anchored=evaluate(ids.slice(0,6)),full=bank(0);
+const pct=n=>fmt(n)+"%",sign=n=>(Math.abs(n)<.005?"0.00":(n>0?"+":"")+fmt(n))+"%";
+const names=Array.from({length:12},(_,i)=>models[i%6][0]+(i>=6?"（相对）":""));
+const raw=get("raw"),unit=get("unit"),mix=get("mix");
+let curr=all,previous=1;
+function reset(){
+  mix.value=curr.weights[1]*100;
+  trial();
+}
+function show(){
+  curr=get("mode").value==="all"?all:anchored;
+  const {weights,loss,outer,single,E,held,folds}=curr;
+  get("log").textContent="对数修正　"+pct(weights[1]*100);
+  get("quad").textContent="二次多项式　"+pct(weights[2]*100);
+  get("left").style.width=weights[1]*100+"%";
+  get("loss").textContent=pct(loss);get("outer").textContent=pct(outer);get("single").textContent=pct(single);
+  get("caption").textContent="两项都按长度误差拟合，其余十项的权重为零。"+(curr===all?"七根都参与评分。":"10 m 只参与拟合，六根参与评分。");
+  const low=Math.min(...E[held.indexOf(1)]);
+  get("headline").textContent="留出 31.4 cm 时，十二个模型都高估了长度，最小偏差为 +"+pct(low)+"。只要权重非负且总和为 1，就无法把这一点的留出误差压到 1% 以内。";
+  get("rows").innerHTML=folds.map(({error,single},j)=>{
+    const i=held[j],w=Math.min(50,Math.abs(error)*2.5),left=error<0?50-w:50;
+    return '<tr><td>'+fmt(L[i],1)+'</td><td><button data-time="'+T[i]+'">'+fmt(T[i])+'</button></td><td>'+fmt(L[i]*(1+error/100))+'</td><td>'+sign(error)+'</td><td><div class="band"><i style="width:'+w+'%;left:'+left+'%;background:'+(error<0?'#3562a1':'#b25c28')+'"></i></div></td><td>'+sign(single)+'</td></tr>';
+  }).join("");
+  get("folds").innerHTML=folds.map(({weights},j)=>'<p><b>留出 '+L[held[j]]+' cm</b>　'+weights.map((v,i)=>v>1e-7?pct(100*v)+' '+names[i]:"").filter(Boolean).join(" ＋ ")+'</p>').join("");
+  reset();
+}
+function trial(){
+  const w=mix.valueAsNumber/100,v=1-w,log=full[1],quad=full[2];
+  const val=t=>w*log.predict(t)+v*quad.predict(t);
+  const A=val(24),B=w*log.b+v*quad.b,C=w*log.c,D=v*quad.c;
+  get("customL").textContent="对数　"+pct(100*w);get("customQ").textContent="二次　"+pct(100*v);
+  get("formula").textContent="x = t − 24\nL(t) = "+fmt(A,8)+" + "+fmt(B,8)+" x − "+fmt(-C,8)+" ln(t / 24) + "+fmt(D,10)+" x²\nD(t) = t − L(t) / "+fmt(scale,8);
+  const t=raw.valueAsNumber/Number(unit.value),valid=t>=T[0]&&t<=T[6];
+  get("result").textContent=valid?fmt(val(t))+" cm":"—";
+  get("sqrt").textContent=valid?fmt(full[0].predict(t))+" cm":"—";
+  get("delay").textContent=valid?fmt(t-val(t)/scale,3)+" ns":"—";
+  const i=T.indexOf(t);
+  get("help").textContent=!valid?"请输入 24.33～127.96 ns 或 24330～127960 ps，超出范围不外推。":i>=0?"这组实测长度为 "+L[i]+" cm，回算偏差为 "+sign(100*(val(t)/L[i]-1))+"。该点参与了拟合。":"此处没有独立实测，结果仅供试算。";
+  const err=curr.E.map(e=>w*e[1]+v*e[2]);
+  get("back").innerHTML=ids.map(i=>{
+    const j=curr.held.indexOf(i),row=j<0?'<td>保留</td><td>—</td>':'<td>'+fmt(L[i]*(1+err[j]/100))+'</td><td>'+sign(err[j])+'</td>';
+    return '<tr><td>'+fmt(L[i],1)+'</td><td>'+fmt(val(T[i]))+'</td><td>'+sign(100*(val(T[i])/L[i]-1))+'</td>'+row+'</tr>';
+  }).join("");
+  get("ct").textContent="固定当前比例重新拟合两种函数，留出平均绝对相对误差为 "+pct(avg(err))+"。若用这批数据挑选比例，评分会偏乐观。";
+}
+get("mode").onchange=show;
+get("reset").onclick=reset;
+mix.oninput=raw.oninput=trial;
+unit.onchange=()=>{
+  const t=raw.valueAsNumber/previous;
+  previous=Number(unit.value);
+  if(Number.isFinite(t))raw.value=Number(fmt(t*previous,7));
+  trial();
+};
+get("rows").onclick=e=>{
+  if(e.target.dataset.time){
+    raw.value=Number(fmt(Number(e.target.dataset.time)*previous,7));
+    trial();get("formula").scrollIntoView({block:"center"});
+  }
+};
+show();
+</script></html>

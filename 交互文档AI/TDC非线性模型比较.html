@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TDC 测长 · 非线性模型比较</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173349;background:#f1f5f6;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:auto;padding:30px 18px 48px}section{padding:20px 24px;margin:18px 0;border:1px solid #dce4ea;border-radius:14px;background:#fff}
+h1,h2,p{margin:0 0 10px}h1{font-size:28px}h2{font-size:18px}small,.muted{color:#536c7b;font-size:13px}.tag,b,output{color:#006f65;font-weight:bold}
+button,input,select{font:inherit;color:inherit;border:1px solid #b2c7cf;background:white;border-radius:6px;padding:4px 9px}select{max-width:100%}button{color:#00675b;cursor:pointer}button:hover,button[aria-pressed=true]{background:#00675b;color:white}
+input[type=number]{width:118px}input[type=range]{width:100%;accent-color:#007468;padding:0;margin:14px 0}.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px 24px}.row>div{flex:1 0 134px}output{display:block;font-size:22px}
+.wide{overflow:auto}table{border-spacing:0;width:100%;white-space:nowrap;text-align:right;margin:8px 0}th,td{padding:7px 10px;border-bottom:1px solid #e2ebee}th{font-size:13px;color:#536c7b}th:first-child,td:first-child{text-align:left}tr.on{background:#e5f6f1}
+code{display:block;white-space:pre-wrap;padding:12px 14px;background:#eff5f7;border-radius:6px;line-height:1.7;margin:10px 0}svg{display:block;width:100%;min-width:610px}
+.warn{background:#fff4da;color:#704608;padding:9px 12px;border-radius:6px}a{color:#00675b}summary{cursor:pointer}
+@media(max-width:600px){section{padding:14px}main{padding:15px 10px}h1{font-size:22px}}
+</style>
+<main>
+<div class="tag">TDC　 /　 七组测量　 /　 2026-12-17</div>
+<h1>非线性测长模型比较</h1>
+<p>把每根电缆轮流留出一次，用其余六点重算全部参数。只看七点回算容易高估精度，尤其是 1.5 m 和 10 m 之间没有测点。</p>
+<section><h2>哪个函数能预测未参与拟合的长度？</h2>
+<label>拟合目标　<select id="goal"><option value="cm">最小化长度误差的平方和</option><option value="pct">最小化相对误差的平方和</option></select></label>
+<p class="muted">点击模型名可查看公式、曲线和每根线的误差。中间五点只考察插值，七点还包括最短和最长两次外推。</p>
+<div class="wide"><table><thead><tr><th>模型</th><th>回算平均绝对<br>误差 / cm</th><th>中间五点留出<br>平均绝对误差 / cm</th><th>七点留出<br>平均绝对相对误差</th><th>留出 1.5 m<br>预测值 / cm</th><th>留出 10 m<br>预测值 / m</th></tr></thead><tbody id="scores"></tbody></table></div>
+<p class="muted">原三段法的分界点来自这七组数据，移除端点后部分斜率缺少约束，故仅作回算对照，未给它填入留出分数。<a href="TDC短线补偿试算.html">查看原分段模型</a></p></section>
+<section><h2 id="title"></h2>
+<div class="row"><div><label for="raw">总时间 / ns</label><br><input id="raw" type="number" step="any" value="42.24"></div>
+<div><small>非线性估算</small><output id="len"></output></div>
+<div><small>等效延时</small><output id="delay"></output></div>
+<div><small>原三段法</small><output id="base"></output></div></div>
+<input id="slider" type="range" min="24.33" max="127.96" step=".001" value="42.24" aria-label="总时间，单位 ns">
+<p id="note" class="warn"></p>
+<div class="row"><b>等效延时随总时间的变化</b><label><input type="checkbox" id="zoom"> 放大至 1.5 m 以内</label></div>
+<p class="muted">绿线为当前函数，虚线为原三段法，深色点由测量值反推，橙圈指示输入位置。浅黄色区域缺少中间测点。</p>
+<div class="wide"><svg id="plot" role="img" aria-label="等效延时曲线" viewBox="0 0 850 295"></svg></div>
+<code id="formula"></code>
+<p class="muted">t 为 TDC 往返总时间（ns），L 为长度（cm）。为了与原三段法对照，画图时统一按约 1.9832 亿 m/s 反推等效延时 D。参考波速不参与非线性长度拟合和留出预测。D 无法单独代表器件的实际延时。</p>
+</section>
+<section><h2>逐根检查</h2><p class="muted">点击时间代入试算。偏差按预测值减去实际值计算。留出列每行来自不同的六点拟合。</p>
+<div class="wide"><table><thead><tr><th>实际 / cm</th><th>总时间 / ns</th><th>回算 / cm</th><th>回算偏差 / cm</th><th>留出预测 / cm</th><th>留出偏差 / cm</th><th>留出相对偏差</th></tr></thead><tbody id="rows"></tbody></table></div>
+<details><summary>计算方法与局限</summary>
+<p>采用用户确认的六组数据和新增 10 m 均值，暂假设同线材、同设置。对每个模型分别做七点拟合和七次六点拟合。切换相对误差时，每个平方残差乘以已知长度平方的倒数。表中各项平均值都按测点等权计算。</p>
+<p>平方根、对数、二次曲线直接解最小二乘。指数与有理函数在 0.1～500 ns 搜索尺度参数，幂函数在 0.05～3 搜索指数。先取 250 个候选值，再细化最低残差附近的区间。所有系数均在浏览器离线计算。</p>
+<p>留出检验只用来比较模型的敏感性。七个长度分布不均，51.4 cm 和 52 cm 的总时间只差 40 ps。缺少同一条件下重复测量，不能由此保证 1% 的精度。未写入固件。</p>
+</details></section>
+</main>
+<script>
+"use strict";
+const T=[24.33,26.89,28.15,29.45,29.49,42.24,127.96], L=[16.4,31.4,41.6,51.4,52,150,1000];
+const get=id=>document.getElementById(id),fmt=(x,n=2)=>x.toFixed(n),avg=a=>a.reduce((s,x)=>s+Math.abs(x),0)/a.length;
+const scale=850/(127.96-42.24);
+const base=t=>t<26.89?31.72077840086746+5.984679062838847*(t-26.89):150+(t-42.24)*(t<42.24?7.705486749129155:scale);
+const models=[
+  ["平方根修正",t=>Math.sqrt(t),"√t"],
+  ["对数修正",t=>Math.log(t/24),"ln(t / 24)"],
+  ["二次多项式",t=>(t-24)**2,"(t − 24)²"],
+  ["幂函数",(t,k)=>(t/24)**k,"(t / 24)^k","power"],
+  ["指数修正",(t,k)=>Math.expm1(-(t-24)/k),"[exp(−(t − 24) / k) − 1]","scale"],
+  ["有理函数",(t,k)=>(t-24)/(t-24+k),"(t − 24) / (t − 24 + k)","scale"]
+];
+// 对各基函数加权去均值，再解一元或二元最小二乘。每折重新搜索非线性参数。
+function fit([name,basis,label,mode],skip,relative){
+  const power=mode==="power",w=L.map((l,i)=>i===skip?0:relative?1/(l*l):1);
+  const dot=(a,b)=>w.reduce((s,v,i)=>s+v*a[i]*b[i],0),sum=w.reduce((s,v)=>s+v,0);
+  const mean=a=>a.reduce((s,v,i)=>s+w[i]*v,0)/sum;
+  const tx=mean(T),ly=mean(L),x=T.map(t=>t-tx),y=L.map(l=>l-ly);
+  const xx=dot(x,x),xy=dot(x,y);
+  function solve(k){
+    const z=T.map(t=>basis(t,k)),mz=mean(z),q=z.map(v=>v-mz);
+    const xq=dot(x,q),qq=dot(q,q),qy=dot(q,y);
+    const c=power?qy/qq:(qy-xy*xq/xx)/(qq-xq*xq/xx);
+    const b=power?0:(xy-c*xq)/xx,a=ly-b*tx-c*mz;
+    const predict=t=>a+b*t+c*basis(t,k);
+    const e=T.map((t,i)=>predict(t)-L[i]);
+    return {a,b,c,k,predict,loss:dot(e,e)};
+  }
+  if(!mode)return solve(1);
+  const grid=Array.from({length:250},(_,i)=>power ? .05+2.95*i/249 : .1*Math.pow(5000,i/249));
+  let j=0,best=Infinity;
+  grid.forEach((v,i)=>{const loss=solve(v).loss;if(loss<best){best=loss;j=i}});
+  let l=grid[Math.max(0,j-1)],r=grid[Math.min(249,j+1)];
+  for(let i=0;i<58;i++){
+    const a=(2*l+r)/3,b=(l+2*r)/3;
+    if(solve(a).loss<solve(b).loss)r=b;else l=a;
+  }
+  return solve((l+r)/2);
+}
+let results=[],selected=0;
+function score(){
+  const rel=get("goal").value==="pct";
+  results=models.map(m=>{
+    const full=fit(m,-1,rel),p=T.map(full.predict),loo=T.map((t,i)=>fit(m,i,rel).predict(t));
+    const errors=a=>a.map((v,i)=>v-L[i]);
+    return {...full,p,loo,err:errors(p),held:errors(loo)};
+  });
+  show();
+}
+const term=n=>(n<0?" − ":" + ")+fmt(Math.abs(n),8);
+function show(){
+  get("scores").innerHTML=results.map(({err,held,loo},i)=>'<tr class="'+(selected===i?'on':'')+'"><td><button data-model="'+i+'" aria-pressed="'+(selected===i)+'">'+models[i][0]+'</button></td><td>'+fmt(avg(err),3)+'</td><td>'+fmt(avg(held.slice(1,6)),3)+'</td><td>'+fmt(avg(held.map((e,j)=>100*e/L[j])))+'%</td><td>'+fmt(loo[5])+'</td><td>'+fmt(loo[6]/100,3)+'</td></tr>').join("");
+  const {a,b,c,k,loo,p,err,held}=results[selected], [name,,label,mode]=models[selected];
+  get("title").textContent=name+" · 七点拟合";
+  get("formula").textContent=(mode?"k = "+fmt(k,8)+"\n":"")+"L(t) = "+fmt(a,8)+(b?term(b)+" × t":"")+term(c)+" × "+label+"\nD(t) = t − L(t) / "+fmt(scale,8);
+  get("rows").innerHTML=T.map((t,i)=>'<tr><td>'+fmt(L[i],1)+'</td><td><button data-time="'+t+'">'+fmt(t)+'</button></td><td>'+fmt(p[i])+'</td><td>'+fmt(err[i])+'</td><td>'+fmt(loo[i])+'</td><td>'+fmt(held[i])+'</td><td>'+fmt(held[i]*100/L[i])+'%</td></tr>').join("");
+  draw();
+}
+function draw(){
+  const zoom=get("zoom").checked,end=zoom?42.24:127.96,f=results[selected].predict;
+  const ts=Array.from({length:501},(_,i)=>24.33+(end-24.33)*i/500);
+  const d=t=>t-f(t)/scale,db=t=>t-base(t)/scale;
+  const low=Math.floor(Math.min(22,...ts.map(d))),top=Math.ceil(Math.max(28,...ts.map(d)));
+  const X=t=>60+755*(t-24.33)/(end-24.33),Y=v=>244-213*(v-low)/(top-low);
+  let s='<g font-size="13" fill="#52677a"><rect x="'+X(zoom?29.49:42.24)+'" y="31" width="'+(815-X(zoom?29.49:42.24))+'" height="213" fill="#fff6df"/>';
+  s+='<text x="8" y="17">等效延时 / ns</text><text x="430" y="289" text-anchor="middle">往返总时间 / ns</text>';
+  for(let j=low;j<=top;j+=Math.ceil((top-low)/7))s+='<path stroke="#dce6eb" d="M60 '+Y(j)+' H815"/><text text-anchor="end" x="50" y="'+(Y(j)+4)+'">'+j+'</text>';
+  for(const t of zoom?[24.33,26.89,29.49,32,35,38,42.24]:[24.33,34,42.24,60,80,100,115,127.96])s+='<text text-anchor="middle" x="'+X(t)+'" y="264">'+t+'</text>';
+  const points=(a,h)=>a.map(t=>X(t)+','+Y(h(t))).join(' ');
+  s+='<polyline fill="none" stroke="#6f8291" stroke-width="2" stroke-dasharray="6 4" points="'+points([24.33,26.89,42.24,end],db)+'"/><polyline fill="none" stroke="#007668" stroke-width="3" points="'+points(ts,d)+'"/>';
+  T.forEach((t,i)=>{if(t<=end)s+='<circle cx="'+X(t)+'" cy="'+Y(t-L[i]/scale)+'" r="4" fill="#172e49"><title>'+L[i]+' cm</title></circle>'});
+  const t=get("raw").valueAsNumber;
+  if(t>=24.33&&t<=end)s+='<circle cx="'+X(t)+'" cy="'+Y(d(t))+'" r="7" fill="none" stroke="#dc671d" stroke-width="3"/>';
+  get("plot").innerHTML=s+"</g>";
+  const valid=t>=24.33&&t<=127.96;
+  get("len").textContent=valid?fmt(f(t))+" cm":"—";
+  get("delay").textContent=valid?fmt(d(t),3)+" ns":"—";
+  get("base").textContent=valid?fmt(base(t))+" cm":"—";
+  if(valid)get("slider").value=t;
+  get("note").textContent=!valid?"试算范围为 24.33～127.96 ns。":T.includes(t)?"这是参与拟合的测点，请结合下方留出预测判断误差。":"两种估算相差 "+fmt(Math.abs(f(t)-base(t)))+" cm。这是模型间差异，实际误差仍未知。";
+}
+get("scores").onclick=e=>{if(e.target.dataset.model!==undefined){selected=Number(e.target.dataset.model);show()}};
+get("rows").onclick=e=>{if(e.target.dataset.time){get("raw").value=e.target.dataset.time;draw()}};
+get("slider").oninput=()=>{get("raw").value=get("slider").value;draw()};
+get("goal").onchange=score;get("zoom").onchange=draw;get("raw").oninput=draw;
+score();
+</script></html>
