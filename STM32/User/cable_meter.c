@@ -30,6 +30,8 @@ int meter_run_load_detect(uint8_t mode, uint32_t custom_len_mm)
     CableLoadInput in;
     CableLoadResult res;
     uint32_t len_mm = 0UL;
+    /* Only an explicit LOAD <length> supplies a length for electrical correction. */
+    const uint32_t manual_mm = mode == 2U ? custom_len_mm : 0UL;
     uint32_t open_f_deci = 0UL;
     uint32_t r_raw = 0UL, r_net = 0UL;
     uint8_t is_open = 0U;
@@ -40,7 +42,7 @@ int meter_run_load_detect(uint8_t mode, uint32_t custom_len_mm)
     clear_load_reading();
     /* Mode 0 (Screen [Load] & PC "LOAD"): enforce open-circuit length pre-check guard! */
     if (mode == 0U) {
-        if (!meter.length_valid || meter.length_mm == 0U) {
+        if (!meter.length_valid || meter.length_mm == 0U || !meter.open_freq_deci_hz) {
             meter.state = M_NEED_LENGTH;
             return CAL_ERR_PARAM;
         }
@@ -51,9 +53,8 @@ int meter_run_load_detect(uint8_t mode, uint32_t custom_len_mm)
         len_mm = 0UL;
         open_f_deci = 0UL;
     } else {
-        /* Mode 2 ("LOAD <len>"): explicit cable length */
+        /* A matching display length cannot identify the cable. */
         len_mm = custom_len_mm;
-        open_f_deci = (custom_len_mm == meter.length_mm) ? meter.open_freq_deci_hz : 0UL;
     }
 
     rc = CAL_ERR_NO_SIGNAL;
@@ -77,7 +78,7 @@ int meter_run_load_detect(uint8_t mode, uint32_t custom_len_mm)
     if (arc != 0) {
         printf("[LOAD-ADC] ERR: hardware read failed rc=%d\r\n", arc);
     } else {
-        rc = cable_cal_adc_to_res_mohm(&g_cal, adc.adc1_raw, adc.adc2_raw, len_mm,
+        rc = cable_cal_adc_to_res_mohm(&g_cal, adc.adc1_raw, adc.adc2_raw, manual_mm,
                                        &r_raw, &r_net, &is_open);
         if (rc != CAL_OK) {
             printf("[LOAD-ADC] N=%u | ADC1(PA5 U1)=%lu (%lu mV) | ADC2(PA7 U2)=%lu (%lu mV) | ERR: U1<500mV\r\n",
@@ -131,7 +132,7 @@ int meter_run_load_detect(uint8_t mode, uint32_t custom_len_mm)
     }
 
     memset(&in, 0, sizeof(in));
-    in.cable_len_mm = len_mm;
+    in.cable_len_mm = manual_mm;
     in.open_freq_deci_hz = open_f_deci;
     in.adc1_raw = adc.adc1_raw;
     in.adc2_raw = adc.adc2_raw;
@@ -265,7 +266,7 @@ void meter_invalidate_reference(void)
 
 static void finish_cap(void)
 {
-    uint32_t f = 0UL, cap = 0UL, mm = 0UL;
+    uint32_t f = 0UL, cap = 0UL, raw_mm = 0UL, mm = 0UL;
     MeterState op = meter.state;
     CableCal previous = g_cal;
     int rc = CAL_ERR_NO_FREQ;
@@ -277,11 +278,17 @@ static void finish_cap(void)
         if (op == M_ZERO_BUSY) {
             rc = cable_cal_set_empty_freq(&g_cal, f);
         } else {
-            if (op == M_CAL_BUSY)
+            if (op == M_CAL_BUSY) {
                 rc = cable_cal_apply_known_cap_reference(&g_cal, ref_mm, f);
-            else rc = CAL_OK;
-            if (rc == CAL_OK) rc = cable_cal_freq_to_cap_deci_pf(&g_cal, f, &cap);
-            if (rc == CAL_OK) rc = cable_cal_cap_to_length_mm(&g_cal, cap, &mm);
+                if (rc == CAL_OK) cap = g_cal.last_cal_cap_deci_pf;
+            } else {
+                rc = cable_cal_freq_to_cap_deci_pf(&g_cal, f, &cap);
+            }
+            if (rc == CAL_OK) rc = cable_cal_freq_to_raw_length_mm(&g_cal, f, &raw_mm);
+            if (rc == CAL_OK) {
+                if (op == M_CAL_BUSY) mm = ref_mm;
+                else rc = cable_cal_correct_length_mm(&g_cal, raw_mm, &mm);
+            }
         }
     }
     if (rc == CAL_OK) {
@@ -292,6 +299,7 @@ static void finish_cap(void)
             meter.open_freq_deci_hz = f;
             meter.cap_deci_pf = cap;
             meter.cap_valid = meter.length_valid = 1U;
+            meter.raw_length_mm = raw_mm;
             meter.length_mm = mm;
             meter.state = op == M_CAL_BUSY ? M_CAL_DONE : M_DONE;
         }
@@ -301,9 +309,19 @@ static void finish_cap(void)
                (unsigned long)(mm / 10UL), (unsigned long)(mm % 10UL),
                (unsigned long)(g_cal.c0_centi_pf_m / 100UL),
                (unsigned long)(g_cal.c0_centi_pf_m % 100UL), g_cal.cap_zero_cal ? "cal" : "est");
+        if (op != M_ZERO_BUSY) {
+            const char *correction = "piecewise";
+            if (op == M_CAL_BUSY) correction = "reference";
+            else if (raw_mm <= 1000UL)
+                correction = cable_cal_short_fit_enabled(&g_cal) ? "linear4" : "raw";
+            printf("[CAP-LEN] raw_len=%lu.%lu cm | correction=%s\r\n",
+                   (unsigned long)(raw_mm / 10UL), (unsigned long)(raw_mm % 10UL),
+                   correction);
+        }
     } else {
         g_cal = previous;
-        meter.length_mm = meter.cap_deci_pf = meter.open_freq_deci_hz = meter.freq_hz = 0UL;
+        meter.raw_length_mm = meter.length_mm = 0UL;
+        meter.cap_deci_pf = meter.open_freq_deci_hz = meter.freq_hz = 0UL;
         meter.cap_valid = meter.length_valid = 0U;
         meter.state = op == M_ZERO_BUSY ? M_ZERO_FAIL : op == M_CAL_BUSY ? M_CAL_FAIL : M_CAP_ERR;
         printf("[CAP-LEN] FAIL rc=%d (%u/%u valid); check open end, LM393 and PA15\r\n",

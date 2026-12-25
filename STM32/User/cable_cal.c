@@ -19,6 +19,7 @@ void cable_cal_init(CableCal *cal)
     cal->speed_m_s = CAL_DEFAULT_SPEED_M_S;
     cal->t0_ps = CAL_DEFAULT_T0_PS;
     cal->k_lc_pf_hz2 = CAL_DEFAULT_K_LC_PF_HZ2;
+    cal->k_len_pf_hz2 = CAL_DEFAULT_K_LEN_PF_HZ2;
     cal->f_empty_hz = CAL_DEFAULT_F_EMPTY_HZ;
     cal->f_empty_deci_hz = CAL_DEFAULT_F_EMPTY_DECI_HZ;
     cal->cap_zero_cal = 1U; /* Built-in user-measured empty-port reference. */
@@ -171,17 +172,18 @@ int cable_cal_set_empty_freq(CableCal *cal, uint32_t freq_deci_hz)
     cal->f_empty_deci_hz = freq_deci_hz;
     cal->f_empty_hz = (freq_deci_hz + 5UL) / 10UL;
     cal->cap_zero_cal = 1U;
+    cal->empty_measured = 1U;
     return CAL_OK;
 }
 
-int cable_cal_freq_diff_to_cap_deci_pf(const CableCal *cal, uint32_t f_open_deci_hz,
-                                       uint32_t f_load_deci_hz, uint32_t *out_deci_pf)
+static int freq_diff_deci_pf(double k, uint32_t f_open_deci_hz,
+                             uint32_t f_load_deci_hz, uint32_t *out_deci_pf)
 {
     double f_open;
     double f_load;
     double c_pf;
 
-    if (!cal || !out_deci_pf) {
+    if (!out_deci_pf) {
         return CAL_ERR_PARAM;
     }
     if (!freq_deci_valid(f_open_deci_hz) || !freq_deci_valid(f_load_deci_hz)) {
@@ -189,7 +191,7 @@ int cable_cal_freq_diff_to_cap_deci_pf(const CableCal *cal, uint32_t f_open_deci
     }
     f_open = (double)f_open_deci_hz * 0.1;
     f_load = (double)f_load_deci_hz * 0.1;
-    c_pf = cal->k_lc_pf_hz2 * (1.0 / (f_load * f_load) - 1.0 / (f_open * f_open));
+    c_pf = k * (1.0 / (f_load * f_load) - 1.0 / (f_open * f_open));
     if (c_pf < -5.0) {
         return CAL_ERR_RANGE;
     }
@@ -201,6 +203,13 @@ int cable_cal_freq_diff_to_cap_deci_pf(const CableCal *cal, uint32_t f_open_deci
     }
     *out_deci_pf = (uint32_t)(c_pf * 10.0 + 0.5);
     return CAL_OK;
+}
+
+int cable_cal_freq_diff_to_cap_deci_pf(const CableCal *cal, uint32_t f_open_deci_hz,
+                                       uint32_t f_load_deci_hz, uint32_t *out_deci_pf)
+{
+    if (!cal) return CAL_ERR_PARAM;
+    return freq_diff_deci_pf(cal->k_lc_pf_hz2, f_open_deci_hz, f_load_deci_hz, out_deci_pf);
 }
 
 int cable_cal_freq_to_cap_deci_pf(const CableCal *cal, uint32_t freq_deci_hz, uint32_t *out_deci_pf)
@@ -254,10 +263,92 @@ int cable_cal_cap_to_length_mm(const CableCal *cal, uint32_t cap_deci_pf, uint32
     return CAL_OK;
 }
 
-/* Known cable capacitance calibrates K, preserving the user's unit capacitance. */
+/* Preserve the length fit's 0.1 pF rounding independently of displayed capacitance. */
+int cable_cal_freq_to_raw_length_mm(const CableCal *cal, uint32_t freq_deci_hz, uint32_t *out_mm)
+{
+    uint32_t scaled_cap;
+    int rc;
+    if (!cal || !out_mm) return CAL_ERR_PARAM;
+    *out_mm = 0UL;
+    rc = freq_diff_deci_pf(cal->k_len_pf_hz2, cal->f_empty_deci_hz, freq_deci_hz, &scaled_cap);
+    if (rc != CAL_OK) return rc;
+    return cable_cal_cap_to_length_mm(cal, scaled_cap, out_mm);
+}
+
+#define SHORT_FIT_K 2.6625e14
+
+int cable_cal_short_fit_enabled(const CableCal *cal)
+{
+    /* 手动短线标定或自定义线材保留原始值。限制比例使各段斜率不超过 2，
+     * 避免极端 K 将末段压缩到几个毫米。 */
+    return cal && cal->c0_centi_pf_m == 9647UL && cal->ref_len_mm > 1000UL &&
+           cal->k_len_pf_hz2 >= 0.90 * SHORT_FIT_K && cal->k_len_pf_hz2 <= 1.08 * SHORT_FIT_K;
+}
+
+/* 12 月 25 日四根开路线。两列横坐标分别使用内置空口、同批实测空口，
+ * 均按 K=2.6625e14、96.47 pF/m 和固件的两次取整换算。 */
+static uint32_t correct_short_mm(const CableCal *cal, uint32_t raw_mm)
+{
+    static const struct { uint16_t builtin_mm, zeroed_mm, actual_mm; } points[] = {
+        {292, 305, 314}, {369, 381, 416}, {474, 486, 520}, {790, 802, 820}
+    };
+    const double scale = cal->k_len_pf_hz2 / SHORT_FIT_K;
+    uint32_t x0 = 0, y0 = 0, span;
+    /* 1000 mm 处与原低段的 round(1000 * 1.078627) 接合。 */
+    uint32_t x1 = 1000UL, y1 = 1079UL;
+    unsigned i;
+
+    /* 长线 CAL 改变 K 后只缩放输入坐标，不改测容、测阻或原始读数。 */
+    for (i = 0; i < sizeof(points) / sizeof(points[0]); ++i) {
+        uint32_t x = cal->empty_measured ? points[i].zeroed_mm : points[i].builtin_mm;
+        x = (uint32_t)(x * scale + 0.5);
+        if (raw_mm <= x) {
+            x1 = x;
+            y1 = points[i].actual_mm;
+            break;
+        }
+        x0 = x;
+        y0 = points[i].actual_mm;
+    }
+    span = x1 - x0;
+    return y0 + ((raw_mm - x0) * (y1 - y0) + span / 2UL) / span;
+}
+
+int cable_cal_correct_length_mm(const CableCal *cal, uint32_t raw_mm, uint32_t *out_mm)
+{
+    const uint32_t short_raw_max = 1000UL;
+    const uint32_t join_raw = 7600UL;
+    const uint32_t join_corrected = 8198UL;
+    const uint32_t anchor = 10000UL;
+    uint64_t corrected;
+
+    if (!cal || !out_mm) return CAL_ERR_PARAM;
+    *out_mm = 0UL;
+    if (raw_mm > CAL_MAX_LEN_MM) return CAL_ERR_RANGE;
+
+    if (raw_mm <= short_raw_max) {
+        corrected = cable_cal_short_fit_enabled(cal) ? correct_short_mm(cal, raw_mm) : raw_mm;
+    } else if (raw_mm <= join_raw) {
+        corrected = ((uint64_t)raw_mm * 1078627ULL + 500000ULL) / 1000000ULL;
+    } else if (raw_mm < anchor) {
+        const uint32_t span = anchor - join_raw;
+        corrected = join_corrected +
+                    ((uint64_t)(raw_mm - join_raw) * (anchor - join_corrected) + span / 2UL) / span;
+    } else {
+        /* Raw 19340 mm maps to 19600 mm, with 10000 mm fixed. */
+        corrected = anchor + ((uint64_t)(raw_mm - anchor) * 9600ULL + 4670ULL) / 9340ULL;
+    }
+    if (corrected > CAL_MAX_LEN_MM) return CAL_ERR_RANGE;
+    *out_mm = (uint32_t)corrected;
+    return CAL_OK;
+}
+
+/* Fit length only. The LC measurement scale is independent of the reference cable. */
 int cable_cal_apply_known_cap_reference(CableCal *cal, uint32_t ref_len_mm, uint32_t freq_deci_hz)
 {
     double f, empty, delta, expected;
+    uint32_t measured_cap;
+    int rc;
     if (!cal) return CAL_ERR_PARAM;
     if (ref_len_mm < CAL_MIN_LEN_MM || ref_len_mm > CAL_MAX_LEN_MM ||
         cal->c0_centi_pf_m < CAL_MIN_C0_CENTI_PF_M ||
@@ -268,11 +359,13 @@ int cable_cal_apply_known_cap_reference(CableCal *cal, uint32_t ref_len_mm, uint
     empty = cal->f_empty_deci_hz * 0.1;
     delta = 1.0 / (f * f) - 1.0 / (empty * empty);
     if (delta <= 0.0) return CAL_ERR_RANGE;
+    rc = cable_cal_freq_to_cap_deci_pf(cal, freq_deci_hz, &measured_cap);
+    if (rc != CAL_OK) return rc;
     expected = (double)cal->c0_centi_pf_m * (double)ref_len_mm / 100000.0;
-    cal->k_lc_pf_hz2 = expected / delta;
+    cal->k_len_pf_hz2 = expected / delta;
     cal->ref_len_mm = ref_len_mm;
     cal->last_cal_freq_hz = (freq_deci_hz + 5UL) / 10UL;
-    cal->last_cal_cap_deci_pf = (uint32_t)(expected * 10.0 + 0.5);
+    cal->last_cal_cap_deci_pf = measured_cap;
     cal->cap_unit_cal = 1U;
     cal->state = CAL_STATE_SINGLE;
     return CAL_OK;
@@ -375,8 +468,9 @@ int cable_cal_classify_load(const CableCal *cal, const CableLoadInput *in, Cable
 
     /* Double insurance baseline: prefer real open-circuit frequency measured on this cable,
      * and fall back to calibrated unit capacitance c0 * L when open_freq is unavailable. */
-    if (freq_deci_valid(in->open_freq_deci_hz)) {
+    if (in->open_freq_deci_hz != 0UL) {
         double f_open = (double)in->open_freq_deci_hz * 0.1;
+        if (!freq_deci_valid(in->open_freq_deci_hz)) return CAL_ERR_NO_FREQ;
         out->used_measured_c0 = 1U;
         c_base_pf = cal->k_lc_pf_hz2 * (1.0 / (f_open * f_open) - 1.0 / (f_empty * f_empty));
         delta_pf = cal->k_lc_pf_hz2 * (1.0 / (f_load * f_load) - 1.0 / (f_open * f_open));

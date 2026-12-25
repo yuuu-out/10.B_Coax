@@ -270,8 +270,9 @@ static void test_capacitance_length_and_known_rate_calibration(void)
     CHECK(cable_cal_set_empty_freq(&cal, 5140000UL) == CAL_OK);
     CHECK(cable_cal_apply_known_cap_reference(&cal, 10000UL, 3730000UL) == CAL_OK);
     CHECK(cal.c0_centi_pf_m == 9647UL && cal.cap_unit_cal && cal.cap_zero_cal);
-    CHECK(cable_cal_freq_to_cap_deci_pf(&cal, 3730000UL, &cap) == CAL_OK && cap == 9647UL);
-    CHECK(cable_cal_cap_to_length_mm(&cal, cap, &mm) == CAL_OK && mm == 10000UL);
+    CHECK(cable_cal_freq_to_cap_deci_pf(&cal, 3730000UL, &cap) == CAL_OK && cap == 9059UL);
+    CHECK(cal.last_cal_cap_deci_pf == cap);
+    CHECK(cable_cal_freq_to_raw_length_mm(&cal, 3730000UL, &mm) == CAL_OK && mm == 10000UL);
     saved = cal;
     CHECK(cable_cal_apply_known_cap_reference(&cal, 10000UL, 5140000UL) == CAL_ERR_RANGE);
     CHECK(memcmp(&cal, &saved, sizeof(cal)) == 0);
@@ -281,8 +282,112 @@ static void test_capacitance_length_and_known_rate_calibration(void)
     CHECK(cable_cal_cap_to_length_mm(&cal, 10000UL, &mm) == CAL_OK && mm == 10000UL);
 }
 
+static void test_default_long_cable(void)
+{
+    /* 19.6 m 开路线，两批实测频率（0.1 Hz），使用上电默认值。 */
+    static const uint32_t freq[] = {
+        3005210, 3005104, 3005058, 3017009, 3017197, 3017140
+    };
+    CableCal cal;
+    uint32_t raw, mm;
+    size_t i;
+    cable_cal_init(&cal);
+    CHECK(cal.k_lc_pf_hz2 == 2.6625e14);
+    for (i = 0; i < sizeof(freq) / sizeof(freq[0]); ++i) {
+        CHECK(cable_cal_freq_to_raw_length_mm(&cal, freq[i], &raw) == CAL_OK);
+        CHECK(cable_cal_correct_length_mm(&cal, raw, &mm) == CAL_OK);
+        CHECK(abs((int)mm - 19600) <= 196);
+    }
+}
+
+static void test_piecewise_length(void)
+{
+    static const struct { uint32_t raw, corrected; } cases[] = {
+        {0, 0}, {1, 1}, {331, 366}, {632, 670}, {999, 1078}, {1000, 1079},
+        {1001, 1080}, {7599, 8196}, {7600, 8198}, {7601, 8199}, {8200, 8649},
+        {8800, 9099}, {9999, 9999}, {10000, 10000}, {10001, 10001},
+        {10042, 10043}, {19340, 19600}, {19426, 19688}, {48917, 50000}
+    };
+    static const uint32_t rejected[] = {48918, 50000, 50001, UINT32_MAX};
+    CableCal cal;
+    uint32_t mm;
+    size_t i;
+    cable_cal_init(&cal);
+    cal.k_len_pf_hz2 = 2.6625e14;  /* Reference scale for the raw short-cable knots. */
+    CHECK(cable_cal_correct_length_mm(&cal, 1, NULL) == CAL_ERR_PARAM);
+    CHECK(cable_cal_correct_length_mm(NULL, 1, &mm) == CAL_ERR_PARAM);
+    for (i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        mm = UINT32_MAX;
+        CHECK(cable_cal_correct_length_mm(&cal, cases[i].raw, &mm) == CAL_OK);
+        CHECK(mm == cases[i].corrected);
+    }
+    for (i = 0; i < sizeof(rejected) / sizeof(rejected[0]); ++i) {
+        mm = UINT32_MAX;
+        CHECK(cable_cal_correct_length_mm(&cal, rejected[i], &mm) == CAL_ERR_RANGE);
+        CHECK(mm == 0);
+    }
+}
+
+static void test_short_fit(void)
+{
+    /* 12 月 25 日原始频率回放，前两根和后两根使用了不同的 K。 */
+    static const struct {
+        uint32_t freq[3], empty, raw_mm, expected_mm;
+        double k;
+    } samples[] = {
+        {{5020050, 5020040, 5020030}, 5091391, 283, 314, 2.58297e14},
+        {{5002570, 5002550, 5002560}, 5091329, 358, 416, 2.58297e14},
+        {{4978840, 4978840, 4978860}, 5091251, 474, 520, 2.6625e14},
+        {{4909642, 4909642, 4909622}, 5091251, 790, 820, 2.6625e14}
+    };
+    static const double scales[] = {0.90, 0.97, 1.0, 1.08};
+    CableCal cal;
+    uint32_t raw, mm, prev;
+    size_t i, j, n;
+    for (i = 0; i < sizeof(samples)/sizeof(samples[0]); ++i) {
+        cable_cal_init(&cal);
+        cal.k_len_pf_hz2 = samples[i].k;
+        for (j = 0; j < 2; ++j) {
+            /* The second pass simulates CALZERO using nearby empty readings. */
+            if (j) CHECK(cable_cal_set_empty_freq(&cal, samples[i].empty) == CAL_OK);
+            for (n = 0; n < 3; ++n) {
+                CHECK(cable_cal_freq_to_raw_length_mm(&cal, samples[i].freq[n], &raw) == CAL_OK);
+                if (!j) CHECK(raw == samples[i].raw_mm);
+                CHECK(cable_cal_correct_length_mm(&cal, raw, &mm) == CAL_OK);
+                CHECK(abs((int)mm - (int)samples[i].expected_mm) <= (j ? 1 : 0));
+            }
+        }
+    }
+    for (i = 0; i < sizeof(scales)/sizeof(scales[0]); ++i) {
+        cable_cal_init(&cal);
+        cal.k_len_pf_hz2 = 2.6625e14 * scales[i];
+        for (j = 0; j < 2; ++j) {
+            if (j) CHECK(cable_cal_set_empty_freq(&cal, 5091251UL) == CAL_OK);
+            CHECK(cable_cal_short_fit_enabled(&cal));
+            prev = 0;
+            for (raw = 0; raw <= 1001; ++raw) {
+                assert(cable_cal_correct_length_mm(&cal, raw, &mm) == CAL_OK);
+                assert(mm >= prev && mm - prev <= 2);
+                if (raw == 0) assert(mm == 0);
+                prev = mm;
+            }
+            CHECK(prev == 1080);
+        }
+    }
+    cal.k_len_pf_hz2 = 2.0 * CAL_DEFAULT_K_LEN_PF_HZ2;
+    CHECK(!cable_cal_short_fit_enabled(&cal));
+    CHECK(cable_cal_correct_length_mm(&cal, 500, &mm) == CAL_OK && mm == 500);
+    cable_cal_init(&cal);
+    CHECK(cable_cal_set_c0(&cal, 10123) == CAL_OK);
+    CHECK(!cable_cal_short_fit_enabled(&cal));
+    CHECK(cable_cal_correct_length_mm(&cal, 500, &mm) == CAL_OK && mm == 500);
+}
+
 int main(void)
 {
+    test_default_long_cable();
+    test_short_fit();
+    test_piecewise_length();
     test_capacitance_length_and_known_rate_calibration();
     test_defaults_and_single_10m_cal();
     test_two_point_open_calibration();

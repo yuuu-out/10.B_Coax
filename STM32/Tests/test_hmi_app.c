@@ -144,6 +144,72 @@ static void command_text(const char *s)
     while (*s) cap_console_uart_rx_byte((uint8_t)*s++);
     cap_console_task();
 }
+static void test_load_independence(void)
+{
+    unsigned pass;
+    /* Same input frequencies and ADC samples before and after fitting K_len.
+     * 362805 Hz on the 10 m reference reproduces K_len ~2.58297e14. */
+    mock_freq_valid=1;
+    for (pass=0;pass<3;pass++) {
+        command_text("RESET\n");
+        CHECK(meter_get_cal()->k_len_pf_hz2==CAL_DEFAULT_K_LEN_PF_HZ2);
+        if (pass) {
+            mock_freq_deci_hz=3628050;
+            if (pass==1) command_text("CAL 10m\n");
+            else key(2);
+            complete();
+            CHECK(meter.state==M_CAL_DONE && meter.length_mm==10000);
+            CHECK(meter.cap_deci_pf==9944);
+            CHECK(fabs(meter_get_cal()->k_len_pf_hz2/2.58297e14-1.0)<0.00001);
+            command_text("CALINFO\n");
+        }
+        CHECK(meter_get_cal()->k_lc_pf_hz2==CAL_DEFAULT_K_LC_PF_HZ2);
+        mock_adc2_raw=59800;
+        mock_freq_deci_hz=4978840;
+        key(0);complete();
+        CHECK(meter.raw_length_mm==(pass ? 460UL : 463UL));
+        CHECK(meter.cap_deci_pf==457 && meter.open_freq_deci_hz==4978840);
+        mock_freq_deci_hz=4535923;
+        if (pass==1) command_text("LOAD\n");
+        else key(1);
+        CHECK(meter.load_type==LOAD_TYPE_CAP && meter.load_used_meas_c0);
+        CHECK(meter.load_cap_deci_pf==2200 && meter.load_base_cap_deci_pf==457);
+        clear_tx();advance(400);
+        CHECK(strstr(tx_log,"tLoad.txt=\"220.0 pF\"")!=NULL);
+        mock_adc2_raw=30000;
+        key(1);
+        CHECK(meter.load_type==LOAD_TYPE_RES && meter.load_res_mohm==17880);
+        mock_adc2_raw=59800;
+        mock_freq_deci_hz=4618241;
+        command_text("LOAD BARE\n");
+        CHECK(meter.load_type==LOAD_TYPE_CAP && meter.load_cap_deci_pf==2200);
+    }
+    /* Changing C0 and a nonzero manual wire correction must not bias standard LOAD. */
+    command_text("C0 101.23\n");
+    CHECK(cable_cal_set_r0(meter_get_cal(),60)==CAL_OK);
+    mock_freq_deci_hz=4978840;
+    key(0);complete();
+    CHECK(meter.length_mm!=520 && meter.cap_deci_pf==457);
+    mock_freq_deci_hz=4535923;
+    command_text("LOAD\n");
+    CHECK(meter.load_used_meas_c0 && meter.load_cap_deci_pf==2200);
+    mock_adc2_raw=30000;
+    command_text("LOAD\n");
+    CHECK(meter.load_type==LOAD_TYPE_RES && meter.load_res_mohm==17880);
+    mock_adc2_raw=59800;
+    /* Never let a matching display length pick the baseline for explicit LOAD. */
+    command_text("RESET\n");
+    mock_freq_deci_hz=4978840;
+    key(0);complete();CHECK(meter.length_mm==520);
+    mock_freq_deci_hz=freq_for(0.52*96.47+220);
+    command_text("LOAD 52cm\n");
+    CHECK(!meter.load_used_meas_c0 && meter.load_cap_deci_pf==2200);
+    meter.open_freq_deci_hz=0;
+    command_text("LOAD\n");
+    CHECK(meter.state==M_NEED_LENGTH && meter.load_type==LOAD_TYPE_NONE);
+    command_text("RESET\n");
+}
+
 int main(void)
 {
     unsigned i;
@@ -159,6 +225,8 @@ int main(void)
     CHECK(key_at(32,448)==0 && key_at(335,523)==0 && key_at(336,448)==-1);
     CHECK(key_at(992,523)==-1 && key_at(800,524)==-1 && key_at(510,425)==-1);
     key(1); CHECK(meter.state==M_NEED_LENGTH);
+    /* These synthetic frequencies assume the same length and capacitance scales. */
+    meter_get_cal()->k_len_pf_hz2=CAL_DEFAULT_K_LC_PF_HZ2;
     mock_freq_valid=1;mock_freq_deci_hz=freq_for(964.7);
     clear_tx();key(0);
     CHECK(meter.state==M_BUSY && freq_calls==0);
@@ -184,7 +252,8 @@ int main(void)
     alternating_freq=freq_for(964.7);
     command_text("1 2\n");complete();
     CHECK(meter.cap_deci_pf>=5305 && meter.cap_deci_pf<=5307);
-    CHECK(meter.length_mm>=5499 && meter.length_mm<=5501);
+    CHECK(meter.raw_length_mm>=5499 && meter.raw_length_mm<=5501);
+    CHECK(meter.length_mm>=5931 && meter.length_mm<=5934);
     CHECK(meter.open_freq_deci_hz>freq_for(964.7) && meter.open_freq_deci_hz<freq_for(96.47));
     alternating_freq=0;
     freq_failure_after=(int)freq_calls+1;
@@ -194,14 +263,59 @@ int main(void)
 
     /* Missing frequency clears stale length and prevents standard LOAD. */
     mock_freq_valid=0;key(0);CHECK(!meter.length_valid && !meter.cap_valid);
-    complete();CHECK(meter.state==M_CAP_ERR && !meter.length_mm);
+    complete();CHECK(meter.state==M_CAP_ERR && !meter.length_mm && !meter.raw_length_mm);
     key(1);CHECK(meter.state==M_NEED_LENGTH);
 
     /* UART legacy length aliases all use LM393 without any TDC symbols. */
     mock_freq_valid=1;mock_freq_deci_hz=freq_for(96.47);
     command_text("1 10\r\n");CHECK(meter.state==M_BUSY);
-    complete();CHECK(meter.length_mm==1000 && meter.time_ps==0);
-    command_text("tdc 1\n");complete();CHECK(meter.length_mm==1000 && meter.count==1);
+    complete();CHECK(meter.raw_length_mm==1000 && meter.length_mm==1079 && meter.time_ps==0);
+    clear_tx();advance(400);
+    CHECK(strstr(tx_log,"tLen.txt=\"107.9 cm\"")!=NULL);
+    CHECK(strstr(tx_log,"tCap.txt=\"96.5 pF\"")!=NULL);
+    command_text("tdc 1\n");complete();CHECK(meter.length_mm==1079 && meter.count==1);
+
+    /* A corrected length must not replace the measured open capacitance. */
+    mock_freq_deci_hz=freq_for(96.47+220.0);
+    key(1);
+    CHECK(meter.load_type==LOAD_TYPE_CAP && meter.load_used_meas_c0);
+    CHECK(meter.load_cap_deci_pf==2200 && meter.open_freq_deci_hz==freq_for(96.47));
+    CHECK(meter.raw_length_mm==1000 && meter.length_mm==1079);
+
+    /* Replay 52 cm from VOFA+ before and after a fresh open-port reading. */
+    mock_freq_deci_hz=4978840;
+    command_text("1 10\n");complete();
+    CHECK(meter.raw_length_mm==474 && meter.length_mm==520 && meter.cap_deci_pf==457);
+    mock_freq_deci_hz=5091251;
+    command_text("CALZERO\n");complete();
+    CHECK(meter_get_cal()->empty_measured);
+    mock_freq_deci_hz=4978840;
+    key(0);complete();
+    CHECK(meter.raw_length_mm==486 && meter.length_mm==520 && meter.cap_deci_pf==469);
+    CHECK(meter.open_freq_deci_hz==4978840);
+    clear_tx();advance(400);
+    CHECK(strstr(tx_log,"tLen.txt=\"52.0 cm\"")!=NULL);
+    CHECK(strstr(tx_log,"tCap.txt=\"46.9 pF\"")!=NULL);
+    command_text("RESET\n");
+    CHECK(!meter_get_cal()->empty_measured);
+
+    /* Raw length fits, but correction exceeds the 50 m limit. */
+    meter_get_cal()->k_len_pf_hz2=CAL_DEFAULT_K_LC_PF_HZ2;
+    mock_freq_deci_hz=freq_for(49.0*96.47);
+    command_text("1 1\n");complete();
+    CHECK(meter.state==M_CAP_ERR && !meter.length_valid && !meter.cap_valid);
+    CHECK(!meter.raw_length_mm && !meter.length_mm && !meter.open_freq_deci_hz);
+    key(1);CHECK(meter.state==M_NEED_LENGTH);
+
+    /* Calibration shows the reference even away from the fixed 10 m anchor. */
+    mock_freq_deci_hz=freq_for(0.52*96.47);
+    command_text("CAL 52cm\n");complete();
+    CHECK(meter.state==M_CAL_DONE && meter.length_mm==520 && meter.raw_length_mm==520);
+    CHECK(!cable_cal_short_fit_enabled(meter_get_cal()));
+    old_k=meter_get_cal()->k_len_pf_hz2;
+    key(0);complete();
+    CHECK(meter.state==M_DONE && meter.raw_length_mm==520 && meter.length_mm==520);
+    CHECK(meter_get_cal()->k_len_pf_hz2==old_k);
     command_text("CAP 10\n");CHECK(meter.state==M_BUSY);
     command_text("C0 100\n");CHECK(meter_get_cal()->c0_centi_pf_m==9647);
     command_text("STOP\n");CHECK(meter.state==M_IDLE && !meter.length_valid);
@@ -215,19 +329,21 @@ int main(void)
     CHECK(meter_get_cal()->f_empty_deci_hz==5088318UL && meter_get_cal()->cap_zero_cal);
     CHECK(meter_get_cal()->r_zero_mohm==2120);
 
+    test_load_independence();
     /* Empty-port zero and known-cable K calibration preserve the given rate. */
     mock_freq_deci_hz=5140000;
     command_text("CALZERO\n");complete();
     CHECK(meter.state==M_ZERO_DONE && meter_get_cal()->cap_zero_cal);
+    CHECK(!meter.raw_length_mm && !meter.length_mm);
     CHECK(!meter.length_valid && !meter.open_freq_deci_hz);
     old_rate=meter_get_cal()->c0_centi_pf_m;
     mock_freq_deci_hz=3730000;
     key(2);complete();CHECK(meter.state==M_CAL_DONE && meter.length_mm==10000);
     CHECK(meter_get_cal()->c0_centi_pf_m==old_rate);
     CHECK(meter_get_cal()->state==CAL_STATE_SINGLE);
-    old_k=meter_get_cal()->k_lc_pf_hz2; old_zero=meter_get_cal()->f_empty_deci_hz;
+    old_k=meter_get_cal()->k_len_pf_hz2; old_zero=meter_get_cal()->f_empty_deci_hz;
     mock_freq_valid=0;key(2);complete();CHECK(meter.state==M_CAL_FAIL && !meter.length_valid);
-    CHECK(meter_get_cal()->k_lc_pf_hz2==old_k);
+    CHECK(meter_get_cal()->k_len_pf_hz2==old_k);
     command_text("CALZERO\n");complete();CHECK(meter.state==M_ZERO_FAIL);
     CHECK(meter_get_cal()->f_empty_deci_hz==old_zero);
 
@@ -241,7 +357,7 @@ int main(void)
     clear_tx();advance(400);CHECK(strstr(tx_log,"17.9 " UNIT_OHM)!=NULL);
     /* Add exactly 220 pF relative to the saved open frequency. */
     mock_adc2_raw=59800;mock_freq_valid=1;
-    mock_freq_deci_hz=(uint32_t)(10.0/sqrt(1.0/(373000.0*373000.0)+220.0/old_k)+0.5);
+    mock_freq_deci_hz=(uint32_t)(10.0/sqrt(1.0/(373000.0*373000.0)+220.0/CAL_DEFAULT_K_LC_PF_HZ2)+0.5);
     key(1);CHECK(meter.state==M_LOAD_DONE && meter.load_type==LOAD_TYPE_CAP);
     CHECK(meter.load_cap_deci_pf>=2199 && meter.load_cap_deci_pf<=2201);
     CHECK(meter.open_freq_deci_hz==3730000 && meter.length_mm==10000);

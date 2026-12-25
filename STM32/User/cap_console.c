@@ -21,7 +21,7 @@ static TdcCmdLine command;
 static void help(void)
 {
     printf("[CAP-LEN] 1 [N] / MEAS [N] / CAP [N] (1..64), STOP\r\n");
-    printf("[CAP-LEN] Open cable end. CALZERO=empty BNC; CAL [10m]=known cable, fit K; C0 96.47=pF/m\r\n");
+    printf("[CAP-LEN] Open cable end. CALZERO=empty BNC; CAL [10m]=fit K_len only; C0 96.47=pF/m\r\n");
     printf("[CAP-LEN] CALINFO / STAT / RESET / LOAD [BARE|length] / ADC [N] / FREQ [ms] / RELAY\r\n");
     printf("[CAP-LEN] TIME=unavailable; GP22/TIM5 measurement disabled in this branch\r\n");
 }
@@ -46,12 +46,15 @@ void cap_console_execute(const char *line)
     }
     if (type == TDC_CMD_HELP) { help(); return; }
     if (type == TDC_CMD_STATUS || type == TDC_CMD_CAL_INFO) {
-        printf("[CAP-LEN] state=%u | length_valid=%u L=%lu.%lu cm | c0=%lu.%02lu pF/m | K=%g | f_empty=%lu.%lu Hz (%s)\r\n",
+        printf("[CAP-LEN] state=%u | length_valid=%u L=%lu.%lu cm | c0=%lu.%02lu pF/m | K_len=%g | K_cap=%g | f_empty=%lu.%lu Hz (%s)\r\n",
                (unsigned)meter.state, meter.length_valid,
                (unsigned long)(meter.length_mm / 10UL), (unsigned long)(meter.length_mm % 10UL),
                (unsigned long)(cal->c0_centi_pf_m / 100UL), (unsigned long)(cal->c0_centi_pf_m % 100UL),
-               cal->k_lc_pf_hz2, (unsigned long)(cal->f_empty_deci_hz / 10UL),
+               cal->k_len_pf_hz2, cal->k_lc_pf_hz2, (unsigned long)(cal->f_empty_deci_hz / 10UL),
                (unsigned long)(cal->f_empty_deci_hz % 10UL), cal->cap_zero_cal ? "cal" : "est");
+        printf("[CAP-LEN] short_fit=%s | empty_source=%s\r\n",
+               cable_cal_short_fit_enabled(cal) ? "linear4" : "off",
+               cal->empty_measured ? "CALZERO" : "builtin");
         return;
     }
     if (meter_is_busy()) { printf("[CAP-LEN] BUSY; command rejected\r\n"); return; }
@@ -71,7 +74,7 @@ void cap_console_execute(const char *line)
         break;
     case TDC_CMD_CAL_PT1:
     case TDC_CMD_CAL_PT2:
-        printf("[CAP-LEN] CALP alias: calibrate K using this known open cable; c0 kept\r\n");
+        printf("[CAP-LEN] CALP alias: calibrate K_len only using this known open cable\r\n");
         /* fall through */
     case TDC_CMD_CAL_SINGLE:
         rc = meter_request(M_CAL_BUSY, 10U, cmd.cal_len_mm, COAX_FREQ_DEFAULT_GATE_MS);

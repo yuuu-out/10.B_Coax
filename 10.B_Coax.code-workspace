@@ -1,0 +1,76 @@
+{
+  "folders": [
+    {
+      "path": ".",
+      "name": "10.B_Coax"
+    }
+  ],
+  "settings": {
+    "cmake.sourceDirectory": "${workspaceFolder}/STM32/MacGCC",
+    "cmake.cmakePath": "/Users/dlc/Library/Application Support/stm32cube/bundles/cmake/4.4.3+st.1/CMake.app/Contents/bin/cmake",
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": false,
+    "cmake.environment": {
+      "PATH": "/Users/dlc/Library/Application Support/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin:/Users/dlc/Library/Application Support/stm32cube/bundles/ninja/1.13.2+st.1/bin:${env:PATH}"
+    },
+    "stm32cube-ide-clangd.path": "/Users/dlc/Library/Application Support/stm32cube/bundles/st-arm-clangd/23.1.0+st.3/bin/starm-clangd",
+    "stm32cube-ide-clangd.arguments": [
+      "--compile-commands-dir=/Users/dlc/Developer/STM32/Projects/10.B_Coax/STM32/MacGCC/build/Debug",
+      "--query-driver=/Users/dlc/Library/Application Support/stm32cube/bundles/gnu-tools-for-stm32/15.3.1+st.1/bin/arm-none-eabi-gcc"
+    ],
+    "stm32cube-ide-core.LocalOnly": true,
+    "stm32cube-ide-core.synchronizePdscRepositoriesOnStartup": false,
+    "window.title": "10.B_Coax 电容测长 · ${activeEditorShort}",
+    "files.exclude": {
+      "STM32/Output": true
+    },
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/STM32/MacGCC/build/Debug/compile_commands.json"
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "10.B_Coax · LM393 Debug",
+        "type": "process",
+        "command": "/bin/zsh",
+        "args": [
+          "${workspaceFolder}/STM32/MacGCC/build.zsh",
+          "Debug"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder}/STM32/MacGCC"
+        },
+        "problemMatcher": "$gcc",
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      },
+      {
+        "label": "10.B_Coax · LM393 Release",
+        "type": "process",
+        "command": "/bin/zsh",
+        "args": [
+          "${workspaceFolder}/STM32/MacGCC/build.zsh",
+          "Release"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder}/STM32/MacGCC"
+        },
+        "problemMatcher": "$gcc"
+      },
+      {
+        "label": "10.B_Coax · LM393 主机测试",
+        "type": "process",
+        "command": "/usr/bin/python3",
+        "args": [
+          "${workspaceFolder}/STM32/MacGCC/host_tests.py"
+        ],
+        "options": {
+          "cwd": "${workspaceFolder}/STM32/MacGCC"
+        },
+        "problemMatcher": "$gcc"
+      }
+    ]
+  }
+}

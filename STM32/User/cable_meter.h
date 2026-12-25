@@ -12,6 +12,7 @@ typedef enum {
 typedef struct {
     MeterState state;
     uint32_t time_ps, length_mm; /* time_ps stays zero in this LM393 branch */
+    uint32_t raw_length_mm;     /* K_len conversion before piecewise correction */
     unsigned count;
     uint32_t cap_deci_pf;
     uint32_t freq_hz;

@@ -207,3 +207,27 @@ TDR 测长：`L = vp × (t_meas − t0) / 2`。已知两个同类型电缆长度
 ## 2026-12-18 精简后的目录
 
 根 README 是当前操作、接口、校准和构建说明。STM32 保存源码、测试、Keil 工程及 Output 下 HEX/AXF/MAP；screen 保存正式 HMI/TFT、预览和工具；docs 保存五份共享记忆与 VALIDATION。旧备份、流水灯屏幕、过期讨论和试算、构建中间文件已移除。测量行为不变。
+
+### 2026-12-25 · Apple Silicon Mac
+
+本次工程目录为 `~/Developer/STM32/Projects/10.B_Coax`。根目录工作区使用 VS Code 的 STM32 Development 配置。独立构建说明见 [STM32/MacGCC](../STM32/MacGCC/README.md)。保留 Coax-LM393 与 Coax-ShortLab 独立工程。
+
+### 2026-12-25 · 本地分段测长
+
+CableReading.raw_length_mm 保存补偿前毫米数，length_mm 用于屏幕和标准负载流程。原始开路频率独立保留。详见[分段补偿](../README.md#分段补偿)。
+
+普通测长在原始长度 ≤1000 mm 时按空口来源选择四点插值表。`CableCal.empty_measured` 标识本次初始化后是否已成功执行 CALZERO。`CALINFO` 和 `STAT` 增加 short_fit 与 empty_source。短线补偿目前仅在本地构建中通过主机测试。
+
+2026-12-25 15:52 CST，四点补偿 Debug 已烧录并完成 Flash 回读、复位运行检查。尚未进行本版空口校准及实物精度验收。
+
+### 2026-12-25 · 本地固件的独立校准参数
+
+CableCal.k_len_pf_hz2 用于测长，k_lc_pf_hz2 用于测容。CALINFO 输出 K_len 和 K_cap。标准 LOAD 仍要求先测长，计算只使用实测开路频率、负载频率和分压数据及各自的电气参数。手动输入长度的用法见[操作说明](../README.md#测长与负载测量)。
+
+2026-12-25 16:24 CST，板上已更新为独立 K_len 与 K_cap 的 Debug 版本。CALINFO 显示两个系数，校准与负载的实际精度待测。
+
+2026-12-25 17:57 CST，用户将默认 K_len 改为 2.58297e14 并要求烧录，已完成。K_cap 保持 2.6625e14。复位后的 CALINFO 已确认该默认值，后续 CAL 仍可在 RAM 中覆盖 K_len。
+
+2026-12-25 18:11 CST，本地源码和 MacGCC 构建的默认 K_len 更新为 2.60325e14，使用 19.6 m 两批记录拟合。板上仍为上次烧录版本，最近读取 K_len=2.58297e14。K_cap、空口默认值和补偿公式均保持原值。
+
+2026-12-25 18:12 CST，板上现已更新为 MacGCC Debug 默认 K_len=2.60325e14 版本，内置空口 508831.8 Hz，K_cap=2.6625e14。
